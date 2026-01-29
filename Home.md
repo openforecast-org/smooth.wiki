@@ -76,4 +76,3 @@ model <- es(y, model="ZXZ", h=12)
 ## Additional Resources
 
 - [[Resources]] - Publications and DOIs for each function
-- [README](README) - Full function list and installation instructions
