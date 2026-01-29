@@ -75,5 +75,5 @@ model <- es(y, model="ZXZ", h=12)
 
 ## Additional Resources
 
-- [[Resources|Academic References]] - Publications and DOIs for each function
+- [[Resources]] - Publications and DOIs for each function
 - [README](README) - Full function list and installation instructions
