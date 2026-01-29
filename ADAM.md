@@ -67,7 +67,9 @@ Model selection is explained in Svetunkov (2023), [Section 15.1](https://openfor
 
 Specified via list in `orders`, e.g. `orders=list(ar=c(1,2), i=c(1,1), ma=c(2,2))`. Requires `lags` to be specified explicitly.
 
-> **Note**: Python does not support ARIMA at the moment
+To switch off ARIMA, provide `model="NNN"` in the `adam()` call.
+
+> **Note**: Python does not support ARIMA at the moment.
 
 Read more about ARIMA in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 

@@ -14,6 +14,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | Function | Description | Python | R |
 |----------|-------------|--------|---|
 | [[ADAM]] | Augmented Dynamic Adaptive Model - unified ETS/ARIMA/regression framework | Yes | Yes |
+| [[auto.adam]] | Automatic ADAM with distribution and ARIMA order selection | TBA | Yes |
 | [[ES]] | Exponential Smoothing (ETS) wrapper for ADAM | Yes | Yes |
 | [[CES]] | Complex Exponential Smoothing | TBA | Yes |
 | [[SSARIMA]] | State Space ARIMA | TBA | Yes |
@@ -57,6 +58,11 @@ library(smooth)
 # Automatic model selection
 model <- adam(y, model="ZXZ", lags=12)
 forecast(model, h=12)
+
+# Automatic distribution and ARIMA selection
+model <- auto.adam(y, model="ZZZ",
+                   orders=list(ar=2, i=2, ma=2, select=TRUE),
+                   distribution=c("dnorm","dlaplace","ds"))
 
 # Exponential Smoothing
 model <- es(y, model="ZXZ", h=12)
