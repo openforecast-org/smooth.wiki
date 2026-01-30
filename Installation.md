@@ -88,7 +88,8 @@ print(model)
 > **Note**: The package is not on PyPI yet. A different stale package of the same name is there. We are working on it.
 
 ```bash
-pip install smooth
+# Doesn't work yet:
+# pip install smooth
 ```
 
 ### Installing from Source (Development)
