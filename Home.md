@@ -154,7 +154,7 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| summary | Yes | .summary() | Model summary |
+| summary | Yes | TBA | Model summary with confidence intervals etc |
 | print | Yes | print() | Basic output |
 | plot | Yes | TBA | Diagnostic plots |
 | xtable | Yes | TBA | LaTeX tables |
