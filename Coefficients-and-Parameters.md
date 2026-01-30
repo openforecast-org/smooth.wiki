@@ -2,8 +2,6 @@
 
 This page documents methods for extracting and analysing model parameters from smooth models.
 
-> **Note**: Not yet implemented in Python.
-
 ## coef() / coefficients()
 
 Extracts the estimated parameters from the model.
@@ -20,14 +18,28 @@ coef(model)
 coefficients(model)
 ```
 
+### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Extract all coefficients
+coefficients = model.coef
+```
+
 ### Output
 
-Returns a named vector containing:
+**R**: Returns a named vector containing:
 - Smoothing parameters (alpha, beta, gammas, deltas)
 - Damping parameter (phi) if applicable
 - ARIMA parameters (AR, MA coefficients) if applicable
 - Initial states (level, trend, seasonal, ARIMA states)
 - Regression coefficients if applicable
+
+**Python**: Returns an NDArray containing the estimated parameter vector (B).
 
 ### Example
 

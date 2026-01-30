@@ -145,9 +145,9 @@ These pages document parameters shared across multiple functions:
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
 | fit | adam() | .fit() | Fit the model |
-| forecast / predict | Yes | .predict() | Generate forecasts |
-| fitted | Yes | TBA | Fitted values |
-| actuals | Yes | TBA | Original data |
+| predict | forecast() / predict() | .predict() | Generate forecasts |
+| fitted | Yes | .fitted | Fitted values |
+| actuals | Yes | .actuals | Original data |
 | simulate | Yes | TBA | Simulate from model |
 
 **Output and Visualisation:**
@@ -163,7 +163,7 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| coef | Yes | TBA | Extract coefficients |
+| coef | Yes | .coef | Extract coefficients |
 | confint | Yes | TBA | Confidence intervals |
 | vcov | Yes | TBA | Variance-covariance matrix |
 | coefbootstrap | Yes | TBA | Bootstrap coefficients |
@@ -172,7 +172,7 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| residuals | Yes | TBA | Model residuals |
+| residuals | Yes | .residuals | Model residuals |
 | rstandard | Yes | TBA | Standardised residuals |
 | rstudent | Yes | TBA | Studentised residuals |
 | rmultistep | Yes | TBA | Multi-step forecast errors |
@@ -193,12 +193,13 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| nobs | Yes | TBA | Number of observations |
-| nparam | Yes | TBA | Number of parameters |
-| sigma | Yes | TBA | Residual standard deviation |
-| errorType | Yes | TBA | Error type (A/M) |
-| modelType | Yes | TBA | Model specification |
-| orders | Yes | TBA | ARIMA orders |
+| nobs | Yes | .nobs | Number of observations |
+| nparam | Yes | .nparam | Number of parameters |
+| sigma | Yes | .sigma | Residual standard deviation |
+| errorType | Yes | .error_type | Error type (A/M) |
+| modelType | Yes | .model_type | Model specification |
+| modelName | Yes | .model_name | Full model name |
+| orders | Yes | .orders | ARIMA orders |
 | lags | Yes | TBA | Model lags |
 
 **Advanced Methods:**

@@ -130,8 +130,6 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 
 Extracts fitted (in-sample predicted) values from the model.
 
-> **Note**: In Python, access fitted values via `model.prepared_model['y_fitted']`.
-
 ### R Usage
 
 ```r
@@ -145,25 +143,23 @@ fitted(model)
 
 ```python
 from smooth import ADAM
-import numpy as np
 
 model = ADAM(model="MMM", lags=12)
 model.fit(y)
 
 # Get fitted values
-print(model.prepared_model['y_fitted'])
-
+fitted_values = model.fitted
 ```
 
 ### Output
 
-Returns a time series/array with fitted values for each in-sample observation.
+**R**: Returns a time series with fitted values for each in-sample observation.
+
+**Python**: Returns an NDArray with fitted values for each in-sample observation.
 
 ## actuals()
 
 Extracts the actual (observed) values used in model estimation.
-
-> **Note**: In Python, access actuals via `model.data` or the original data passed to `fit()`.
 
 ### R Usage
 
@@ -183,8 +179,14 @@ model = ADAM(model="MMM", lags=12)
 model.fit(y)
 
 # Get actuals (the data used for fitting)
-actuals = model.data
+actuals = model.actuals
 ```
+
+### Output
+
+**R**: Returns a time series with the actual in-sample observations.
+
+**Python**: Returns an NDArray with the actual in-sample observations.
 
 ## See Also
 

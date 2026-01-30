@@ -2,8 +2,6 @@
 
 This page documents methods for extracting dimensional and scale information from fitted smooth models.
 
-> **Note**: None of this is yet implemented in Python.
-
 ## Summary Table
 
 | Function | Returns | Type |
@@ -34,6 +32,24 @@ model <- adam(AirPassengers, "MMM", lags=12, h=12, holdout=TRUE)
 nobs(model)  # 132 (144 - 12 holdout)
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Number of observations
+n = model.nobs
+```
+
+#### Output
+
+**R**: Returns an integer with the number of in-sample observations.
+
+**Python**: Returns an int with the number of observations used for fitting.
+
 #### Note
 
 When `holdout=TRUE`, `nobs()` returns the number of in-sample observations (excluding holdout).
@@ -50,6 +66,24 @@ model <- adam(AirPassengers, "MMM", lags=12)
 # Number of estimated parameters
 nparam(model)
 ```
+
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Number of estimated parameters
+n_params = model.nparam
+```
+
+#### Output
+
+**R**: Returns the number of estimated parameters, with detailed breakdown available via `model$nParam`.
+
+**Python**: Returns an int with the total number of estimated parameters.
 
 #### Example
 
@@ -78,6 +112,24 @@ model <- adam(AirPassengers, "MMM", lags=12)
 # Residual standard deviation
 sigma(model)
 ```
+
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Residual standard deviation
+scale = model.sigma
+```
+
+#### Output
+
+**R**: Returns a numeric value with the residual standard deviation.
+
+**Python**: Returns a float with the scale/standard error estimate.
 
 #### Note
 

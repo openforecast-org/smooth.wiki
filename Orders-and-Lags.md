@@ -184,12 +184,27 @@ orders(model)
 # [1] 1 1
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="NNN", ar_order=1, i_order=1, ma_order=1)
+model.fit(y)
+
+# Get ARIMA orders
+arima_orders = model.orders
+# {'ar': [1], 'i': [1], 'ma': [1]}
+```
+
 #### Output
 
-Returns a list with components:
+**R**: Returns a list with components:
 - `ar` - Autoregressive orders per lag
 - `i` - Integration orders per lag
 - `ma` - Moving average orders per lag
+
+**Python**: Returns a `Dict[str, List[int]]` with keys `'ar'`, `'i'`, `'ma'` containing the respective orders.
 
 For pure ETS models, `orders()` returns zero orders.
 

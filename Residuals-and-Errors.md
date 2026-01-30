@@ -2,7 +2,7 @@
 
 This page documents methods for extracting residuals, analysing forecast errors, and handling outliers in smooth models.
 
-> **Note**: This is not yet available in Python
+> **Note**: In Python, only `residuals` is currently available. Other methods (rstandard, rstudent, rmultistep, multicov, outlierdummy) are not yet implemented.
 
 
 ## Residuals
@@ -23,6 +23,18 @@ res <- residuals(model)
 plot(res)
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Get residuals
+res = model.residuals
+```
+
 #### Residual Types
 
 For **additive error** models (E = "A"):
@@ -39,7 +51,9 @@ This extracts the specific value aligning with the model.
 
 #### Output
 
-Returns a time series object with residuals for each in-sample observation.
+**R**: Returns a time series object with residuals for each in-sample observation.
+
+**Python**: Returns an NDArray with residuals for each in-sample observation.
 
 ### rstandard()
 

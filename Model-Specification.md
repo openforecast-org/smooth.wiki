@@ -123,9 +123,21 @@ model <- ces(AirPassengers, "f")
 modelType(model)  # "CES(f)"
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Get model type
+model_type = model.model_type  # "MMM"
+```
+
 #### Output
 
-Returns a character string representing the model type:
+Returns a character/string representing the model type:
 - For ETS: `"ANN"`, `"MAM"`, `"MAdM"`, etc.
 - For CES: `"CES(n)"`, `"CES(s)"`, `"CES(p)"`, `"CES(f)"`
 - For ARIMA: `"NNN"` (no ETS components)
@@ -150,10 +162,22 @@ model <- adam(AirPassengers, "AAN", lags=12, orders=c(1,0,1))
 modelName(model)  # "ETS(A,A,N)+ARIMA(1,0,1)"
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Get full model name
+name = model.model_name  # "ETS(MMM)"
+```
+
 #### Output
 
-Returns a human-readable character string:
-- `"ETS(A,A,N)"` - ETS model with explicit component names
+Returns a human-readable character/string:
+- `"ETS(A,A,N)"` or `"ETS(AAN)"` - ETS model with explicit component names
 - `"ARIMA(1,1,1)"` - ARIMA with orders
 - `"ETS(A,A,N)+ARIMA(1,0,1)"` - Combined model
 - `"CES(full)"` - CES with seasonality type
@@ -172,23 +196,23 @@ model <- adam(AirPassengers, "AAN", lags=12)
 errorType(model)  # "A"
 ```
 
-#### Output
-
-Returns a single character:
-- `"A"` - Additive errors (model estimated on original scale)
-- `"M"` - Multiplicative errors (percentage errors)
-
-### Accessing in Python
+#### Python Usage
 
 ```python
 from smooth import ADAM
 
-model = ADAM(model="AAA", lags=[12])
+model = ADAM(model="MMM", lags=12)
 model.fit(y)
 
-# Model type is available in model_type_dict
-model.model_type_dict['model']  # e.g., "AAA"
+# Get error type
+error = model.error_type  # "M"
 ```
+
+#### Output
+
+Returns a single character/string:
+- `"A"` - Additive errors (model estimated on original scale)
+- `"M"` - Multiplicative errors (percentage errors)
 
 ## The `ets` Parameter (experimental, R only)
 
