@@ -79,9 +79,23 @@ model <- adam(BJsales, "NNN",
 lags(model)  # [1] 1 12
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MAM", lags=[1, 24, 168])
+model.fit(y)
+
+# Get model lags
+model_lags = model.lags  # [1, 24, 168]
+```
+
 #### Output
 
-Returns a numeric vector of lags used in the model construction.
+**R**: Returns a numeric vector of lags used in the model construction.
+
+**Python**: Returns a `List[int]` of lags used in the model construction.
 
 
 ## The `orders` Parameter

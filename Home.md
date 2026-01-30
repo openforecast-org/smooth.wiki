@@ -200,7 +200,7 @@ These pages document parameters shared across multiple functions:
 | modelType | Yes | .model_type | Model specification |
 | modelName | Yes | .model_name | Full model name |
 | orders | Yes | .orders | ARIMA orders |
-| lags | Yes | TBA | Model lags |
+| lags | Yes | .lags | Model lags |
 
 **Advanced Methods:**
 
