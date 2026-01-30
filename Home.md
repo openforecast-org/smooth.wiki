@@ -34,6 +34,10 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 
 ## Getting Started
 
+### Installation
+
+See [[Installation]] for details.
+
 ### Python
 
 ```python
@@ -116,6 +120,97 @@ These pages document parameters shared across multiple functions:
 - [[Refitting-and-Reforecasting]] - reapply(), reforecast()
 - [[Scale-Model]] - sm() for modelling heteroscedasticity
 
+## R vs Python Comparison
+
+### Main Functions
+
+| Function | R | Python | Wiki |
+|----------|---|--------|------|
+| adam() | Yes | ADAM class | [[ADAM]] |
+| auto.adam() | Yes | TBA | [[auto.adam]] |
+| es() | Yes | ES class | [[ES]] |
+| ces() | Yes | TBA | [[CES]] |
+| gum() | Yes | TBA | [[GUM]] |
+| ssarima() | Yes | TBA | [[SSARIMA]] |
+| msarima() | Yes | TBA | [[MSARIMA]] |
+| sma() | Yes | TBA | [[SMA]] |
+| oes() | Yes | TBA | [[OES]] |
+| msdecompose() | Yes | Yes | [[msdecompose]] |
+| lowess() | in stats | Yes | - |
+
+### Methods
+
+**Fitting and Forecasting:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| fit | adam() | .fit() | Fit the model |
+| forecast / predict | Yes | .predict() | Generate forecasts |
+| fitted | Yes | TBA | Fitted values |
+| actuals | Yes | TBA | Original data |
+| simulate | Yes | TBA | Simulate from model |
+
+**Output and Visualisation:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| summary | Yes | .summary() | Model summary |
+| print | Yes | print() | Basic output |
+| plot | Yes | TBA | Diagnostic plots |
+| xtable | Yes | TBA | LaTeX tables |
+
+**Coefficients and Parameters:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| coef | Yes | TBA | Extract coefficients |
+| confint | Yes | TBA | Confidence intervals |
+| vcov | Yes | TBA | Variance-covariance matrix |
+| coefbootstrap | Yes | TBA | Bootstrap coefficients |
+
+**Residuals and Errors:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| residuals | Yes | TBA | Model residuals |
+| rstandard | Yes | TBA | Standardised residuals |
+| rstudent | Yes | TBA | Studentised residuals |
+| rmultistep | Yes | TBA | Multi-step forecast errors |
+| multicov | Yes | TBA | Multi-step error covariance |
+| outlierdummy | Yes | TBA | Outlier dummy variables |
+
+**Likelihood and Information Criteria:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| logLik | Yes | TBA | Log-likelihood |
+| AIC / BIC | Yes | TBA | Information criteria |
+| AICc / BICc | Yes | TBA | Corrected IC |
+| accuracy | Yes | TBA | Forecast accuracy measures |
+| pls | Yes | TBA | Prediction likelihood score |
+
+**Model Information:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| nobs | Yes | TBA | Number of observations |
+| nparam | Yes | TBA | Number of parameters |
+| sigma | Yes | TBA | Residual standard deviation |
+| errorType | Yes | TBA | Error type (A/M) |
+| modelType | Yes | TBA | Model specification |
+| orders | Yes | TBA | ARIMA orders |
+| lags | Yes | TBA | Model lags |
+
+**Advanced Methods:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| reapply | Yes | TBA | Refit with perturbed parameters |
+| reforecast | Yes | TBA | Forecast with parameter uncertainty |
+| sm | Yes | TBA | Scale model (heteroscedasticity) |
+
 ## Additional Resources
 
+- [[Installation]] - Installation instructions and troubleshooting
+- [[Model-Estimation]] - Optimisation and estimation parameters
 - [[Resources]] - Publications and DOIs for each function
