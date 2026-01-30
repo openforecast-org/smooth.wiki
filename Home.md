@@ -81,6 +81,18 @@ model <- es(y, model="ZXZ", h=12)
 - Automatic model selection
 - ... and more
 
+## Common Parameters
+
+These pages document parameters shared across multiple functions:
+
+- [[Model-Specification]] - The `model` parameter, ETS taxonomy, and model type methods
+- [[Orders-and-Lags]] - ARIMA `orders` and seasonal `lags`
+- [[Loss-Functions]] - Loss functions for estimation (MSE, MAE, likelihood, etc.)
+- [[Explanatory-Variables]] - External regressors via `formula` and `xreg`
+- [[Initialisation]] - The `initial` parameter and state initialization
+- [[Persistence]] - Smoothing parameters (alpha, beta, gamma) and `phi`
+- [[Bounds]] - Parameter bounds and stability restrictions
+
 ## Methods and Tools
 
 ### Output and Visualisation
@@ -97,7 +109,7 @@ model <- es(y, model="ZXZ", h=12)
 - [[Likelihood-and-Information-Criteria]] - logLik(), AIC(), BIC(), accuracy(), pls()
 
 ### Model Information
-- [[Model-Information]] - nobs(), nparam(), sigma(), modelType(), orders(), lags()
+- [[Model-Information]] - nobs(), nparam(), sigma(), extractScale()
 
 ### Advanced Methods
 - [[Simulation-Functions]] - simulate(), sim.es(), sim.ssarima(), sim.ces(), sim.gum(), sim.sma()

@@ -86,38 +86,43 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 
 ### Interval Types
 
-| Type | Description | Best For |
-|------|-------------|----------|
-| `"none"` | No intervals | Point forecasts only |
-| `"prediction"` | Analytical for additive, simulated for others | General use (recommended) |
-| `"approximate"` / `"parametric"` | Analytical formulae for conditional variance | Fast, additive models |
-| `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. |
-| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free |
-| `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free |
-| `"simulated"` | Monte Carlo simulation | Multiplicative models |
-| `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line |
-| `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification |
+| Type | Description | Best For | R | Python |
+|------|-------------|----------|---|--------|
+| `"none"` | No intervals | Point forecasts only | Yes | Yes |
+| `"prediction"` | Analytical for additive, simulated for others | General use (recommended) | Yes | - |
+| `"parametric"` / `"approximate"` | Analytical formulae for conditional variance | Fast, additive models | Yes | Yes |
+| `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | - |
+| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | - |
+| `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | - |
+| `"simulated"` / `"simulation"` | Monte Carlo simulation | Multiplicative models | Yes | Yes |
+| `"bootstrap"` | Bootstrap-based intervals | Parameter uncertainty | - | Yes |
+| `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | - |
+| `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | - |
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
 
 ### Output
 
-**R**: Returns an object of class "adam.forecast".
+**R**: Returns an object of class "adam.forecast" / "smooth.forecast".
 
-**Python**: Returns a NumPy array of point forecasts. Prediction intervals are stored in `model.forecast_results` and can be accessed via `model.predict_intervals()`.
+**Python**: `predict()` returns a NumPy array of point forecasts. Prediction intervals are stored in `model.forecast_results` and can be accessed via `predict_intervals()`.
 
+| Element | Description | R | Python |
+|---------|-------------|---|--------|
+| `model` | The estimated model object | Yes | - |
+| `method` | Name of the model (e.g., "ETS(M,M,M)") | Yes | - |
+| `mean` / `forecast` | Point forecasts (conditional mean) | Yes | Yes |
+| `lower` | Lower prediction bounds (matrix with columns per level) | Yes | Yes |
+| `upper` | Upper prediction bounds (matrix with columns per level) | Yes | Yes |
+| `level` | Confidence level(s) used | Yes | Yes |
+| `side` | Which side of intervals was requested | - | Yes |
+| `interval` | Whether intervals were produced (logical) | Yes | - |
+| `scenarios` | Matrix of simulated scenarios (h × nsim) | Yes | - |
 
-Returns an object of class "smooth.forecast" containing:
-
-| Element | Description |
-|---------|-------------|
-| `model` | The estimated model |
-| `mean` | Point forecasts (conditional mean) |
-| `lower` | Lower prediction bounds |
-| `upper` | Upper prediction bounds |
-| `level` | Confidence level(s) used |
-| `interval` | Whether intervals were produced (logical) |
-| `scenarios` | Matrix of simulated scenarios (if `scenarios=TRUE` and `interval="simulated"`) |
+**Notes**:
+- In R, access elements via `$` (e.g., `fc$mean`, `fc$lower`)
+- In Python, `predict()` returns point forecasts directly; use `predict_intervals()` to get a dictionary with `forecast`, `lower`, `upper` keys
+- In R, `scenarios` is only populated when `interval="simulated"` and `scenarios=TRUE`
 
 
 
