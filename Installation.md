@@ -95,7 +95,7 @@ print(model)
 ### Installing from Source (Development)
 
 ```bash
-pip install git+https://github.com/config-i1/smooth.git
+pip install "git+https://github.com/config-i1/smooth.git@master#subdirectory=python"
 ```
 
 ### Dependencies
