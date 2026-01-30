@@ -30,6 +30,8 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | [[msdecompose]] | Multiple seasonal decomposition (used for ADAM/ES initialization) | Yes | Yes |
 | lowess | Scatter plot smoothing from [Cleveland, W. S. (1979)](10.1080/01621459.1979.10481038). | Yes | in stats package |
 
+`lowess` was implemented in Python to fully reproduce R's behaviour. The other existing Python implementations were not as accurate.
+
 ## Getting Started
 
 ### Python
@@ -78,6 +80,29 @@ model <- es(y, model="ZXZ", h=12)
 - External regressors
 - Automatic model selection
 - ... and more
+
+## Methods and Tools
+
+### Output and Visualisation
+- [[Visualisation-and-Output]] - plot(), print(), summary(), xtable()
+
+### Parameters and Forecasts
+- [[Coefficients-and-Parameters]] - coef(), confint(), vcov(), coefbootstrap()
+- [[Fitted-Values-and-Forecasts]] - fitted(), actuals(), predict(), forecast()
+
+### Residuals and Diagnostics
+- [[Residuals-and-Errors]] - residuals(), rstandard(), rmultistep(), outlierdummy()
+
+### Model Comparison
+- [[Likelihood-and-Information-Criteria]] - logLik(), AIC(), BIC(), accuracy(), pls()
+
+### Model Information
+- [[Model-Information]] - nobs(), nparam(), sigma(), modelType(), orders(), lags()
+
+### Advanced Methods
+- [[Simulation-Functions]] - simulate(), sim.es(), sim.ssarima(), sim.ces(), sim.gum(), sim.sma()
+- [[Refitting-and-Reforecasting]] - reapply(), reforecast()
+- [[Scale-Model]] - sm() for modelling heteroscedasticity
 
 ## Additional Resources
 
