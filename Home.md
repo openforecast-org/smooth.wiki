@@ -146,69 +146,69 @@ These pages document parameters shared across multiple functions:
 |--------|---|--------|-------------|
 | fit | adam() | .fit() | Fit the model |
 | predict | forecast() / predict() | .predict() | Generate forecasts |
-| fitted | Yes | .fitted | Fitted values |
-| actuals | Yes | .actuals | Original data |
-| simulate | Yes | TBA | Simulate from model |
+| fitted | fitted() | .fitted | Fitted values |
+| actuals | actuals() | .actuals | Original data |
+| simulate | simulate() | TBA | Simulate from model |
 
 **Output and Visualisation:**
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| summary | Yes | TBA | Model summary with confidence intervals etc |
-| print | Yes | print() | Basic output |
-| plot | Yes | TBA | Diagnostic plots |
-| xtable | Yes | TBA | LaTeX tables |
+| summary | summary() | TBA | Model summary with confidence intervals etc |
+| print | print() | print() | Basic output |
+| plot | plot() | TBA | Diagnostic plots |
+| xtable | xtable() | TBA | LaTeX tables |
 
 **Coefficients and Parameters:**
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| coef | Yes | .coef | Extract coefficients |
-| confint | Yes | TBA | Confidence intervals |
-| vcov | Yes | TBA | Variance-covariance matrix |
-| coefbootstrap | Yes | TBA | Bootstrap coefficients |
+| coef | coef() | .coef | Extract coefficients |
+| confint | confint() | TBA | Confidence intervals |
+| vcov | vcov() | TBA | Variance-covariance matrix |
+| coefbootstrap | coefbootstrap() | TBA | Bootstrap coefficients |
 
 **Residuals and Errors:**
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| residuals | Yes | .residuals | Model residuals |
-| rstandard | Yes | TBA | Standardised residuals |
-| rstudent | Yes | TBA | Studentised residuals |
-| rmultistep | Yes | TBA | Multi-step forecast errors |
-| multicov | Yes | TBA | Multi-step error covariance |
-| outlierdummy | Yes | TBA | Outlier dummy variables |
+| residuals | residuals() | .residuals | Model residuals |
+| rstandard | rstandard() | TBA | Standardised residuals |
+| rstudent | rstudent() | TBA | Studentised residuals |
+| rmultistep | rmultistep() | TBA | Multi-step forecast errors |
+| multicov | multicov() | TBA | Multi-step error covariance |
+| outlierdummy | outlierdummy() | TBA | Outlier dummy variables |
 
 **Likelihood and Information Criteria:**
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| logLik | Yes | TBA | Log-likelihood |
-| AIC / BIC | Yes | TBA | Information criteria |
-| AICc / BICc | Yes | TBA | Corrected IC |
-| accuracy | Yes | TBA | Forecast accuracy measures |
-| pls | Yes | TBA | Prediction likelihood score |
+| logLik | logLik() | TBA | Log-likelihood |
+| AIC / BIC | AIC() / BIC() | TBA | Information criteria |
+| AICc / BICc | AICc() / BICc() | TBA | Corrected IC |
+| accuracy | accuracy() | TBA | Forecast accuracy measures |
+| pls | pls() | TBA | Prediction likelihood score |
 
 **Model Information:**
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| nobs | Yes | .nobs | Number of observations |
-| nparam | Yes | .nparam | Number of parameters |
-| sigma | Yes | .sigma | Residual standard deviation |
-| errorType | Yes | .error_type | Error type (A/M) |
-| modelType | Yes | .model_type | Model specification |
-| modelName | Yes | .model_name | Full model name |
-| orders | Yes | .orders | ARIMA orders |
-| lags | Yes | .lags | Model lags |
+| nobs | nobs() | .nobs | Number of observations |
+| nparam | nparam() | .nparam | Number of parameters |
+| sigma | sigma() | .sigma | Residual standard deviation |
+| errorType | errorType() | .error_type | Error type (A/M) |
+| modelType | modelType() | .model_type | Model specification |
+| modelName | modelName() | .model_name | Full model name |
+| orders | orders() | .orders | ARIMA orders |
+| lags | lags() | .lags | Model lags |
 
 **Advanced Methods:**
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| reapply | Yes | TBA | Refit with perturbed parameters |
-| reforecast | Yes | TBA | Forecast with parameter uncertainty |
-| sm | Yes | TBA | Scale model (heteroscedasticity) |
+| reapply | reapply() | TBA | Refit with perturbed parameters |
+| reforecast | reforecast() | TBA | Forecast with parameter uncertainty |
+| sm | sm() | TBA | Scale model (heteroscedasticity) |
 
 ## Additional Resources
 
