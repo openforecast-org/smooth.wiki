@@ -2,7 +2,7 @@
 
 This page documents methods for evaluating model fit, comparing models, and assessing forecast accuracy in smooth models.
 
-> **Note**: This is not yet available in Python
+> **Note**: In Python, `loglik`, `aic`, `aicc`, `bic`, and `bicc` are available as properties. Other methods (pointLik, pAIC, pBIC, accuracy) are not yet implemented.
 
 ## Likelihood Functions
 
@@ -26,12 +26,26 @@ as.numeric(ll)
 attr(ll, "df")
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Get log-likelihood
+ll = model.loglik
+```
+
 #### Output
 
-Returns an object of class "logLik" containing:
+**R**: Returns an object of class "logLik" containing:
 - The log-likelihood value
 - Degrees of freedom (number of estimated parameters)
 - Number of observations
+
+**Python**: Returns a float with the log-likelihood value.
 
 ### pointLik()
 
@@ -86,6 +100,27 @@ AICc(model)  # Corrected AIC (for small samples)
 BIC(model)   # Bayesian Information Criterion
 BICc(model)  # Corrected BIC
 ```
+
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=12)
+model.fit(y)
+
+# Individual criteria
+model.aic    # Akaike Information Criterion
+model.aicc   # Corrected AIC (for small samples)
+model.bic    # Bayesian Information Criterion
+model.bicc   # Corrected BIC
+```
+
+#### Output
+
+**R**: Returns numeric values for each criterion.
+
+**Python**: Each property returns a float.
 
 #### Formulas
 

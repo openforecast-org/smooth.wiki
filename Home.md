@@ -183,11 +183,12 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| logLik | logLik() | TBA | Log-likelihood |
-| AIC / BIC | AIC() / BIC() | TBA | Information criteria |
-| AICc / BICc | AICc() / BICc() | TBA | Corrected IC |
+| logLik | logLik() | .loglik | Log-likelihood |
+| pointLik | pointLik() | TBA | Point log-likelihoods per observation |
+| AIC / BIC | AIC() / BIC() | .aic / .bic | Information criteria |
+| AICc / BICc | AICc() / BICc() | .aicc / .bicc | Corrected IC |
+| pAIC / pBIC | pAIC() / pBIC() | TBA | Point information criteria |
 | accuracy | accuracy() | TBA | Forecast accuracy measures |
-| pls | pls() | TBA | Prediction likelihood score |
 
 **Model Information:**
 
@@ -196,6 +197,7 @@ These pages document parameters shared across multiple functions:
 | nobs | nobs() | .nobs | Number of observations |
 | nparam | nparam() | .nparam | Number of parameters |
 | sigma | sigma() | .sigma | Residual standard deviation |
+| extractScale | extractScale() | TBA | Scale parameter (time-varying if sm used) |
 | errorType | errorType() | .error_type | Error type (A/M) |
 | modelType | modelType() | .model_type | Model specification |
 | modelName | modelName() | .model_name | Full model name |
@@ -209,6 +211,18 @@ These pages document parameters shared across multiple functions:
 | reapply | reapply() | TBA | Refit with perturbed parameters |
 | reforecast | reforecast() | TBA | Forecast with parameter uncertainty |
 | sm | sm() | TBA | Scale model (heteroscedasticity) |
+| implant | implant() | TBA | Merge location and scale models |
+
+**Simulation Functions:**
+
+| Method | R | Python | Description |
+|--------|---|--------|-------------|
+| sim.es | sim.es() | TBA | Simulate from ETS models |
+| sim.ssarima | sim.ssarima() | TBA | Simulate from ARIMA models |
+| sim.ces | sim.ces() | TBA | Simulate from CES models |
+| sim.gum | sim.gum() | TBA | Simulate from GUM models |
+| sim.sma | sim.sma() | TBA | Simulate from SMA models |
+| sim.oes | sim.oes() | TBA | Simulate occurrence probabilities |
 
 ## Additional Resources
 
