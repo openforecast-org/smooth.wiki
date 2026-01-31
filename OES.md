@@ -208,7 +208,7 @@ The `oes()` function returns an object of class "occurrence" containing:
 
 ## References
 
-- Svetunkov, I., & Boylan, J.E. (2023). iETS: State space model for intermittent demand forecasting. *International Journal of Production Economics*, 265, 108977. [DOI: 10.1016/j.ijpe.2023.108977](https://doi.org/10.1016/j.ijpe.2023.108977)
+- Svetunkov, I., & Boylan, J.E. (2023). iETS: State space model for intermittent demand forecasting. *International Journal of Production Economics*, 265, 109013. [DOI: 10.1016/j.ijpe.2023.109013](https://doi.org/10.1016/j.ijpe.2023.109013)
 - Svetunkov, I. *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapter 13: https://openforecast.org/adam/ADAMIntermittent.html
 
 ## See Also
