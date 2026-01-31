@@ -186,7 +186,6 @@ Use GUM when:
 ## References
 
 - Svetunkov, I., & Kourentzes, N. (2018). Forecasting using exponential smoothing: the past, the present, the future. https://openforecast.org/wp-content/uploads/2018/09/2018-OR60-Svetunkov-GUM.pdf
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC.
 
 ## See Also
 
