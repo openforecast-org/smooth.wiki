@@ -109,17 +109,17 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 
 ## Summary Table
 
-| Function | Primary Application | Key DOI |
-|----------|-------------------|---------|
-| **ADAM** | Unified ETS/ARIMA/Regression | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
-| **ES** | Exponential Smoothing | [10.1007/978-3-540-71918-2](https://doi.org/10.1007/978-3-540-71918-2) |
-| **CES** | Complex Exponential Smoothing | [10.1002/nav.22074](https://doi.org/10.1002/nav.22074) |
-| **SSARIMA** | State Space ARIMA | [10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764) |
-| **SMA** | Simple Moving Average | [10.1080/00207543.2017.1380326](https://doi.org/10.1080/00207543.2017.1380326) |
-| **OES** | Intermittent Demand | [10.1016/j.ijpe.2023.108977](https://doi.org/10.1016/j.ijpe.2023.108977) |
-| **GUM** | Generalised ETS | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
-| **Multi-step Estimation** | Parameter Optimization | [10.1007/s00180-024-01482-3](https://doi.org/10.1007/s00180-024-01482-3) |
-| **Prediction Intervals** | Uncertainty Quantification | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) (Ch. 17) |
+| Function | Primary Application | Key DOI/Reference |
+|----------|---------------------|-------------------|
+| ADAM | Unified ETS/ARIMA/Regression | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
+| ES | Exponential Smoothing | [10.1007/978-3-540-71918-2](https://doi.org/10.1007/978-3-540-71918-2) |
+| CES | Complex Exponential Smoothing | [10.1002/nav.22074](https://doi.org/10.1002/nav.22074) |
+| SSARIMA | State Space ARIMA | [10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764) |
+| SMA | Simple Moving Average | [10.1080/00207543.2017.1380326](https://doi.org/10.1080/00207543.2017.1380326) |
+| OES | Intermittent Demand | [10.1016/j.ijpe.2023.108977](https://doi.org/10.1016/j.ijpe.2023.108977) |
+| GUM | Generalised ETS | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
+| Multi-step Estimation | Parameter Optimization | [10.1007/s00180-024-01482-3](https://doi.org/10.1007/s00180-024-01482-3) |
+| Prediction Intervals | Uncertainty Quantification | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
 
 ---
 
