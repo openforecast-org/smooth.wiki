@@ -60,7 +60,7 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 ### OES - Occurrence ETS
 
 **References:**
-- Svetunkov, I., & Boylan, J.E. (2023). iETS: State space model for intermittent demand forecasting. *International Journal of Production Economics*, 265, 108977. [DOI: 10.1016/j.ijpe.2023.108977](https://doi.org/10.1016/j.ijpe.2023.108977)
+- Svetunkov, I., & Boylan, J.E. (2023). iETS: State space model for intermittent demand forecasting. *International Journal of Production Economics*, 265, 109013. [DOI: 10.1016/j.ijpe.2023.109013](https://doi.org/10.1016/j.ijpe.2023.109013)
 
 ---
 
@@ -76,7 +76,7 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 ### Multi-Step Estimation
 
 **Reference:**
-- Svetunkov, I., Kourentzes, N., & Killick, R. (2024). Multi-step Estimators and Shrinkage Effect in Time Series Models. *Computational Statistics*, 39, 1203-1239. [DOI: 10.1007/s00180-024-01482-3](https://doi.org/10.1007/s00180-024-01482-3)
+- Svetunkov, I., Kourentzes, N., & Killick, R. (2023). Multi-step Estimators and Shrinkage Effect in Time Series Models. *Computational Statistics*. [DOI: 10.1007/s00180-023-01377-x](https://doi.org/10.1007/s00180-023-01377-x)
 
 ### Pure Multiplicative ETS Models
 
@@ -116,10 +116,10 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 | CES | Complex Exponential Smoothing | [10.1002/nav.22074](https://doi.org/10.1002/nav.22074) |
 | SSARIMA | State Space ARIMA | [10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764) |
 | SMA | Simple Moving Average | [10.1080/00207543.2017.1380326](https://doi.org/10.1080/00207543.2017.1380326) |
-| OES | Intermittent Demand | [10.1016/j.ijpe.2023.108977](https://doi.org/10.1016/j.ijpe.2023.108977) |
-| GUM | Generalised ETS | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
-| Multi-step Estimation | Parameter Optimization | [10.1007/s00180-024-01482-3](https://doi.org/10.1007/s00180-024-01482-3) |
-| Prediction Intervals | Uncertainty Quantification | [10.1201/9781003452652](https://doi.org/10.1201/9781003452652) |
+| OES | Intermittent Demand | [10.1016/j.ijpe.2023.109013](https://doi.org/10.1016/j.ijpe.2023.109013) |
+| GUM | Generalised Univariate Model | [OR Society 60 Conference](https://openforecast.org/wp-content/uploads/2018/09/2018-OR60-Svetunkov-GUM.pdf) |
+| Multi-step Estimation | Parameter Optimization | [10.1007/s00180-023-01377-x](https://doi.org/10.1007/s00180-023-01377-x) |
+| Prediction Intervals | Uncertainty Quantification | [ADAM, Ch.16](https://openforecast.org/adam) |
 
 ---
 
