@@ -94,6 +94,8 @@ print(model)
 
 ### Installing from Source (Development)
 
+> **Important**: This package includes C++ extensions that require compilation. You must have a C++ compiler, CMake, and Armadillo installed before running pip install. See [System Requirements](#system-requirements-1) below.
+
 ```bash
 pip install "git+https://github.com/config-i1/smooth.git@master#subdirectory=python"
 ```
@@ -115,6 +117,11 @@ pip install "git+https://github.com/config-i1/smooth.git@master#subdirectory=pyt
 - cmake >= 3.25
 - scikit-build-core
 - ninja
+
+**C++ Compiler:**
+- Linux: g++ (usually pre-installed, or `sudo apt install g++`)
+- macOS: Xcode Command Line Tools (`xcode-select --install`)
+- Windows: Visual Studio Build Tools with C++ workload
 
 ### System Requirements
 
