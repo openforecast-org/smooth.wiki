@@ -143,9 +143,9 @@ print(model)
 forecasts = model.predict(h=12, calculate_intervals=True, level=0.95)
 
 # Access fitted parameters
-print(f"Model: {model.model_type_dict['model']}")
-print(f"Alpha: {model.persistence_level_:.3f}")
-print(f"AICc: {model.ic_selection}")
+print(f"Model: {model.model_type}")
+print(f"Alpha: {model.persistence_vector['persistence_level']:.3f}")
+print(f"AICc: {model.aicc}")
 ```
 
 ### Common Use Cases
@@ -242,8 +242,8 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `model` | `model_type_dict['model']` | character | str | Name of the constructed model |
-| `timeElapsed` | - | difftime | - | Time elapsed for model estimation |
+| `model` | `model_type` | character | str | Name of the constructed model |
+| `timeElapsed` | `time_elapsed` | difftime | float | Time elapsed for model estimation (seconds) |
 | `call` | - | call | - | The function call used |
 | `bounds` | - | character | - | Type of bounds used in estimation |
 
@@ -251,24 +251,24 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `data` | - | matrix/ts | - | In-sample data used for training |
-| `holdout` | - | vector/ts | - | Holdout part of data |
-| `fitted` | `prepared_model['y_fitted']` | vector | NDArray | Vector of fitted values |
-| `residuals` | `prepared_model['residuals']` | vector | NDArray | Vector of residuals |
+| `data` | `data` or `actuals` | matrix/ts | NDArray | In-sample data used for training |
+| `holdout` | `holdout_data` | vector/ts | NDArray/None | Holdout part of data |
+| `fitted` | `fitted` | vector | NDArray | Vector of fitted values |
+| `residuals` | `residuals` | vector | NDArray | Vector of residuals |
 | `forecast` | `predict()` result | vector | NDArray | Point forecast for h steps ahead |
 
 ### State Space Components
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `states` | `adam_created['mat_vt']` | matrix | NDArray | Matrix of states |
-| `persistence` | `persistence_level_`, `persistence_trend_`, `persistence_seasonal_` | vector | float/List[float] | Smoothing parameters (α, β, γ) |
-| `phi` | `phi_` | numeric | float | Damping parameter value |
-| `transition` | `adam_created['mat_f']` | matrix | NDArray | Transition matrix F |
-| `measurement` | `adam_created['mat_wt']` | matrix | NDArray | Measurement matrix w |
-| `initial` | `initial_states_` | list | NDArray | Initial state values |
+| `states` | `states` | matrix | NDArray | Matrix of states over time |
+| `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters dict with keys `persistence_level` (α), `persistence_trend` (β), `persistence_seasonal` (γ) |
+| `phi` | `phi_` | numeric | float/None | Damping parameter value (None if no damping) |
+| `transition` | `transition` | matrix | NDArray | Transition matrix F |
+| `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
+| `initial` | `initial_value` | list | Dict | Initial state values dict |
 | `initialEstimated` | - | vector | - | Which initials were estimated |
-| `initialType` | - | character | - | Initialization method used |
+| `initialType` | `initial_type` | character | str | Initialization method used |
 
 ### ARIMA Components (R only)
 
@@ -284,28 +284,32 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `nParam` | - | matrix | - | Matrix of estimated/provided parameters count |
-| `loss` | - | character | - | Loss function type used |
-| `lossValue` | - | numeric | - | Value of the loss function |
-| `logLik` | - | numeric | - | Log-likelihood value |
-| `distribution` | - | character | - | Distribution function used |
-| `scale` | - | numeric | - | Scale parameter value |
-| `ICs` | `ic_selection` | vector | float | Information criterion value |
+| `nParam` | `n_param` | matrix | Any | Parameter count information |
+| `loss` | `loss_` | character | str | Loss function type used |
+| `lossValue` | `loss_value` | numeric | float | Value of the loss function |
+| `logLik` | `loglik` | numeric | float | Log-likelihood value |
+| `distribution` | `distribution_` | character | str | Distribution function used |
+| `scale` | `scale` or `sigma` | numeric | float | Scale parameter value |
+| `AIC` | `aic` | numeric | float | Akaike Information Criterion |
+| `AICc` | `aicc` | numeric | float | Corrected AIC |
+| `BIC` | `bic` | numeric | float | Bayesian Information Criterion |
+| `BICc` | `bicc` | numeric | float | Corrected BIC |
 | `ICw` | - | vector | - | IC weights if combination was done |
 
 ### Other Elements
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `B` | `adam_estimated['B']` | vector | NDArray | Vector of all estimated parameters |
+| `B` | `coef` or `b_value` | vector | NDArray | Vector of all estimated parameters |
 | `occurrence` | - | oes object | - | OES model for intermittent demand |
 | `formula` | - | formula | - | Formula for explanatory variables |
-| `profile` | - | matrix | - | Profile matrix used in construction |
+| `profile` | `profile` | matrix | Any | Profile matrix used in construction |
 | `profileInitial` | - | matrix | - | Initial profile matrix |
+| `constant` | `constant_value` | numeric | float/None | Constant/intercept term value |
+| `lags` | `lags_used` | vector | List | Vector of lags used |
 | `lambda` | - | numeric | - | LASSO/RIDGE parameter |
 | `res` | - | list | - | Optimisation result from `nloptr()` |
 | `other` | - | list | - | Additional parameters |
-| - | `model_type_dict` | - | Dict | Complete model specification |
 
 ### Accessing Elements (R)
 
@@ -354,31 +358,40 @@ model = ADAM(model="AAA", lags=[12])
 model.fit(y)
 
 # Model name
-model.model_type_dict['model']
+model.model_type
 
-# Smoothing parameters
-model.persistence_level_
-model.persistence_trend_
-model.persistence_seasonal_
+# Smoothing parameters (dict with persistence_level, persistence_trend, persistence_seasonal)
+model.persistence_vector
+model.persistence_vector['persistence_level']  # alpha
 
-# Damping parameter
+# Damping parameter (None if no damping)
 model.phi_
 
 # Initial states
-model.initial_states_
+model.initial_value
 
 # Fitted values and residuals
-model.prepared_model['y_fitted']
-model.prepared_model['residuals']
+model.fitted
+model.residuals
 
 # State matrix
-model.adam_created['mat_vt']
+model.states
 
-# Information criterion
-model.ic_selection
+# Information criteria
+model.aic
+model.aicc
+model.bic
 
 # All estimated parameters
-model.adam_estimated['B']
+model.coef
+
+# Distribution and loss function (trailing _ for fitted values)
+model.distribution_
+model.loss_
+model.loss_value
+
+# Scale parameter
+model.scale  # or model.sigma
 ```
 
 ## References

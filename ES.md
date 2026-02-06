@@ -42,7 +42,7 @@ forecasts = model.predict(h=6)
 # Holt-Winters with automatic selection
 model = ES(model="ZXZ", lags=[12])
 model.fit(y)
-print(f"Selected model: {model.model_type_dict['model']}")
+print(f"Selected model: {model.model_type}")
 
 # Damped trend model
 model = ES(model="AAdN")
@@ -100,18 +100,22 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `model` | `model_type_dict['model']` | character | str | Name of the fitted model |
-| `persistence` (alpha) | `persistence_level_` | numeric | float | Level smoothing parameter (α) |
-| `persistence` (beta) | `persistence_trend_` | numeric | float | Trend smoothing parameter (β) |
-| `persistence` (gamma) | `persistence_seasonal_` | numeric | List[float] | Seasonal smoothing parameter(s) (γ) |
-| `phi` | `phi_` | numeric | float | Damping parameter (φ) |
-| `initial` | `initial_states_` | list | NDArray | Initial state values |
-| - | `model_type_dict` | - | Dict | Complete model specification |
-| - | `ic_selection` | - | float | Information criterion value |
-| `states` | `adam_created['mat_vt']` | matrix | NDArray | State matrix |
-| `fitted` | `prepared_model['y_fitted']` | vector | NDArray | Fitted values |
-| `residuals` | `prepared_model['residuals']` | vector | NDArray | Residuals |
+| `model` | `model_type` | character | str | Name of the fitted model |
+| `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters dict with keys `persistence_level` (α), `persistence_trend` (β), `persistence_seasonal` (γ) |
+| `phi` | `phi_` | numeric | float/None | Damping parameter (φ), None if no damping |
+| `initial` | `initial_value` | list | Dict | Initial state values |
+| `states` | `states` | matrix | NDArray | State matrix over time |
+| `transition` | `transition` | matrix | NDArray | Transition matrix F |
+| `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
+| `fitted` | `fitted` | vector | NDArray | Fitted values |
+| `residuals` | `residuals` | vector | NDArray | Residuals |
 | `forecast` | `predict()` result | vector | NDArray | Point forecasts |
+| `logLik` | `loglik` | numeric | float | Log-likelihood value |
+| `AICc` | `aicc` | numeric | float | Corrected AIC |
+| `B` | `coef` | vector | NDArray | All estimated parameters |
+| `distribution` | `distribution_` | character | str | Error distribution used |
+| `loss` | `loss_` | character | str | Loss function used |
+| `scale` | `scale` or `sigma` | numeric | float | Scale parameter |
 
 See [[ADAM]] for complete list of fitted attributes.
 
