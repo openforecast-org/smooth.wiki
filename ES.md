@@ -42,7 +42,8 @@ forecasts = model.predict(h=6)
 # Holt-Winters with automatic selection
 model = ES(model="ZXZ", lags=[12])
 model.fit(y)
-print(f"Selected model: {model.model_type}")
+print(f"Selected model: {model.model_name}")  # e.g., "ETS(AAA)"
+print(f"ETS type: {model.model_type}")  # e.g., "AAA"
 
 # Damped trend model
 model = ES(model="AAdN")
@@ -100,7 +101,8 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `model` | `model_type` | character | str | Name of the fitted model |
+| `modelName()` | `model_name` | character | str | Full model name (e.g., "ETS(AAN)") |
+| `modelType()` | `model_type` | character | str | ETS type code only (e.g., "AAN") |
 | `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters dict with keys `persistence_level` (α), `persistence_trend` (β), `persistence_seasonal` (γ) |
 | `phi` | `phi_` | numeric | float/None | Damping parameter (φ), None if no damping |
 | `initial` | `initial_value` | list | Dict | Initial state values |

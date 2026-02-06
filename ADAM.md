@@ -143,7 +143,8 @@ print(model)
 forecasts = model.predict(h=12, calculate_intervals=True, level=0.95)
 
 # Access fitted parameters
-print(f"Model: {model.model_type}")
+print(f"Model: {model.model_name}")  # e.g., "ETS(AAN)"
+print(f"ETS type: {model.model_type}")  # e.g., "AAN"
 print(f"Alpha: {model.persistence_vector['persistence_level']:.3f}")
 print(f"AICc: {model.aicc}")
 ```
@@ -242,7 +243,8 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
-| `model` | `model_type` | character | str | Name of the constructed model |
+| `modelName()` | `model_name` | character | str | Full model name (e.g., "ETS(AAN)", "ETS(AAA)+ARIMA(1,1,1)") |
+| `modelType()` | `model_type` | character | str | ETS type code only (e.g., "AAN", "AAdN") |
 | `timeElapsed` | `time_elapsed` | difftime | float | Time elapsed for model estimation (seconds) |
 | `call` | - | call | - | The function call used |
 | `bounds` | - | character | - | Type of bounds used in estimation |
@@ -357,8 +359,9 @@ summary(model)
 model = ADAM(model="AAA", lags=[12])
 model.fit(y)
 
-# Model name
-model.model_type
+# Model name and type
+model.model_name  # Full name: "ETS(AAA)"
+model.model_type  # ETS code: "AAA"
 
 # Smoothing parameters (dict with persistence_level, persistence_trend, persistence_seasonal)
 model.persistence_vector
