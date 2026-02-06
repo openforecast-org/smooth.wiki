@@ -92,6 +92,33 @@ print(model)
 # pip install smooth
 ```
 
+### Installing from GitHub Release (Pre-built Wheels)
+
+Pre-built wheels are available on the [GitHub Releases page](https://github.com/config-i1/smooth/releases/tag/v4.4.0). These do not require a C++ compiler or Armadillo to be installed, since the C++ extensions are already compiled.
+
+1. Go to [the latest release](https://github.com/config-i1/smooth/releases/tag/v4.4.0) and download the `.whl` file matching your platform and Python version. The file names follow this pattern:
+
+   - `smooth-<version>-cp<python>-cp<python>-<platform>.whl`
+
+   For example:
+   - `smooth-4.4.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl` — Linux x86_64, Python 3.12
+   - `smooth-4.4.0-cp311-cp311-macosx_14_0_arm64.whl` — macOS Apple Silicon, Python 3.11
+   - `smooth-4.4.0-cp310-cp310-win_amd64.whl` — Windows 64-bit, Python 3.10
+
+2. Install the downloaded wheel with pip:
+
+   ```bash
+   pip install smooth-4.4.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+   ```
+
+   Replace the filename with the one you downloaded.
+
+Alternatively, you can install directly from the release URL without downloading first:
+
+```bash
+pip install "https://github.com/config-i1/smooth/releases/download/v4.4.0/smooth-4.4.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+```
+
 ### Installing from Source (Development)
 
 > **Important**: This package includes C++ extensions that require compilation. You must have a C++ compiler, CMake, and Armadillo installed before running pip install. See [System Requirements](#system-requirements-1) below.
