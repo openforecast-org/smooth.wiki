@@ -104,7 +104,7 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 | `modelName()` | `model_name` | character | str | Full model name (e.g., "ETS(AAN)") |
 | `modelType()` | `model_type` | character | str | ETS type code only (e.g., "AAN") |
 | `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters dict with keys `persistence_level` (α), `persistence_trend` (β), `persistence_seasonal` (γ) |
-| `phi` | `phi_` | numeric | float/None | Damping parameter (φ), None if no damping |
+| `phi` | `phi_` | numeric | float/None | Dampening parameter (φ), None if no dampening |
 | `initial` | `initial_value` | list | Dict | Initial state values |
 | `states` | `states` | matrix | NDArray | State matrix over time |
 | `transition` | `transition` | matrix | NDArray | Transition matrix F |

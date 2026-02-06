@@ -213,7 +213,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | `bounds` | character | str | "usual" | Parameter bounds type |
 | `initial` | character/list/vector | str/Dict/None | "backcasting" | Initialization method |
 | `persistence` | list/vector | Dict[str, float]/None | NULL/None | Fixed smoothing parameters |
-| `phi` | numeric | float/None | NULL/None | Damping parameter |
+| `phi` | numeric | float/None | NULL/None | Dampening parameter |
 | `h` | integer | int/None | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE | Use holdout validation |
 
@@ -237,6 +237,15 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 - `"ds"`: S distribution (extremely heavy-tailed)
 - `"dgnorm"`: Generalized Normal
 
+## Methods
+
+| Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
+|-------------|------------------|----------|---------------|-------------|
+| - | `fit()` result | - | NDArray | Fits the model to the provided data |
+| `forecast` | `predict()` result | vector | NDArray | Point forecast for h steps ahead |
+
+Read more in [[Fitted-Values-and-Forecasts]].
+
 ## Fitted Attributes
 
 ### Model Information
@@ -257,15 +266,14 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | `holdout` | `holdout_data` | vector/ts | NDArray/None | Holdout part of data |
 | `fitted` | `fitted` | vector | NDArray | Vector of fitted values |
 | `residuals` | `residuals` | vector | NDArray | Vector of residuals |
-| `forecast` | `predict()` result | vector | NDArray | Point forecast for h steps ahead |
 
 ### State Space Components
 
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `states` | `states` | matrix | NDArray | Matrix of states over time |
-| `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters dict with keys `persistence_level` (α), `persistence_trend` (β), `persistence_seasonal` (γ) |
-| `phi` | `phi_` | numeric | float/None | Damping parameter value (None if no damping) |
+| `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters for the estimated values of α, β, γ, δ |
+| `phi` | `phi_` | numeric | float/None | Dampening parameter value (None if no dampening) |
 | `transition` | `transition` | matrix | NDArray | Transition matrix F |
 | `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
 | `initial` | `initial_value` | list | Dict | Initial state values dict |
@@ -367,7 +375,7 @@ model.model_type  # ETS code: "AAA"
 model.persistence_vector
 model.persistence_vector['persistence_level']  # alpha
 
-# Damping parameter (None if no damping)
+# Dampening parameter (None if no damping)
 model.phi_
 
 # Initial states
