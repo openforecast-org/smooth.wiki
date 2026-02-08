@@ -59,7 +59,8 @@ Read more about ETS in Svetunkov (2023), [Chapters 4 - 7](https://openforecast.o
 - `"PPP"`: Check pure additive and pure multiplicative models only
 - `"SSS"`: Pool of safe models from the forecast package. Letters can be substituted with "X" and "Y" to narrow the pool down.
 - `"CCC"`: AIC-based combination of ETS models. Also supports narrower pools, e.g. "CCN".
-- Vector of models, e.g. `c("ANN","AAN","AAA")` - will test models in the specified pool.
+- Vector/list of models: `c("ANN","AAN","AAA")` in R, `["ANN","AAN","AAA"]` in Python — selects best from the specified pool
+- Including a combination model in the list (e.g. `["ANN","AAN","CNN"]`) triggers IC-weighted combination of the non-C models in the list.
 
 Model selection is explained in Svetunkov (2023), [Section 15.1](https://openforecast.org/adam/ETSSelection.html).
 
@@ -169,6 +170,15 @@ def loss_function(actual, fitted, B):
     return np.mean(np.abs(actual - fitted)^3)
 
 model = ADAM(model="AAA", lags=12, loss=loss_function)
+
+# 6. Select from a specific pool of models
+model = ADAM(model=["ANN", "AAN", "MNN"], lags=[1])
+
+# 7. Model combination (IC-weighted ensemble)
+model = ADAM(model="CCC", lags=12)
+
+# 8. Combination from a custom pool
+model = ADAM(model=["ANN", "AAN", "MNN", "CNN"], lags=[1])
 ```
 
 

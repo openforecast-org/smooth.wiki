@@ -49,6 +49,14 @@ print(f"ETS type: {model.model_type}")  # e.g., "AAA"
 model = ES(model="AAdN")
 model.fit(y)
 print(f"Damping parameter: {model.phi_:.3f}")
+
+# Select best from a pool of models
+model = ES(model=["ANN", "AAN", "AAA"], lags=[12])
+model.fit(y)
+
+# Model combination
+model = ES(model="CCC", lags=[12])
+model.fit(y)
 ```
 
 ## R Usage

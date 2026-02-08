@@ -149,7 +149,7 @@ These pages document parameters shared across multiple functions:
 | fitted | fitted() | .fitted | Fitted values |
 | actuals | actuals() | .actuals | Original data |
 | simulate | simulate() | TBA | Simulate from model |
-| combination | `model="CCC"` | TBA | Combination of forecasts |
+| combination | `model="CCC"` | Yes | Combination of forecasts |
 
 **Output and Visualisation:**
 
