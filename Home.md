@@ -146,8 +146,7 @@ These pages document parameters shared across multiple functions:
 | Default selection | `model="ZXZ"` | `model="ZXZ"` | Select the best model from an automatically created pool | [[ADAM]], [[ES]] |
 | Selection from a pool | `model=c("ANN","AAN","AAA")` | `model=["ANN","AAN","AAA"]` | Select the best model from the defined pool | [[ADAM]], [[ES]] |
 | Combination | `model="CCC"` | `model="CCC"` | AIC-weighted combination of forecasts | [[ADAM]], [[ES]] |
-| Combination from a pool | `model=c("ANN","AAN","AAA","CNN")` | `model=["ANN","AAN","AAA","CNN"]` | AIC-weighted combination of
-forecasts from the pool of models | [[ADAM]], [[ES]] |
+| Combination from a pool | `model=c("ANN","AAN","AAA","CNN")` | `model=["ANN","AAN","AAA","CNN"]` | AIC-weighted combination of forecasts from the pool of models | [[ADAM]], [[ES]] |
 
 ### Methods
 
