@@ -138,6 +138,17 @@ These pages document parameters shared across multiple functions:
 | msdecompose() | Yes | Yes | [[msdecompose]] |
 | lowess() | in stats | Yes | [[lowess]] |
 
+### Available functionality
+
+| Function | R | Python | Description | Function |
+|----------|---|--------|-------------|----------|
+| Estimate ETS | `model="ANN"` | `model="ANN"` | Estimate a specific type of ETS model | [[ADAM]], [[ES]] |
+| Default selection | `model="ZXZ"` | `model="ZXZ"` | Select the best model from an automatically created pool | [[ADAM]], [[ES]] |
+| Selection from a pool | `model=c("ANN","AAN","AAA")` | `model=["ANN","AAN","AAA"]` | Select the best model from the defined pool | [[ADAM]], [[ES]] |
+| Combination | `model="CCC"` | `model="CCC"` | AIC-weighted combination of forecasts | [[ADAM]], [[ES]] |
+| Combination from a pool | `model=c("ANN","AAN","AAA","CNN")` | `model=["ANN","AAN","AAA","CNN"]` | AIC-weighted combination of
+forecasts from the pool of models | [[ADAM]], [[ES]] |
+
 ### Methods
 
 **Fitting and Forecasting:**
@@ -149,7 +160,6 @@ These pages document parameters shared across multiple functions:
 | fitted | fitted() | .fitted | Fitted values |
 | actuals | actuals() | .actuals | Original data |
 | simulate | simulate() | TBA | Simulate from model |
-| combination | `model="CCC"` | Yes | Combination of forecasts |
 
 **Output and Visualisation:**
 
