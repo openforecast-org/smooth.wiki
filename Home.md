@@ -5,7 +5,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 ## Quick Links
 
 - [CRAN Package](https://cran.r-project.org/package=smooth)
-- [PyPI Package](https://pypi.org/project/smooth/)
+- PyPI Package
 - [GitHub Repository](https://github.com/config-i1/smooth)
 - [ADAM Online Book](https://openforecast.org/adam/)
 
