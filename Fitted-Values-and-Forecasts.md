@@ -52,9 +52,6 @@ forecasts = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
 # One-sided intervals
 forecasts = model.predict(h=12, interval="prediction", level=0.95, side="upper")
 forecasts = model.predict(h=12, interval="prediction", level=0.95, side="lower")
-
-# Convenience method for multi-level intervals
-intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 ```
 
 ### Parameters
