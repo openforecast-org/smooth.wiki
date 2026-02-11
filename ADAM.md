@@ -141,7 +141,7 @@ model.fit(y)
 print(model)
 
 # Generate forecasts with intervals
-forecasts = model.predict(h=12, calculate_intervals=True, level=0.95)
+forecasts = model.predict(h=12, interval="prediction", level=0.95)
 
 # Access fitted parameters
 print(f"Model: {model.model_name}")  # e.g., "ETS(AAN)"

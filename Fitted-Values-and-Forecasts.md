@@ -31,56 +31,42 @@ from smooth import ADAM
 model = ADAM(model="ZZZ", lags=12)
 model.fit(y)
 
-# Basic point forecast
+# Basic point forecast (no intervals by default, matching R)
 forecasts = model.predict(h=12)
 
-# With prediction intervals (parametric)
-forecasts = model.predict(
-    h=12,
-    calculate_intervals=True,
-    interval_method='parametric',
-    level=0.95
-)
+# With prediction intervals (auto-selects method)
+forecasts = model.predict(h=12, interval="prediction", level=0.95)
+
+# Approximate (parametric) intervals
+forecasts = model.predict(h=12, interval="approximate", level=0.95)
 
 # Simulation-based intervals
 forecasts = model.predict(
-    h=12,
-    calculate_intervals=True,
-    interval_method='simulation',
-    level=[0.8, 0.95],
-    nsim=1000
+    h=12, interval="simulated",
+    level=0.95, nsim=1000
 )
 
 # One-sided intervals
-forecasts = model.predict(
-    h=12,
-    calculate_intervals=True,
-    interval_method='parametric',
-    level=0.95,
-    side='upper'
-)
+forecasts = model.predict(h=12, interval="prediction", level=0.95, side='upper')
 
-# Access prediction intervals after calling predict()
+# Access prediction intervals via predict_intervals()
 intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 ```
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
+| Parameter | Type (R) | Type (Python) | Default (R / Python) | Description |
+|-----------|----------|---------------|----------------------|-------------|
 | `object` | adam | ADAM | - | Fitted model |
-| `h` | integer | int | 10 | Forecast horizon |
-| `newdata` | matrix/data.frame | - | NULL | New explanatory variables for forecasting |
-| `X` | - | NDArray | None | Exogenous variables for forecast period |
-| `occurrence` | numeric vector | - | NULL | Future occurrence probabilities (values in [0,1]) if known |
-| `calculate_intervals` | - | bool | True | Whether to calculate prediction intervals |
-| `interval` | character | - | "none" | Interval type (see table below) |
-| `interval_method` | - | str | "parametric" | Method: "parametric", "simulation", or "bootstrap" |
-| `level` | numeric | float/list | 0.95 | Confidence level(s) |
-| `side` | character | str | "both" | Interval side: "both", "upper", "lower" |
-| `cumulative` | logical | - | FALSE | Produce cumulative forecasts (useful for inventory control) |
-| `nsim` | integer | int | NULL | Number of simulations. |
-| `scenarios` | logical | - | FALSE | Return simulated scenarios (only for interval="simulated") |
+| `h` | integer | int | 10 / required | Forecast horizon |
+| `newdata` / `X` | matrix/data.frame | NDArray | NULL / None | Exogenous variables for forecast period |
+| `occurrence` | numeric vector | NDArray | NULL / None | Future occurrence probabilities (values in [0,1]) if known |
+| `interval` | character | str | "none" / "none" | Interval type (see table below) |
+| `level` | numeric | float/list | 0.95 / 0.95 | Confidence level(s) |
+| `side` | character | str | "both" / "both" | Interval side: "both", "upper", "lower" |
+| `cumulative` | logical | bool | FALSE / False | Produce cumulative forecasts (useful for inventory control) |
+| `nsim` | integer | int | NULL / 10000 | Number of simulations for simulation-based intervals |
+| `scenarios` | logical | bool | FALSE / False | Return simulated scenarios (only for interval="simulated") |
 | `...` | - | - | - | Other parameters passed to underlying functions |
 
 
@@ -89,13 +75,12 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 | Type | Description | Best For | R | Python |
 |------|-------------|----------|---|--------|
 | `"none"` | No intervals | Point forecasts only | Yes | Yes |
-| `"prediction"` | Analytical for additive, simulated for others | General use (recommended) | Yes | - |
-| `"parametric"` / `"approximate"` | Analytical formulae for conditional variance | Fast, additive models | Yes | Yes |
+| `"prediction"` | Analytical for additive, simulated for others | General use (recommended) | Yes | Yes |
+| `"approximate"` | Analytical formulae for conditional variance | Fast, additive models | Yes | Yes |
+| `"simulated"` | Monte Carlo simulation | Multiplicative models | Yes | Yes |
 | `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | - |
 | `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | - |
 | `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | - |
-| `"simulated"` / `"simulation"` | Monte Carlo simulation | Multiplicative models | Yes | Yes |
-| `"bootstrap"` | Bootstrap-based intervals | Parameter uncertainty | - | Yes |
 | `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | - |
 | `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | - |
 
@@ -105,7 +90,7 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 
 **R**: Returns an object of class "adam.forecast" / "smooth.forecast".
 
-**Python**: `predict()` returns a NumPy array of point forecasts. Prediction intervals are stored in `model.forecast_results` and can be accessed via `predict_intervals()`.
+**Python**: `predict()` returns a pandas DataFrame with a `"mean"` column and optional interval columns (e.g., `"lower 95%"`, `"upper 95%"`) when `interval` is not `"none"`.
 
 | Element | Description | R | Python |
 |---------|-------------|---|--------|
@@ -117,12 +102,12 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 | `level` | Confidence level(s) used | Yes | Yes |
 | `side` | Which side of intervals was requested | - | Yes |
 | `interval` | Whether intervals were produced (logical) | Yes | - |
-| `scenarios` | Matrix of simulated scenarios (h × nsim) | Yes | - |
+| `scenarios` | Matrix of simulated scenarios (h × nsim) | Yes | Yes |
 
 **Notes**:
 - In R, access elements via `$` (e.g., `fc$mean`, `fc$lower`)
-- In Python, `predict()` returns point forecasts directly; use `predict_intervals()` to get a dictionary with `forecast`, `lower`, `upper` keys
-- In R, `scenarios` is only populated when `interval="simulated"` and `scenarios=TRUE`
+- In Python, `predict()` returns a DataFrame; use `predict_intervals()` for a convenience wrapper with multiple levels
+- In both R and Python, `scenarios` is only populated when `interval="simulated"` and `scenarios=TRUE`/`True`
 
 
 
