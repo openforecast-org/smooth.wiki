@@ -32,26 +32,41 @@ model = ADAM(model="ZZZ", lags=12)
 model.fit(y)
 
 # Basic point forecast (no intervals by default, matching R)
-forecasts = model.predict(h=12)
+fc = model.predict(h=12)
+fc.mean           # pd.Series of point forecasts
+fc.lower          # None (no intervals requested)
 
 # With prediction intervals (auto-selects method)
-forecasts = model.predict(h=12, interval="prediction", level=0.95)
+fc = model.predict(h=12, interval="prediction", level=0.95)
+fc.mean           # pd.Series of point forecasts
+fc.lower          # pd.DataFrame, columns=[0.025]
+fc.upper          # pd.DataFrame, columns=[0.975]
 
 # Approximate (parametric) intervals
-forecasts = model.predict(h=12, interval="approximate", level=0.95)
+fc = model.predict(h=12, interval="approximate", level=0.95)
 
 # Simulation-based intervals
-forecasts = model.predict(
+fc = model.predict(
     h=12, interval="simulated",
     level=0.95, nsim=1000
 )
 
 # Multiple confidence levels at once
-forecasts = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
+fc = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
+fc.lower          # pd.DataFrame, columns=[0.1, 0.025, 0.005]
+fc.upper          # pd.DataFrame, columns=[0.9, 0.975, 0.995]
 
 # One-sided intervals
-forecasts = model.predict(h=12, interval="prediction", level=0.95, side="upper")
-forecasts = model.predict(h=12, interval="prediction", level=0.95, side="lower")
+fc = model.predict(h=12, interval="prediction", level=0.95, side="upper")
+fc.lower          # None
+fc.upper          # pd.DataFrame, columns=[0.975]
+
+fc = model.predict(h=12, interval="prediction", level=0.95, side="lower")
+fc.lower          # pd.DataFrame, columns=[0.025]
+fc.upper          # None
+
+# Convert to flat DataFrame (backward compatibility)
+df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 ```
 
 ### Parameters
@@ -95,29 +110,29 @@ Values above 1 are treated as percentages and automatically divided by 100 (e.g.
 
 **Single level** (scalar):
 
-| Language | Code | Output columns |
-|----------|------|----------------|
+| Language | Code | Output |
+|----------|------|--------|
 | R | `forecast(model, h=12, level=0.95)` | `$lower` and `$upper` (single-column matrices) |
-| Python | `model.predict(h=12, interval="prediction", level=0.95)` | `"lower_0.025"`, `"upper_0.975"` |
+| Python | `model.predict(h=12, interval="prediction", level=0.95)` | `fc.lower` DataFrame with column `0.025`, `fc.upper` with column `0.975` |
 
 **Multiple levels** (vector/list):
 
-| Language | Code | Output columns |
-|----------|------|----------------|
+| Language | Code | Output |
+|----------|------|--------|
 | R | `forecast(model, h=12, level=c(0.8, 0.95, 0.99))` | `$lower` and `$upper` (3-column matrices) |
-| Python | `model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])` | `"lower_0.1"`, `"lower_0.025"`, `"lower_0.005"`, `"upper_0.9"`, `"upper_0.975"`, `"upper_0.995"` |
+| Python | `model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])` | `fc.lower` DataFrame with columns `[0.1, 0.025, 0.005]`, `fc.upper` with columns `[0.9, 0.975, 0.995]` |
 
-The Python column naming convention uses the quantile value: for `side="both"` and `level=X`, the lower column is `lower_{(1-X)/2}` and the upper column is `upper_{(1+X)/2}`.
+In Python, `lower` and `upper` are separate DataFrames whose column names are the quantile values (floats). For `side="both"` and `level=X`, the lower column is `(1-X)/2` and the upper column is `(1+X)/2`.
 
 ### Side parameter
 
 The `side` parameter controls which bounds of the prediction interval are returned.
 
-| Value | Description | Python output columns (level=0.9) |
-|-------|-------------|-----------------------------------|
-| `"both"` | Both lower and upper bounds (default) | `"lower_0.05"`, `"upper_0.95"` |
-| `"upper"` | Upper bound only | `"upper_0.9"` |
-| `"lower"` | Lower bound only | `"lower_0.1"` |
+| Value | Description | Python output (level=0.9) |
+|-------|-------------|---------------------------|
+| `"both"` | Both lower and upper bounds (default) | `fc.lower` columns=`[0.05]`, `fc.upper` columns=`[0.95]` |
+| `"upper"` | Upper bound only | `fc.lower` is `None`, `fc.upper` columns=`[0.9]` |
+| `"lower"` | Lower bound only | `fc.lower` columns=`[0.1]`, `fc.upper` is `None` |
 
 When `side="upper"`, the upper quantile equals the level directly (e.g. 90th percentile for `level=0.9`). When `side="lower"`, the lower quantile equals `1 - level` (e.g. 10th percentile for `level=0.9`). Both `side` options work with single or multiple levels.
 
@@ -125,21 +140,23 @@ When `side="upper"`, the upper quantile equals the level directly (e.g. 90th per
 
 **R**: Returns an object of class "adam.forecast" / "smooth.forecast".
 
-**Python**: `predict()` returns a pandas DataFrame with a `"mean"` column and optional interval columns (e.g., `"lower_0.025"`, `"upper_0.975"` for `level=0.95`) when `interval` is not `"none"`. Multiple levels produce multiple column pairs.
+**Python**: `predict()` returns a `ForecastResult` object with structured access to forecasts and intervals. The result also supports DataFrame-style access (`result["mean"]`, `result.shape`, `result.columns`) for backward compatibility.
 
-| Element | Description | R | Python |
-|---------|-------------|---|--------|
-| `model` | The estimated model object | Yes | - |
-| `mean` | Point forecasts (conditional mean) | Yes | Yes |
-| `lower` | Lower prediction bounds (matrix with columns per level) | Yes | Yes |
-| `upper` | Upper prediction bounds (matrix with columns per level) | Yes | Yes |
-| `level` | Confidence level(s) used | Yes | Yes |
-| `side` | Which side of intervals was requested | Yes | Yes |
-| `interval` | Whether intervals were produced (logical) | Yes | - |
-| `scenarios` | Matrix of simulated scenarios (h × nsim) | Yes | Yes |
+| Attribute | Type (R) | Type (Python) | Description |
+|-----------|----------|---------------|-------------|
+| `mean` | numeric vector | `pd.Series` | Point forecasts (conditional mean) |
+| `lower` | matrix (h × n_levels) | `pd.DataFrame` or `None` | Lower prediction bounds; columns are quantile values. `None` when `interval="none"` or `side="upper"` |
+| `upper` | matrix (h × n_levels) | `pd.DataFrame` or `None` | Upper prediction bounds; columns are quantile values. `None` when `interval="none"` or `side="lower"` |
+| `level` | numeric | `float` or `list` | Confidence level(s) used |
+| `side` | character | `str` | Which side of intervals was requested |
+| `interval` | logical | `str` | Resolved interval type (`"none"`, `"approximate"`, `"simulated"`) |
+| `model` | adam object | - | The estimated model object (R only) |
+| `scenarios` | matrix (h × nsim) | stored in `model._general["_scenarios_matrix"]` | Simulated scenarios |
 
 **Notes**:
 - In R, access elements via `$` (e.g., `fc$mean`, `fc$lower`)
+- In Python, access via attributes (e.g., `fc.mean`, `fc.lower`, `fc.upper`) or DataFrame-style (`fc["mean"]`)
+- Use `fc.to_dataframe()` to convert to a flat `pd.DataFrame` with prefixed column names (`"mean"`, `"lower_0.025"`, `"upper_0.975"`, ...)
 - In both R and Python, `scenarios` is only populated when `interval="simulated"` and `scenarios=TRUE`/`True`
 
 
