@@ -153,6 +153,29 @@ When `side="upper"`, the upper quantile equals the level directly (e.g. 90th per
 | `model` | adam object | - | The estimated model object (R only) |
 | `scenarios` | matrix (h × nsim) | stored in `model._general["_scenarios_matrix"]` | Simulated scenarios |
 
+**Accessing interval columns** (with multiple levels):
+
+| Language | By name | By position |
+|----------|---------|-------------|
+| R | `fc$upper[, "95%"]` | `fc$upper[, 1:2]` |
+| Python | `fc.upper[0.975]` | `fc.upper.iloc[:, 0:2]` |
+
+```python
+fc = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
+
+# By quantile name (float)
+fc.upper[0.975]          # 97.5th percentile (from level=0.95)
+fc.lower[0.025]          # 2.5th percentile  (from level=0.95)
+
+# By position (like R's [,1:2])
+fc.upper.iloc[:, 0]      # first upper column
+fc.upper.iloc[:, 0:2]    # first two upper columns
+fc.lower.iloc[:, -1]     # last lower column
+
+# List available quantiles
+fc.upper.columns          # Float64Index([0.9, 0.975, 0.995])
+```
+
 **Notes**:
 - In R, access elements via `$` (e.g., `fc$mean`, `fc$lower`)
 - In Python, access via attributes (e.g., `fc.mean`, `fc.lower`, `fc.upper`) or DataFrame-style (`fc["mean"]`)
