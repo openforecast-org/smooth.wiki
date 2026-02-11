@@ -46,10 +46,14 @@ forecasts = model.predict(
     level=0.95, nsim=1000
 )
 
-# One-sided intervals
-forecasts = model.predict(h=12, interval="prediction", level=0.95, side='upper')
+# Multiple confidence levels at once
+forecasts = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
 
-# Access prediction intervals via predict_intervals()
+# One-sided intervals
+forecasts = model.predict(h=12, interval="prediction", level=0.95, side="upper")
+forecasts = model.predict(h=12, interval="prediction", level=0.95, side="lower")
+
+# Convenience method for multi-level intervals
 intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 ```
 
@@ -62,8 +66,8 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 | `newdata` / `X` | matrix/data.frame | NDArray | NULL / None | Exogenous variables for forecast period |
 | `occurrence` | numeric vector | NDArray | NULL / None | Future occurrence probabilities (values in [0,1]) if known |
 | `interval` | character | str | "none" / "none" | Interval type (see table below) |
-| `level` | numeric | float/list | 0.95 / 0.95 | Confidence level(s) |
-| `side` | character | str | "both" / "both" | Interval side: "both", "upper", "lower" |
+| `level` | numeric | float or list | 0.95 / 0.95 | Confidence level(s); see [Level parameter](#level-parameter) below |
+| `side` | character | str | "both" / "both" | Interval side: "both", "upper", or "lower"; see [Side parameter](#side-parameter) below |
 | `cumulative` | logical | bool | FALSE / False | Produce cumulative forecasts (useful for inventory control) |
 | `nsim` | integer | int | NULL / 10000 | Number of simulations for simulation-based intervals |
 | `scenarios` | logical | bool | FALSE / False | Return simulated scenarios (only for interval="simulated") |
@@ -86,11 +90,45 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
 
+### Level parameter
+
+The `level` parameter specifies the confidence level(s) for prediction intervals. It can be a single value or (in both R and Python) a vector/list of values for producing multiple interval bands simultaneously.
+
+Values above 1 are treated as percentages and automatically divided by 100 (e.g. `level=95` becomes `level=0.95`).
+
+**Single level** (scalar):
+
+| Language | Code | Output columns |
+|----------|------|----------------|
+| R | `forecast(model, h=12, level=0.95)` | `$lower` and `$upper` (single-column matrices) |
+| Python | `model.predict(h=12, interval="prediction", level=0.95)` | `"lower_0.025"`, `"upper_0.975"` |
+
+**Multiple levels** (vector/list):
+
+| Language | Code | Output columns |
+|----------|------|----------------|
+| R | `forecast(model, h=12, level=c(0.8, 0.95, 0.99))` | `$lower` and `$upper` (3-column matrices) |
+| Python | `model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])` | `"lower_0.1"`, `"lower_0.025"`, `"lower_0.005"`, `"upper_0.9"`, `"upper_0.975"`, `"upper_0.995"` |
+
+The Python column naming convention uses the quantile value: for `side="both"` and `level=X`, the lower column is `lower_{(1-X)/2}` and the upper column is `upper_{(1+X)/2}`.
+
+### Side parameter
+
+The `side` parameter controls which bounds of the prediction interval are returned.
+
+| Value | Description | Python output columns (level=0.9) |
+|-------|-------------|-----------------------------------|
+| `"both"` | Both lower and upper bounds (default) | `"lower_0.05"`, `"upper_0.95"` |
+| `"upper"` | Upper bound only | `"upper_0.9"` |
+| `"lower"` | Lower bound only | `"lower_0.1"` |
+
+When `side="upper"`, the upper quantile equals the level directly (e.g. 90th percentile for `level=0.9`). When `side="lower"`, the lower quantile equals `1 - level` (e.g. 10th percentile for `level=0.9`). Both `side` options work with single or multiple levels.
+
 ### Output
 
 **R**: Returns an object of class "adam.forecast" / "smooth.forecast".
 
-**Python**: `predict()` returns a pandas DataFrame with a `"mean"` column and optional interval columns (e.g., `"lower 95%"`, `"upper 95%"`) when `interval` is not `"none"`.
+**Python**: `predict()` returns a pandas DataFrame with a `"mean"` column and optional interval columns (e.g., `"lower_0.025"`, `"upper_0.975"` for `level=0.95`) when `interval` is not `"none"`. Multiple levels produce multiple column pairs.
 
 | Element | Description | R | Python |
 |---------|-------------|---|--------|
