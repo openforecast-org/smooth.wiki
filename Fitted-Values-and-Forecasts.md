@@ -157,8 +157,8 @@ When `side="upper"`, the upper quantile equals the level directly (e.g. 90th per
 
 | Language | By name | By position |
 |----------|---------|-------------|
-| R | `fc$upper[, "95%"]` | `fc$upper[, 1:2]` |
-| Python | `fc.upper[0.975]` | `fc.upper.iloc[:, 0:2]` |
+| R | `fc$upper[, "Upper bound (95%)"]` | `fc$upper[, 1:2]` |
+| Python | `fc.upper[0.95]` | `fc.upper.iloc[:, 0:1]` |
 
 ```python
 fc = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
