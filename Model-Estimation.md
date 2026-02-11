@@ -35,14 +35,14 @@ model <- adam(y, model="AAN",
 
 ```python
 # Pass NLopt parameters via nlopt_kargs dict
-model = ADAM(model="AAN")
-model.fit(y, nlopt_kargs={
+model = ADAM(model="AAN", nlopt_kargs={
              "algorithm": "NLOPT_LN_SBPLX",
              "maxeval": 1000,
              "maxtime": 600,
              "xtol_rel": 1e-8,
              "print_level": 1
 })
+model.fit(y)
 ```
 
 ## Initial Parameter Vector (B)
@@ -71,11 +71,11 @@ model <- adam(y, model="AAN",
 
 ```python
 # Provide initial values and bounds via dicts
-model = ADAM(model="AAN")
-model.fit(y,
+model = ADAM(model="AAN",
           nlopt_initial={"persistence": [0.3, 0.1]},
           nlopt_lower={"persistence": [0, 0]},
           nlopt_upper={"persistence": [1, 1]})
+model.fit(y)
 ```
 
 See [[Bounds]] for details on parameter boundaries and stability restrictions.
