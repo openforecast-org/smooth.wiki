@@ -95,18 +95,16 @@ intervals = model.predict_intervals(h=12, levels=[0.8, 0.95])
 | Element | Description | R | Python |
 |---------|-------------|---|--------|
 | `model` | The estimated model object | Yes | - |
-| `method` | Name of the model (e.g., "ETS(M,M,M)") | Yes | - |
-| `mean` / `forecast` | Point forecasts (conditional mean) | Yes | Yes |
+| `mean` | Point forecasts (conditional mean) | Yes | Yes |
 | `lower` | Lower prediction bounds (matrix with columns per level) | Yes | Yes |
 | `upper` | Upper prediction bounds (matrix with columns per level) | Yes | Yes |
 | `level` | Confidence level(s) used | Yes | Yes |
-| `side` | Which side of intervals was requested | - | Yes |
+| `side` | Which side of intervals was requested | Yes | Yes |
 | `interval` | Whether intervals were produced (logical) | Yes | - |
 | `scenarios` | Matrix of simulated scenarios (h × nsim) | Yes | Yes |
 
 **Notes**:
 - In R, access elements via `$` (e.g., `fc$mean`, `fc$lower`)
-- In Python, `predict()` returns a DataFrame; use `predict_intervals()` for a convenience wrapper with multiple levels
 - In both R and Python, `scenarios` is only populated when `interval="simulated"` and `scenarios=TRUE`/`True`
 
 
