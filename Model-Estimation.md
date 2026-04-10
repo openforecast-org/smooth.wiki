@@ -122,20 +122,24 @@ The `smoother` parameter controls how `msdecompose` smooths the time series for 
 
 | Value | R | Python | Description |
 |-------|---|--------|-------------|
-| `"lowess"` | Yes | Yes | LOcally WEighted Scatterplot Smoothing (default) |
+| `"global"` | Yes | Yes | Global mean (no smoothing) — **default** |
+| `"lowess"` | Yes | Yes | LOcally WEighted Scatterplot Smoothing |
 | `"ma"` | Yes | Yes | Moving Average |
 | `"supsmu"` | Yes | No | Friedman's SuperSmoother |
-| `"global"` | Yes | Yes | Global mean (no smoothing) |
+
+**Note**: Starting from smooth for R v4.4.1 and Python v1.0.1, the default smoother has changed from `"lowess"` to `"global"`. This is needed to make the work of backcasting initialisation more efficient.
 
 ### R Usage
 
 ```r
+model <- adam(y, model="AAN")               # uses global by default
 model <- adam(y, model="AAN", smoother="lowess")
 ```
 
 ### Python Usage
 
 ```python
+model = ADAM(model="AAN")                   # uses global by default
 model = ADAM(model="AAN", smoother="lowess")
 model.fit(y)
 ```
