@@ -56,20 +56,20 @@ auto.ssarima(y, h=12, holdout=TRUE, fast=FALSE)
 
 ## Parameters of SSARIMA
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `y` | vector/ts | - | Time series data |
-| `orders` | list/vector | list(ar=0,i=1,ma=1) | ARIMA orders |
-| `lags` | numeric vector | c(1, frequency(y)) | Lags for each order |
-| `constant` | logical/numeric | FALSE | Include constant/drift |
-| `arma` | list/vector | NULL | Fixed AR/MA parameters |
-| `initial` | character | "backcasting" | Initialization method |
-| `loss` | character | "likelihood" | Loss function |
-| `h` | integer | 0 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `bounds` | character | "admissible" | Parameter bounds |
-| `xreg` | matrix | NULL | External regressors |
-| `regressors` | character | "use" | How to handle regressors |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `y` | vector/ts | TBA | - | Time series data |
+| `orders` | list/vector | TBA | list(ar=0,i=1,ma=1) | ARIMA orders |
+| `lags` | numeric vector | TBA | c(1, frequency(y)) | Lags for each order |
+| `constant` | logical/numeric | TBA | FALSE | Include constant/drift |
+| `arma` | list/vector | TBA | NULL | Fixed AR/MA parameters |
+| `initial` | character | TBA | "backcasting" | Initialization method |
+| `loss` | character | TBA | "likelihood" | Loss function |
+| `h` | integer | TBA | 0 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `bounds` | character | TBA | "admissible" | Parameter bounds |
+| `xreg` | matrix | TBA | NULL | External regressors |
+| `regressors` | character | TBA | "use" | How to handle regressors |
 
 ### Orders Specification
 
@@ -117,7 +117,7 @@ ssarima(y, orders=list(ar=1, i=1, ma=1), xreg=X, regressors="adapt")
 
 ## Output
 
-Returns an object of class "adam" containing:
+Returns an object of class "adam" containing (R only):
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|

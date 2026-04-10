@@ -94,11 +94,11 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `"prediction"` | Analytical for additive, simulated for others | General use (recommended) | Yes | Yes |
 | `"approximate"` | Analytical formulae for conditional variance | Fast, additive models | Yes | Yes |
 | `"simulated"` | Monte Carlo simulation | Multiplicative models | Yes | Yes |
-| `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | - |
-| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | - |
-| `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | - |
-| `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | - |
-| `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | - |
+| `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | TBA |
+| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | TBA |
+| `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | TBA |
+| `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | TBA |
+| `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | TBA |
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
 

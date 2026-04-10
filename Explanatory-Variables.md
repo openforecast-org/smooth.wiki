@@ -2,8 +2,6 @@
 
 This page documents how to include external regressors (explanatory variables) in smooth models.
 
-> **Note**: This is not yet supported in Python.
-
 Read more about the implementation in ADAM and different options in [Chapter 10](https://openforecast.org/adam/ADAMX.html) of Svetunkov (2023).
 
 ## Overview
@@ -12,54 +10,93 @@ Smooth models support explanatory variables (exogenous regressors) that can impr
 
 ## Parameters for Explanatory Variables
 
-| Parameter | Type (R) | Type (Python) | Description |
-|-----------|----------|---------------|-------------|
-| `formula` | formula | - | R formula for variable relationships |
-| `xreg` | matrix/data.frame | - | External regressors matrix |
-| `regressors` | character | - | How to handle regressors: "use", "select", "adapt" |
+| Parameter | R | Python | Description |
+|-----------|---|--------|-------------|
+| `formula` | Yes | — (use `formula()` from `greybox`) | Formula for variable relationships |
+| `xreg` / `X` | Yes | Yes (`X` arg to `fit()`) | External regressors matrix |
+| `regressors` | Yes | Yes | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
 
-## Using formula (R)
+**Note**: In R, `formula` is not a compulsory argument and can be skipped if no variables transformation is required and the response variable is in the first column.
 
-The `formula` parameter allows specifying relationships between the response and explanatory variables using R's formula syntax. This only works with `adam()`.
+## Using formula
 
-### Basic Usage
+### R
+
+The `formula` parameter uses R's formula syntax to specify the response and regressors. This is the primary interface for `adam()`.
 
 ```r
 # Data with explanatory variables
 data <- cbind(y, x1, x2, x3)
 
-# Use all variables
-model <- adam(data, model="AAN", formula=y ~ x1 + x2 + x3)
-
-# Use subset of variables
+# Use a subset of variables
 model <- adam(data, model="AAN", formula=y ~ x1 + x2)
 
-# Include deterministic trend. Generated automatically, no need to have it in the data.
+# Include a deterministic trend (auto-generated, no need to have it in the data)
 model <- adam(data, model="AAN", formula=y ~ x1 + x2 + trend)
-```
 
-### Special Terms
-
-| Term | Description |
-|------|-------------|
-| `trend` | Adds a global deterministic trend to the model |
-| `.` | All variables in the data |
-| `-1` | Remove intercept |
-
-```r
 # All variables plus trend
 model <- adam(data, model="AAN", formula=y ~ . + trend)
 
-# Without specific variable
+# All variables except x3
 model <- adam(data, model="AAN", formula=y ~ . - x3)
 ```
 
-## Using `xreg`
+### Python
 
-For simpler cases, the `xreg` parameter accepts a matrix of explanatory variables directly. This is implemented in `es()`, `ssarima()`, `msarima()`, `ces()`, and `gum()`.
+Python has no native formula interface, but the `greybox` package provides a `formula()` function that parses R-style formula strings against a pandas DataFrame and returns `(y, X)`.
 
+**Important**: `formula()` includes an intercept column `"(Intercept)"` in `X`. Because smooth ADAM already captures the intercept through its level state, drop this column before calling `fit()`.
 
-### R Usage
+```python
+import pandas as pd
+from greybox import formula
+from smooth import ADAM
+
+# Build a DataFrame with the response and regressors
+df = pd.DataFrame({"y": y, "x1": x1, "x2": x2})
+
+# Parse formula — returns (y Series, X DataFrame with intercept column)
+y_vec, X_mat = formula("y ~ x1 + x2", data=df)
+X_mat = X_mat.drop(columns="(Intercept)")   # drop intercept; ADAM handles it via level
+
+model = ADAM(model="AAN", regressors="use")
+model.fit(y_vec, X_mat)
+```
+
+### Special Terms (R/Python)
+
+| Term | Description |
+|------|-------------|
+| `trend` | Adds a deterministic trend column (1, 2, …, n) — auto-generated if absent from data |
+| `.` | All columns in the data except the response |
+| `-1` | Remove intercept |
+| `log(x)`, `sqrt(x)` | In-formula transformations of regressors |
+| `log(y)` | Transform the response variable |
+| `x^2` or `I(x^2)` | Polynomial / protected arithmetic terms |
+
+#### Examples in Python
+
+```python
+# Add a deterministic trend as an extra regressor
+y_vec, X_mat = formula("y ~ x1 + x2 + trend", data=df)
+X_mat = X_mat.drop(columns="(Intercept)")
+
+# Log-transform a regressor
+y_vec, X_mat = formula("y ~ log(x1) + x2", data=df)
+X_mat = X_mat.drop(columns="(Intercept)")
+
+# Polynomial regressor
+y_vec, X_mat = formula("y ~ x1 + x1^2", data=df)
+X_mat = X_mat.drop(columns="(Intercept)")
+```
+
+## Using X matrix
+
+For simpler cases, pass a regressor matrix directly — no formula parsing needed.
+
+### R
+
+`xreg` is supported in `es()`, `ssarima()`, `msarima()`, `ces()`, and `gum()`.
 
 ```r
 # Create regressor matrix
@@ -72,47 +109,122 @@ model <- es(y, model="AAN", xreg=X)
 model <- ssarima(y, orders=c(1,1,1), xreg=X)
 ```
 
-### Notes on `xreg`
+In ADAM, the formula can be skipped, which will tell the function to use all variables as is:
 
-- Columns should contain variables, rows should contain observations
-- Number of rows should equal either in-sample size or total series length
-- If `xreg` has only in-sample observations, holdout values are extrapolated using ES during the forecasting step
-- For forecasting, new `xreg` values must be provided via `newdata` parameter in `forecast()`
+```r
+model <- adam(xreg, model="ANN")
+```
+
+Notes:
+- Columns are variables, rows are observations
+- Row count should match the in-sample length (or full series length including holdout)
+- For forecasting, provide new values via the `newdata` parameter in `forecast()`
+
+### Python
+
+Pass a NumPy array or pandas DataFrame as `X` to `fit()`. Column names from a DataFrame are preserved as regressor names.
+
+```python
+import numpy as np
+import pandas as pd
+from smooth import ADAM
+
+# Pass X as a NumPy array
+X = np.column_stack([promo_data, holiday_dummy])
+model = ADAM(model="AAN", regressors="use")
+model.fit(y, X)
+
+# Pass X as a DataFrame — column names are preserved
+X_df = pd.DataFrame({"promo": promo_data, "holiday": holiday_dummy})
+model.fit(y, X_df)
+print(model._explanatory["xreg_names"])   # ['promo', 'holiday']
+```
+
+Row count rules:
+- `len(X) == len(y)` — normal usage; with `holdout=True`, last `h` rows of X are the holdout regressors
+- `len(X) > len(y)` — silently trimmed to `len(y)`
+- `len(X) < len(y)` — last row repeated to fill, with a `UserWarning`
 
 ## The `regressors` Parameter
 
 The `regressors` parameter controls how explanatory variables are treated:
 
-| Value | Description | Use Case |
+| Value | Description | Use case |
 |-------|-------------|----------|
-| `"use"` | Use all provided regressors as-is | When you're confident in your variable selection |
-| `"select"` | Select regressors based on information criterion | When unsure which variables are useful |
-| `"adapt"` | Make regressor coefficients time-varying | When relationships change over time |
+| `"use"` | Use all provided regressors with fixed coefficients | Confident in your variable selection |
+| `"select"` | Stepwise selection based on an information criterion | Unsure which variables are useful |
+| `"adapt"` | Time-varying coefficients updated via ETS-like smoothing | Relationships change over time |
 
-### Regressor Selection
+### `regressors="use"`
+
+#### R
 
 ```r
-# Automatic selection of regressors
-model <- adam(data, model="AAN", formula=y ~ x1 + x2 + x3, regressors="select")
-
-# Check which were selected
+model <- adam(data, model="AAN", regressors="use")
 coef(model)
 ```
 
-### Adaptive Regressors
+#### Python
 
-With `regressors="adapt"`, the coefficients of explanatory variables are updated over time using a smoothing mechanism similar to ETS states:
+```python
+model = ADAM(model="AAN", regressors="use")
+model.fit(y, X)
+print(model.coef)   # includes xreg coefficients
+```
+
+### `regressors="select"`
+
+Automatically selects which regressors to retain using a stepwise procedure (`stepwise()` function from the `greybox` package) based on an information criterion.
+
+#### R
 
 ```r
-# Time-varying coefficients
+model <- adam(data, model="AAN", regressors="select")
+# Check which variables were retained
+coef(model)
+```
+
+#### Python
+
+```python
+model = ADAM(model="AAN", regressors="select")
+model.fit(y, X)    # X may have more columns than needed
+# Check which variables were kept
+print(model._explanatory["xreg_names"])
+print(model._explanatory["xreg_number"])
+```
+
+### `regressors="adapt"`
+
+Regressor coefficients are updated over time using a smoothing mechanism similar to ETS states. Useful when the effect of a regressor changes (e.g., promotional effect changes over time).
+
+#### R
+
+```r
 model <- adam(data, model="AAN", formula=y ~ x1 + x2, regressors="adapt")
 ```
 
-This is useful when the effect of a regressor changes over time (e.g., price elasticity varying with market conditions).
+#### Python
 
-## Providing Initial Values
+```python
+model = ADAM(model="AAN", regressors="adapt")
+model.fit(y, X)
+# The state matrix includes one trajectory per regressor
+print(model.states.shape)   # (n_ets + n_xreg, T+1)
+```
 
-### In R
+## Initial Values
+
+There are several options for initialisation of models:
+
+| `initial` | xreg in B? | Notes |
+|-----------|-----------|-------|
+| `"backcasting"` (default) | Yes | xreg coefficients optimised alongside α, β |
+| `"optimal"` | Yes | ETS states also optimised |
+| `"two-stage"` | Yes | Two-stage optimisation |
+| `"complete"` | No | Complete backcasting, only smoothing parameters are estimated |
+
+### R
 
 ```r
 # Provide initial values for regressor coefficients
@@ -120,73 +232,75 @@ model <- adam(data, model="AAN", formula=y ~ x1 + x2,
               initial=list(xreg=c(0.5, -0.3)))
 ```
 
-### For ES
+### Python
 
-```r
-# Initial values for xreg in ES
-model <- es(y, model="AAN", xreg=X, initialX=c(0.5, -0.3))
+```python
+# Provide initial values for regressor coefficients
+model = ADAM(model="AAN", regressors="use",
+             initial={"xreg": [0.5, -0.3]})
+model.fit(y, X)
 ```
 
-## formula() Method
+When `initial["xreg"]` is not supplied, initial coefficients are estimated automatically via `greybox.ALM` using the in-sample data. The `"xreg"` key can be combined with other keys:
 
-The `formula()` method extracts the formula used for explanatory variables.
-
-### R Usage
-
-```r
-model <- adam(data, model="AAN", formula=y ~ x1 + x2)
-formula(model)
-# y ~ x1 + x2
+```python
+# Fix level and seed xreg initials
+model = ADAM(model="AAN", regressors="use",
+             initial={"level": 10.0, "xreg": [0.5, -0.3]})
+model.fit(y, X)
 ```
 
-For models without explicit formula, a decorative formula showing the measurement equation is returned.
+The length of `initial["xreg"]` must match the number of regressors; a `ValueError` is raised otherwise. All four initialisation modes (`"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`) work correctly with regressors.
 
 ## Forecasting with Explanatory Variables
 
-When forecasting, future values of explanatory variables must be provided:
+Future values of the regressors must be provided for the forecast horizon.
 
 ### R
 
 ```r
-# Fit model
 model <- adam(data, model="AAN", formula=y ~ x1 + x2)
 
-# Forecast with new regressor values
 new_data <- data.frame(x1=new_x1, x2=new_x2)
 fc <- forecast(model, h=12, newdata=new_data)
 ```
 
+### Python
+
+```python
+model = ADAM(model="AAN", regressors="use")
+model.fit(y, X)
+
+# Forecast with known or projected future regressor values
+X_future = pd.DataFrame({"x1": new_x1, "x2": new_x2})   # shape (h, p)
+fc = model.predict(h=12, X=X_future)
+print(fc.mean)
+```
+
+If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to `predict()`.
 
 ## Support by Function
 
-| Function | `formula` | `xreg` | `regressors` |
-|----------|-----------|--------|--------------|
-| ADAM | Yes | NA | ("use", "select", "adapt") |
-| ES | NA | Yes | ("use", "select") |
-| SSARIMA | NA | Yes | ("use", "select", "adapt") |
-| MSARIMA | NA | Yes | ("use", "select", "adapt") |
-| CES | NA | Yes | ("use", "select") |
-| GUM | NA | Yes | ("use", "select", "adapt", "integrate") |
+| Function | `formula` | `xreg` / `X` | `regressors` | Python |
+|----------|-----------|--------------|--------------|--------|
+| ADAM | Yes | — | ("use", "select", "adapt") | Yes (`X` arg) |
+| ES | — | Yes | ("use", "select") | TBA |
+| SSARIMA | — | Yes | ("use", "select", "adapt") | TBA |
+| MSARIMA | — | Yes | ("use", "select", "adapt") | TBA |
+| CES | — | Yes | ("use", "select") | TBA |
+| GUM | — | Yes | ("use", "select", "adapt", "integrate") | TBA |
 
 ### GUM Special Option
 
-GUM supports an additional `regressors="integrate"` option, which applies integrated updating to the explanatory variables parameters. In that case, the transition matrix for the regressors will be estimated.
-
-## Python Support
-
-| Feature | R | Python |
-|---------|---|--------|
-| `formula` | Yes | TBA |
-| `xreg` | Yes | TBA |
-| `regressors` | Yes | TBA |
-| Forecasting with X | Yes | TBA |
+GUM supports an additional `regressors="integrate"` option, which applies integrated updating to the explanatory variable parameters. In that case, the transition matrix for the regressors will be estimated.
 
 ## Best Practices
 
-1. **Variable selection**: Start with `regressors="select"` if unsure which variables are useful
-2. **Adaptive coefficients**: Use `regressors="adapt"` when relationships might change over time
-3. **Future values**: Ensure you have reliable forecasts or known values for regressors for the holdout period
-4. **Multicollinearity**: Check for correlation among regressors; selection can help here
+1. **Variable selection**: Start with `regressors="select"` if unsure which variables are useful.
+2. **Adaptive coefficients**: Use `regressors="adapt"` when relationships might change over time.
+3. **Future values**: Ensure you have reliable forecasts or known values for regressors over the forecast horizon.
+4. **Multicollinearity**: Check for correlation among regressors; selection can help here.
+5. **Formula (Python)**: Always drop the `"(Intercept)"` column returned by `greybox.formula()` before passing `X` to smooth — the model level state already serves as the intercept.
 
 ## References
 

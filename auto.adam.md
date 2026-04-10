@@ -96,29 +96,29 @@ model <- auto.adam(BJData, "AAN",
 
 ## Parameters
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `data` | vector/ts/matrix | - | Time series data (or matrix with response + regressors) |
-| `model` | character | "ZXZ" | ETS model specification (see [[ADAM]]) |
-| `lags` | numeric vector | frequency(data) | Seasonal lags |
-| `orders` | list | list(ar=c(3,3), i=c(2,1), ma=c(3,3), select=TRUE) | ARIMA orders with `select=TRUE` for auto-selection |
-| `formula` | formula | NULL | Formula for explanatory variables |
-| `regressors` | character | "use" | How to handle regressors: "use", "select", "adapt" |
-| `occurrence` | character | "none" | Occurrence model type (see [[OES]]) |
-| `distribution` | character vector | c("dnorm",...) | Distributions to test |
-| `outliers` | character | "ignore" | Outlier handling: "ignore", "use", "select" |
-| `level` | numeric | 0.99 | Confidence level for outlier detection |
-| `h` | integer | 0 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `persistence` | numeric vector | NULL | Fixed smoothing parameters |
-| `phi` | numeric | NULL | Fixed damping parameter |
-| `initial` | character | "backcasting" | Initialization method |
-| `arma` | list | NULL | Fixed AR/MA parameters |
-| `ic` | character | "AICc" | Information criterion for selection |
-| `bounds` | character | "usual" | Parameter bounds |
-| `silent` | logical | TRUE | Suppress output |
-| `parallel` | logical/integer | FALSE | Enable parallel processing |
-| `ets` | character | "conventional" | ETS implementation type |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `data` | vector/ts/matrix | TBA | - | Time series data (or matrix with response + regressors) |
+| `model` | character | TBA | "ZXZ" | ETS model specification (see [[ADAM]]) |
+| `lags` | numeric vector | TBA | frequency(data) | Seasonal lags |
+| `orders` | list | TBA | list(ar=c(3,3), i=c(2,1), ma=c(3,3), select=TRUE) | ARIMA orders with `select=TRUE` for auto-selection |
+| `formula` | formula | TBA | NULL | Formula for explanatory variables |
+| `regressors` | character | TBA | "use" | How to handle regressors: "use", "select", "adapt" |
+| `occurrence` | character | TBA | "none" | Occurrence model type (see [[OES]]) |
+| `distribution` | character vector | TBA | c("dnorm",...) | Distributions to test |
+| `outliers` | character | TBA | "ignore" | Outlier handling: "ignore", "use", "select" |
+| `level` | numeric | TBA | 0.99 | Confidence level for outlier detection |
+| `h` | integer | TBA | 0 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `persistence` | numeric vector | TBA | NULL | Fixed smoothing parameters |
+| `phi` | numeric | TBA | NULL | Fixed damping parameter |
+| `initial` | character | TBA | "backcasting" | Initialization method |
+| `arma` | list | TBA | NULL | Fixed AR/MA parameters |
+| `ic` | character | TBA | "AICc" | Information criterion for selection |
+| `bounds` | character | TBA | "usual" | Parameter bounds |
+| `silent` | logical | TBA | TRUE | Suppress output |
+| `parallel` | logical/integer | TBA | FALSE | Enable parallel processing |
+| `ets` | character | TBA | "conventional" | ETS implementation type |
 
 ### Distribution Options
 

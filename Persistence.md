@@ -139,7 +139,7 @@ model <- adam(y, model="AAA", lags=c(24, 168),
 
 ```python
 # Python: same thing
-model = ADAM(model="AAA", lags=c(24, 168),
+model = ADAM(model="AAA", lags=[24, 168],
              persistence={"alpha": 0.2, "beta": 0.05, "gamma": [0.15, 0.05]})
 ```
 

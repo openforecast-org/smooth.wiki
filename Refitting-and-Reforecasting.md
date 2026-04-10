@@ -34,10 +34,10 @@ Read more about it in [Section 16.5](https://openforecast.org/adam/adamRefitted.
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted ADAM model |
-| `nsim` | integer | - | 1000 | Number of simulation paths |
-| `bootstrap` | logical | - | FALSE | Use bootstrap sampling instead of parametric to get covariance matrix of parameters |
-| `heuristics` | logical | - | FALSE | Use heuristic bounds for parameters |
+| `object` | adam | TBA | - | Fitted ADAM model |
+| `nsim` | integer | TBA | 1000 | Number of simulation paths |
+| `bootstrap` | logical | TBA | FALSE | Use bootstrap sampling instead of parametric to get covariance matrix of parameters |
+| `heuristics` | logical | TBA | FALSE | Use heuristic bounds for parameters |
 
 ### Output
 
@@ -88,11 +88,11 @@ modelForecast <- reforecast(model, h=12, nsim=500)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted ADAM model |
-| `h` | integer | - | 10 | Forecast horizon |
-| `nsim` | integer | - | 100 | Number of simulation paths. Also passed to reapply |
-| `bootstrap` | logical | - | FALSE | Pass parameter to reapply |
-| `heuristics` | logical | - | FALSE | Pass parameter to reapply |
+| `object` | adam | TBA | - | Fitted ADAM model |
+| `h` | integer | TBA | 10 | Forecast horizon |
+| `nsim` | integer | TBA | 100 | Number of simulation paths. Also passed to reapply |
+| `bootstrap` | logical | TBA | FALSE | Pass parameter to reapply |
+| `heuristics` | logical | TBA | FALSE | Pass parameter to reapply |
 
 ### Output
 

@@ -4,12 +4,12 @@ This page documents methods for extracting dimensional and scale information fro
 
 ## Summary Table
 
-| Function | Returns | Type |
-|----------|---------|------|
-| `nobs()` | Number of observations | integer |
-| `nparam()` | Parameter counts | matrix |
-| `sigma()` | Residual standard deviation | numeric |
-| `extractScale()` | Scale parameter(s) | numeric/vector |
+| Function | Returns | R | Python |
+|----------|---------|---|--------|
+| `nobs()` | Number of observations | `nobs(model)` | `model.nobs` |
+| `nparam()` | Parameter counts | `nparam(model)` | `model.nparam` |
+| `sigma()` | Residual standard deviation | `sigma(model)` | `model.sigma` |
+| `extractScale()` | Scale parameter(s) | `extractScale(model)` | TBA |
 
 For model type methods (`modelType()`, `modelName()`, `errorType()`), see [[Model-Specification]].
 
@@ -139,6 +139,8 @@ The scale of the sigma depends on the type of the error in the model. If it was 
 ### extractScale()
 
 Extracts the scale parameter from the model, including time-varying scale if a [[Scale-Model]] was fitted.
+
+> **Python**: Not yet implemented.
 
 #### R Usage
 

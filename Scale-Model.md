@@ -82,18 +82,18 @@ extractScale(mergedModel)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted ADAM |
-| `model` | character | - | "YYY" | ETS model for scale ("NNN" for no dynamics) |
-| `lags` | numeric vector | - | NULL | Lags for seasonal scale components |
-| `orders` | list | - | NULL | ARIMA orders for scale |
-| `formula` | formula | - | NULL | Formula for explanatory variables |
-| `regressors` | character | - | "use" | How to handle regressors: "use", "select", "adapt" |
-| `persistence` | numeric vector | - | NULL | Fixed smoothing parameters |
-| `phi` | numeric | - | NULL | Fixed damping parameter |
-| `initial` | character | - | "backcasting" | Initialization method |
-| `ic` | character | - | "AICc" | Information criterion |
-| `bounds` | character | - | "usual" | Parameter bounds |
-| `silent` | logical | - | TRUE | Suppress output |
+| `object` | adam | TBA | - | Fitted ADAM |
+| `model` | character | TBA | "YYY" | ETS model for scale ("NNN" for no dynamics) |
+| `lags` | numeric vector | TBA | NULL | Lags for seasonal scale components |
+| `orders` | list | TBA | NULL | ARIMA orders for scale |
+| `formula` | formula | TBA | NULL | Formula for explanatory variables |
+| `regressors` | character | TBA | "use" | How to handle regressors: "use", "select", "adapt" |
+| `persistence` | numeric vector | TBA | NULL | Fixed smoothing parameters |
+| `phi` | numeric | TBA | NULL | Fixed damping parameter |
+| `initial` | character | TBA | "backcasting" | Initialization method |
+| `ic` | character | TBA | "AICc" | Information criterion |
+| `bounds` | character | TBA | "usual" | Parameter bounds |
+| `silent` | logical | TBA | TRUE | Suppress output |
 
 ## Output
 

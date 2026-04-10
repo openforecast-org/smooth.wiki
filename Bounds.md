@@ -59,9 +59,18 @@ Guarantees model stability by ensuring the eigenvalues of the discount matrix ar
 - Allows negative smoothing parameters in some cases
 - Default for ARIMA-based models (SSARIMA, MSARIMA)
 
+#### R
+
 ```r
 # R: Admissible bounds (recommended for ARIMA)
 model <- ssarima(y, orders=list(ar=1, i=1, ma=1), bounds="admissible")
+```
+
+#### Python
+
+```python
+model = ADAM(model="AAN", bounds="admissible")
+model.fit(y)
 ```
 
 **For ARIMA:**
@@ -79,9 +88,18 @@ No restrictions are applied. Use with caution.
 - Unstable/Non-invertible (numerical issues)
 - Difficult to interpret
 
+#### R
+
 ```r
 # R: No bounds (use carefully!)
 model <- adam(y, model="AAA", lags=12, bounds="none")
+```
+
+#### Python
+
+```python
+model = ADAM(model="AAA", lags=12, bounds="none")
+model.fit(y)
 ```
 
 **When to use:**
@@ -129,14 +147,29 @@ model <- adam(y, model="AAA", lags=12, bounds="none")
 
 ## Custom Bounds
 
-For fine-tuned control, you can pass `lb` (lower bound) and `ub` (upper bound) vectors via `...`:
+For fine-tuned control, you can pass custom lower and upper bound vectors.
+
+### R
 
 ```r
 # R: Custom bounds for specific parameters
 model <- adam(y, model="AAN", bounds="none",
+              initial="optimal",
               B=c(0.3, 0.1, 100, 1),  # Starting values
               lb=c(0.1, 0, 50, 0),     # Lower bounds
               ub=c(0.5, 0.2, 150, 2))  # Upper bounds
+```
+
+### Python
+
+```python
+# Python: Custom bounds via lb / ub dicts
+model = ADAM(model="AAN", bounds="none",
+             initial="optimal",
+             nlopt_kargs={"B": [0.3, 0.1, 100, 1],
+                          "lb": [0.1, 0, 50, 0],
+                          "ub": [0.5, 0.2, 150, 2])
+model.fit(y)
 ```
 
 The order of parameters in `lb` and `ub` follows:

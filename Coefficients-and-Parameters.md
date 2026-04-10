@@ -55,6 +55,8 @@ coef(model)
 
 Computes confidence intervals for the estimated parameters.
 
+> **Python**: Not yet implemented.
+
 ### R Usage
 
 ```r
@@ -74,11 +76,11 @@ confint(model, bootstrap=TRUE, nsim=1000)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted model |
-| `parm` | character | - | NULL | Which parameters (NULL = all) |
-| `level` | numeric | - | 0.95 | Confidence level |
-| `bootstrap` | logical | - | FALSE | Use bootstrap for intervals (passed to `vcov()`) |
-| `...` | - | - | - | Additional parameters passed to `vcov()` if bootstrap=TRUE |
+| `object` | adam | TBA | - | Fitted model |
+| `parm` | character | TBA | NULL | Which parameters (NULL = all) |
+| `level` | numeric | TBA | 0.95 | Confidence level |
+| `bootstrap` | logical | TBA | FALSE | Use bootstrap for intervals (passed to `vcov()`) |
+| `...` | - | TBA | - | Additional parameters passed to `vcov()` if bootstrap=TRUE |
 
 ### Output
 
@@ -90,6 +92,8 @@ Returns a matrix with columns:
 ## vcov()
 
 Returns the variance-covariance matrix of the estimated parameters.
+
+> **Python**: Not yet implemented.
 
 ### R Usage
 
@@ -113,10 +117,10 @@ sqrt(diag(V))
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted model |
-| `bootstrap` | logical | - | FALSE | Use bootstrap (calls `coefbootstrap()`) |
-| `heuristics` | numeric | - | NULL | If set, variance equals `abs(coef)*heuristics`. Fast approximation |
-| `...` | - | - | - | Additional parameters passed to `coefbootstrap()` if bootstrap=TRUE |
+| `object` | adam | TBA | - | Fitted model |
+| `bootstrap` | logical | TBA | FALSE | Use bootstrap (calls `coefbootstrap()`) |
+| `heuristics` | numeric | TBA | NULL | If set, variance equals `abs(coef)*heuristics`. Fast approximation |
+| `...` | - | TBA | - | Additional parameters passed to `coefbootstrap()` if bootstrap=TRUE |
 
 ### Output
 
@@ -128,6 +132,8 @@ Returns a square matrix with:
 ## coefbootstrap()
 
 Generates bootstrap estimates of model coefficients for inference. Method is defined in `greybox` and extended for `adam`.
+
+> **Python**: Not yet implemented.
 
 ### R Usage
 
@@ -154,14 +160,14 @@ bootCoef$vcov
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted model |
-| `nsim` | integer | - | 1000 | Number of bootstrap samples |
-| `size` | integer | - | floor(0.75*nobs(object)) | Size of each bootstrap sample. Used in `method="cr"` |
-| `replace` | logical | - | FALSE | Sample with replacement. Needed for `method="cr"`. |
-| `prob` | numeric vector | - | NULL | Probability weights for sampling. Used in `method="cr"` |
-| `parallel` | logical/integer | - | FALSE | Use parallel processing. If integer, specifies number of cores |
-| `method` | character | - | "cr" | Bootstrap method: "cr" (Case Resampling) or "dsr" (Data Shape Replication) |
-| `...` | - | - | - | Additional parameters |
+| `object` | adam | TBA | - | Fitted model |
+| `nsim` | integer | TBA | 1000 | Number of bootstrap samples |
+| `size` | integer | TBA | floor(0.75*nobs(object)) | Size of each bootstrap sample. Used in `method="cr"` |
+| `replace` | logical | TBA | FALSE | Sample with replacement. Needed for `method="cr"`. |
+| `prob` | numeric vector | TBA | NULL | Probability weights for sampling. Used in `method="cr"` |
+| `parallel` | logical/integer | TBA | FALSE | Use parallel processing. If integer, specifies number of cores |
+| `method` | character | TBA | "cr" | Bootstrap method: "cr" (Case Resampling) or "dsr" (Data Shape Replication) |
+| `...` | - | TBA | - | Additional parameters |
 
 ### Bootstrap Methods
 

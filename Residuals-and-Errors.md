@@ -59,6 +59,8 @@ This extracts the specific value aligning with the model.
 
 Returns standardised residuals (residuals divided by their estimated standard deviation).
 
+> **Python**: Not yet implemented.
+
 #### R Usage
 
 ```r
@@ -82,6 +84,8 @@ Returns residuals scaled so that:
 
 Returns studentised (leave-one-out) residuals. Each residual is standardised using the standard deviation estimated without that observation.
 
+> **Python**: Not yet implemented.
+
 #### R Usage
 
 ```r
@@ -97,6 +101,8 @@ Studentised residuals are more appropriate for outlier detection in small sample
 
 
 ## Multi-step Forecast Errors
+
+> **Python**: The functions in this section (`rmultistep`, `multicov`) are not yet implemented.
 
 ### rmultistep()
 
@@ -146,10 +152,10 @@ fcov_sim <- multicov(model, h=12, type="simulated", nsim=1000)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted model |
-| `h` | integer | - | 10 | Maximum forecast horizon |
-| `type` | character | - | "analytical" | Computation method |
-| `nsim` | integer | - | 1000 | Simulations (for type="simulated") |
+| `object` | adam | TBA | - | Fitted model |
+| `h` | integer | TBA | 10 | Maximum forecast horizon |
+| `type` | character | TBA | "analytical" | Computation method |
+| `nsim` | integer | TBA | 1000 | Simulations (for type="simulated") |
 
 #### Output
 
@@ -169,6 +175,8 @@ cov2cor(fcov)
 ```
 
 ## Outliers and Special Handling
+
+> **Python**: `outlierdummy` and outlier-based `auto.adam` functionality are not yet implemented in Python.
 
 ### outlierdummy()
 
@@ -191,8 +199,8 @@ outliers$outliers # Dummy matrix
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | - | - | Fitted model |
-| `level` | numeric | - | 0.99 | Confidence level for detection |
+| `object` | adam | TBA | - | Fitted model |
+| `level` | numeric | TBA | 0.99 | Confidence level for detection |
 
 #### Output
 

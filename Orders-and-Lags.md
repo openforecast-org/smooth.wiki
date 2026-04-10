@@ -56,9 +56,9 @@ The model is printed as `ETS(A,A,A)[24,168]` indicating the lags used.
 
 Similar behaviour is in Python:
 
-```r
+```python
 # ETS(A,A,A)[24,168] - two seasonal components
-model = ADAM(model="AAA", lags=c(24, 168))
+model = ADAM(model="AAA", lags=[24, 168])
 ```
 
 ### lags()
@@ -102,7 +102,29 @@ model_lags = model.lags  # [1, 24, 168]
 
 The `orders` parameter specifies ARIMA orders: autoregressive (AR), integration (I), and moving average (MA) components.
 
-> **Note**: Not implemented in Python yet.
+### Python
+
+In Python, ARIMA orders are specified via separate scalar parameters `ar_order`, `i_order`, `ma_order`. For seasonal ARIMA, these accept lists whose length matches `lags`.
+
+```python
+# Python: ARIMA(1,1,1)
+model = ADAM(model="NNN", ar_order=1, i_order=1, ma_order=1, lags=[1])
+model.fit(y)
+
+# Python: SARIMA(1,1,1)(1,1,1)[12]
+model = ADAM(model="NNN",
+             ar_order=[1, 1], i_order=[1, 1], ma_order=[1, 1],
+             lags=[1, 12])
+model.fit(y)
+
+# Python: ETS(A,A,N) + ARIMA(1,0,1)
+model = ADAM(model="AAN", ar_order=1, i_order=0, ma_order=1, lags=[1])
+model.fit(y)
+```
+
+> **Note**: Automatic ARIMA order selection (`select=TRUE` in R) is not yet available in Python.
+
+### R
 
 ### Basic ARIMA
 
@@ -225,14 +247,14 @@ For pure ETS models, `orders()` returns zero orders.
 
 ## Summary Table
 
-| Function | Applies To | Description |
-|----------|------------|-------------|
-| ADAM | ETS, ARIMA, combined | Full `orders` list support, multiple lags |
-| ES | ETS only | Only `lags` for seasonality |
-| SSARIMA | ARIMA | Full `orders` list |
-| MSARIMA | ARIMA | Full `orders` list, optimized for multiple seasonality |
-| CES | CES | Only `lags` for seasonality |
-| GUM | GUM | `orders` specifies number of states per lag |
+| Function | Applies To | R | Python |
+|----------|------------|---|--------|
+| ADAM | ETS, ARIMA, combined | Full `orders` list | `ar_order`, `i_order`, `ma_order` scalars/lists |
+| ES | ETS only | Only `lags` | Only `lags` |
+| SSARIMA | ARIMA | Full `orders` list | TBA |
+| MSARIMA | ARIMA | Full `orders` list | TBA |
+| CES | CES | Only `lags` | TBA |
+| GUM | GUM | `orders` = states per lag | TBA |
 
 
 ## References

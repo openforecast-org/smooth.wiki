@@ -50,20 +50,20 @@ ces(y, h=12, xreg=X, regressors="select")
 
 ## Parameters
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `y` | vector/ts | - | Time series data |
-| `seasonality` | character | "none" | Seasonality type |
-| `lags` | numeric vector | frequency(y) | Seasonal lag(s) |
-| `a` | complex | NULL | First smoothing parameter (estimated if NULL) |
-| `b` | complex | NULL | Second smoothing parameter (estimated if NULL) |
-| `initial` | character | "backcasting" | Initialization method |
-| `loss` | character | "likelihood" | Loss function |
-| `h` | integer | 0 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `bounds` | character | "admissible" | Parameter bounds |
-| `xreg` | matrix | NULL | External regressors |
-| `regressors` | character | "use" | How to handle regressors |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `y` | vector/ts | TBA | - | Time series data |
+| `seasonality` | character | TBA | "none" | Seasonality type |
+| `lags` | numeric vector | TBA | frequency(y) | Seasonal lag(s) |
+| `a` | complex | TBA | NULL | First smoothing parameter (estimated if NULL) |
+| `b` | complex | TBA | NULL | Second smoothing parameter (estimated if NULL) |
+| `initial` | character | TBA | "backcasting" | Initialization method |
+| `loss` | character | TBA | "likelihood" | Loss function |
+| `h` | integer | TBA | 0 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `bounds` | character | TBA | "admissible" | Parameter bounds |
+| `xreg` | matrix | TBA | NULL | External regressors |
+| `regressors` | character | TBA | "use" | How to handle regressors |
 
 ## Model Selection with auto.ces
 
@@ -92,7 +92,7 @@ The interplay between real and imaginary parts allows CES to capture both trendi
 
 ## Output
 
-The function returns an object of class "adam" containing:
+The function returns an object of class "adam" containing (R only):
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|

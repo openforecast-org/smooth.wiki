@@ -68,22 +68,22 @@ auto.gum(y, type="select")
 
 ## Parameters
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `y` | vector/ts | - | Time series data |
-| `orders` | numeric vector | c(1,1) | Number of states per lag |
-| `lags` | numeric vector | c(1, frequency(y)) | Lags for each order |
-| `type` | character | "additive" | Model type |
-| `persistence` | numeric vector | NULL | Fixed persistence g |
-| `transition` | matrix | NULL | Fixed transition F |
-| `measurement` | numeric vector | rep(1, sum(orders)) | Measurement vector w |
-| `initial` | character | "backcasting" | Initialization method |
-| `loss` | character | "likelihood" | Loss function |
-| `h` | integer | 0 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `bounds` | character | "admissible" | Parameter bounds |
-| `xreg` | matrix | NULL | Explanatory variables (regressors) |
-| `regressors` | character | "use" | How to handle regressors |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `y` | vector/ts | TBA | - | Time series data |
+| `orders` | numeric vector | TBA | c(1,1) | Number of states per lag |
+| `lags` | numeric vector | TBA | c(1, frequency(y)) | Lags for each order |
+| `type` | character | TBA | "additive" | Model type |
+| `persistence` | numeric vector | TBA | NULL | Fixed persistence g |
+| `transition` | matrix | TBA | NULL | Fixed transition F |
+| `measurement` | numeric vector | TBA | rep(1, sum(orders)) | Measurement vector w |
+| `initial` | character | TBA | "backcasting" | Initialization method |
+| `loss` | character | TBA | "likelihood" | Loss function |
+| `h` | integer | TBA | 0 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `bounds` | character | TBA | "admissible" | Parameter bounds |
+| `xreg` | matrix | TBA | NULL | Explanatory variables (regressors) |
+| `regressors` | character | TBA | "use" | How to handle regressors |
 
 ### Orders and Lags
 
@@ -137,7 +137,7 @@ gum(y, orders=c(1,1), lags=c(1,4), xreg=X, regressors="integrate")
 
 ## Output
 
-Returns an object of class "adam" containing:
+Returns an object of class "adam" containing (R only):
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|

@@ -92,7 +92,7 @@ These pages document parameters shared across multiple functions:
 - [[Model-Specification]] - The `model` parameter, ETS taxonomy, and model type methods
 - [[Orders-and-Lags]] - ARIMA `orders` and seasonal `lags`
 - [[Loss-Functions]] - Loss functions for estimation (MSE, MAE, likelihood, etc.)
-- [[Explanatory-Variables]] - External regressors via `formula` and `xreg`
+- [[Explanatory-Variables]] - External regressors via `formula`/`xreg` (R) and `X` argument (Python)
 - [[Initialisation]] - The `initial` parameter and state initialization
 - [[Persistence]] - Smoothing parameters (alpha, beta, gamma) and `phi`
 - [[Bounds]] - Parameter bounds and stability restrictions
@@ -147,6 +147,9 @@ These pages document parameters shared across multiple functions:
 | Selection from a pool | `model=c("ANN","AAN","AAA")` | `model=["ANN","AAN","AAA"]` | Select the best model from the defined pool | [[ADAM]], [[ES]] |
 | Combination | `model="CCC"` | `model="CCC"` | AIC-weighted combination of forecasts | [[ADAM]], [[ES]] |
 | Combination from a pool | `model=c("ANN","AAN","AAA","CNN")` | `model=["ANN","AAN","AAA","CNN"]` | AIC-weighted combination of forecasts from the pool of models | [[ADAM]], [[ES]] |
+| ADAMX (fixed regressors) | `adam(data, formula=y~x1+x2, regressors="use")` | `ADAM(regressors="use").fit(y, X)` | ADAM with external regressors (fixed coefficients) | [[Explanatory-Variables]] |
+| ADAMX (selection) | `adam(data, formula=y~., regressors="select")` | `ADAM(regressors="select").fit(y, X)` | ADAM with automatic stepwise regressor selection | [[Explanatory-Variables]] |
+| ADAMX (adaptive) | `adam(data, formula=y~x1+x2, regressors="adapt")` | `ADAM(regressors="adapt").fit(y, X)` | ADAM with time-varying regressor coefficients | [[Explanatory-Variables]] |
 
 ### Methods
 

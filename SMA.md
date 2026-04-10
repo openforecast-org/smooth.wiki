@@ -52,15 +52,15 @@ plot(forecast(model, h=18, interval="parametric"))
 
 ## Parameters
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `y` | vector/ts | - | Time series data |
-| `order` | integer/NULL | NULL | SMA order (NULL for auto-selection) |
-| `ic` | character | "AICc" | Information criterion for order selection |
-| `h` | integer | 10 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `silent` | logical | TRUE | Suppress output |
-| `fast` | logical | TRUE | Use fast ternary search |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `y` | vector/ts | TBA | - | Time series data |
+| `order` | integer/NULL | TBA | NULL | SMA order (NULL for auto-selection) |
+| `ic` | character | TBA | "AICc" | Information criterion for order selection |
+| `h` | integer | TBA | 10 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `silent` | logical | TBA | TRUE | Suppress output |
+| `fast` | logical | TBA | TRUE | Use fast ternary search |
 
 ### Information Criteria
 

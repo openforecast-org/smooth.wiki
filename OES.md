@@ -158,19 +158,19 @@ adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
 
 ## Parameters
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `y` | vector/ts | - | Time series data |
-| `model` | character | "MNN" | ETS model for occurrence (e.g., "MNN", "MMN") |
-| `occurrence` | character | - | Occurrence subtype |
-| `persistence` | numeric vector | NULL | Fixed smoothing parameters |
-| `initial` | character | "optimal" | Initialization method |
-| `initialSeason` | numeric vector | NULL | Initial seasonal states |
-| `phi` | numeric | NULL | Damping parameter |
-| `ic` | character | "AICc" | Information criterion |
-| `h` | integer | 0 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `bounds` | character | "usual" | Parameter bounds |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `y` | vector/ts | TBA | - | Time series data |
+| `model` | character | TBA | "MNN" | ETS model for occurrence (e.g., "MNN", "MMN") |
+| `occurrence` | character | TBA | - | Occurrence subtype |
+| `persistence` | numeric vector | TBA | NULL | Fixed smoothing parameters |
+| `initial` | character | TBA | "optimal" | Initialization method |
+| `initialSeason` | numeric vector | TBA | NULL | Initial seasonal states |
+| `phi` | numeric | TBA | NULL | Damping parameter |
+| `ic` | character | TBA | "AICc" | Information criterion |
+| `h` | integer | TBA | 0 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `bounds` | character | TBA | "usual" | Parameter bounds |
 
 ## Model Notation
 
@@ -190,7 +190,7 @@ When discussing only the occurrence part, use **oETS** notation (e.g., oETS_O(M,
 
 ## Output
 
-The `oes()` function returns an object of class "occurrence" containing:
+The `oes()` function returns an object of class "occurrence" containing (R only):
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|

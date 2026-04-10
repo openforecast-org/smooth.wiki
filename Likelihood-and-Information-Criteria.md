@@ -53,6 +53,8 @@ Returns a vector of point log-likelihoods for each in-sample observation. Useful
 
 Read the paper about this: [DOI 10.1080/01605682.2026.2620516](https://doi.org/10.1080/01605682.2026.2620516) or [on github](https://github.com/trnnick/working_papers/blob/fd1973624e97fc755a9c2401f05c78b056780e34/Kourentzes_2026_Incorporating%20risk%20preferences%20in%20forecast%20selectionk.pdf).
 
+> **Python**: Not yet implemented.
+
 #### R Usage
 
 ```r
@@ -155,6 +157,8 @@ sapply(models, AICc)
 
 Point versions of information criteria based on `pointLik()`. These help identify observations that contribute most to model complexity.
 
+> **Python**: Not yet implemented.
+
 #### R Usage
 
 ```r
@@ -176,6 +180,8 @@ These return vectors (one value per observation) rather than single values.
 ### accuracy()
 
 Computes various accuracy measures for the model's forecasts.
+
+> **Python**: Not yet implemented.
 
 #### R Usage
 

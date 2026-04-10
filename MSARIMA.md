@@ -54,20 +54,20 @@ auto.msarima(y, constant=NULL)
 
 ## Parameters
 
-| Parameter | Type (R) | Default | Description |
-|-----------|----------|---------|-------------|
-| `y` | vector/ts | - | Time series data |
-| `orders` | list/vector | - | ARIMA orders per lag |
-| `lags` | numeric vector | - | Seasonal lags |
-| `constant` | logical/numeric | FALSE | Include constant/drift |
-| `arma` | list/vector | NULL | Fixed AR/MA parameters |
-| `model` | adam | NULL | Previously estimated model |
-| `initial` | character | "backcasting" | Initialization method |
-| `bounds` | character | "admissible" | Parameter bounds |
-| `h` | integer | 0 | Forecast horizon |
-| `holdout` | logical | FALSE | Use holdout validation |
-| `xreg` | matrix | NULL | External regressors |
-| `regressors` | character | "use" | How to handle regressors |
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `y` | vector/ts | TBA | - | Time series data |
+| `orders` | list/vector | TBA | - | ARIMA orders per lag |
+| `lags` | numeric vector | TBA | - | Seasonal lags |
+| `constant` | logical/numeric | TBA | FALSE | Include constant/drift |
+| `arma` | list/vector | TBA | NULL | Fixed AR/MA parameters |
+| `model` | adam | TBA | NULL | Previously estimated model |
+| `initial` | character | TBA | "backcasting" | Initialization method |
+| `bounds` | character | TBA | "admissible" | Parameter bounds |
+| `h` | integer | TBA | 0 | Forecast horizon |
+| `holdout` | logical | TBA | FALSE | Use holdout validation |
+| `xreg` | matrix | TBA | NULL | External regressors |
+| `regressors` | character | TBA | "use" | How to handle regressors |
 
 ### Orders Specification
 
@@ -108,7 +108,7 @@ msarima(y, orders=list(ar=c(1,0), i=c(1,1), ma=c(1,1)),
 
 ## Output
 
-Returns an object of class "adam" containing:
+Returns an object of class "adam" containing (R only):
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|

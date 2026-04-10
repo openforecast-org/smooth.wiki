@@ -141,13 +141,22 @@ Full backcasting that also initializes explanatory variable coefficients:
 - Fast for models with regressors
 - Consistent treatment of all components
 
-**Advantages**:
+**Disadvantages**:
 - Estimates of parameters for explanatory variables might be biased
 
 **When to use**: ETSX, ARIMAX, or other models with explanatory variables.
 
+#### R
+
 ```r
 model <- adam(data, model="AAN", formula=y~x1+x2, initial="complete")
+```
+
+#### Python
+
+```python
+model = ADAM(model="AAN", regressors="use", initial="complete")
+model.fit(y, X)
 ```
 
 ## Providing Custom Initial Values
@@ -203,14 +212,19 @@ model = ADAM(model="AAA", lags=12,
 
 ### As a Vector
 
-Components can be provided as a vector in the order: level, trend, seasonal, ARIMA, xreg (with no gaps):
+Components can also be provided as a vector in the order: level, trend, seasonal, ARIMA, xreg (with no gaps).
+
+#### R
 
 ```r
-# R: Vector of initial values
 # Order: level, trend, 12 seasonal values
 init_vec <- c(100, 1, 0.9, 1.0, 1.1, 0.95, 1.05, 0.98, 1.02, 0.97, 1.03, 0.96, 1.04, 1.0)
 model <- adam(y, model="AAA", lags=12, initial=init_vec)
 ```
+
+#### Python
+
+> **Note**: Providing initial values as a plain vector is not supported in Python. Use a dictionary instead (see "As a Named List/Dict" above).
 
 ## R, ES specific
 

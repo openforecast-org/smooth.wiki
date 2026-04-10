@@ -47,34 +47,70 @@ model.fit(y)
 
 ## Initial Parameter Vector (B)
 
-The parameter vector `B` contains all estimated parameters in a specific order:
+`B` is the flat vector of all parameters passed to the optimizer. Providing it overrides the automatically computed starting point. Providing `lb`/`ub` replaces the automatically computed bounds entirely — the values are used as-is without adjustment.
 
-1. Smoothing parameters (alpha, beta, gamma, delta)
-2. Damping parameter (phi)
-3. ARMA coefficients
-4. Initial ETS states
-5. Initial ARIMA states
-6. External regressor coefficients (for xreg)
+The order of parameters in `B` depends on what the model estimates:
+
+1. Smoothing parameters (alpha, beta, gamma, delta) — always first
+2. Damping parameter (phi) — if a damped trend is used
+3. ARMA coefficients — if ARIMA components are present
+4. Initial ETS states (level, trend, seasonal) — only when `initial="optimal"` or `"two-stage"`
+5. Initial ARIMA states — only when `initial="optimal"` or `"two-stage"`
+6. External regressor coefficients — if `regressors` is not `"complete"`
+7. Constant term — if included
+
+With the default `initial="backcasting"`, initial states are not in `B`, so for a simple `AAN` model `B` is just `[alpha, beta]`.
 
 ### R Usage
 
+In R, `B`, `lb`, and `ub` are passed via `...` to `adam()`. They are flat numeric vectors in the same order as `B` above.
+
 ```r
-# Provide initial values, lower and upper bounds
-# Initial states are captured via backcasting, so not provided
+# AAN with backcasting: B = [alpha, beta]
 model <- adam(y, model="AAN",
-              B=c(0.3, 0.1),        # Initial parameter values
-              lb=c(0, 0),           # Lower bounds
-              ub=c(1, 1))           # Upper bounds
+              B=c(0.3, 0.1),   # starting point: alpha=0.3, beta=0.1
+              lb=c(0, 0),      # lower bounds
+              ub=c(1, 1))      # upper bounds
+
+# ANA (no trend) with backcasting: B = [alpha, gamma]
+model <- adam(y, model="ANA", lags=12,
+              B=c(0.4, 0.2),
+              lb=c(0.1, 0.05),
+              ub=c(0.9, 0.5))
 ```
+
+If `B` is outside the supplied bounds, R adjusts the bounds slightly to accommodate it.
 
 ### Python Usage
 
+In Python, pass `B_initial`, `lb`, and `ub` inside `nlopt_kargs`. When provided, they are used exactly as given — the internally computed starting point and bounds are not used.
+
 ```python
-# Provide initial values and bounds via dicts
+# AAN with backcasting: B = [alpha, beta]
 model = ADAM(model="AAN",
-          nlopt_initial={"persistence": [0.3, 0.1]},
-          nlopt_lower={"persistence": [0, 0]},
-          nlopt_upper={"persistence": [1, 1]})
+             nlopt_kargs={
+                 "B_initial": [0.3, 0.1],   # starting point: alpha=0.3, beta=0.1
+                 "lb": [0, 0],              # lower bounds
+                 "ub": [1, 1],              # upper bounds
+             })
+model.fit(y)
+
+# ANA (no trend) with backcasting: B = [alpha, gamma]
+model = ES(model="ANA", lags=12,
+           nlopt_kargs={
+               "B_initial": [0.4, 0.2],
+               "lb": [0.1, 0.05],
+               "ub": [0.9, 0.5],
+           })
+model.fit(y)
+```
+
+You can supply only some of the three — for example, set bounds without fixing a starting point:
+
+```python
+# Override only bounds, keep automatic starting point
+model = ADAM(model="AAN",
+             nlopt_kargs={"lb": [0.05, 0.01], "ub": [0.8, 0.4]})
 model.fit(y)
 ```
 
@@ -106,14 +142,16 @@ model.fit(y)
 
 See [[msdecompose]] for more details on the decomposition process.
 
-## Fisher Information (R only)
+## Fisher Information
 
-The Fisher Information matrix can be computed for uncertainty quantification:
+The Fisher Information matrix can be computed for uncertainty quantification.
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `FI` | `FALSE` | Whether to compute Fisher Information matrix |
-| `stepSize` | ~1.22e-4 | Step size for Hessian calculation |
+> **Python**: Not yet implemented.
+
+| Parameter | R | Python | Default | Description |
+|-----------|---|--------|---------|-------------|
+| `FI` | Yes | TBA | `FALSE` | Whether to compute Fisher Information matrix |
+| `stepSize` | Yes | TBA | ~1.22e-4 | Step size for Hessian calculation |
 
 ### R Usage
 

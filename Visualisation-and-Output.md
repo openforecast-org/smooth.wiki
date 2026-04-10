@@ -109,12 +109,12 @@ plot(model, which=12)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `x` | adam/smooth | - | - | Fitted model object |
-| `which` | integer vector | - | c(1,2,4,6) | Which plots to produce |
-| `level` | numeric | - | 0.95 | Confidence level for intervals |
-| `legend` | logical | - | FALSE | Show legend on plots |
-| `ask` | logical | - | TRUE | Prompt before each plot |
-| `lowess` | logical | - | TRUE | Add LOWESS line to scatter plots |
+| `x` | adam/smooth | TBA | - | Fitted model object |
+| `which` | integer vector | TBA | c(1,2,4,6) | Which plots to produce |
+| `level` | numeric | TBA | 0.95 | Confidence level for intervals |
+| `legend` | logical | TBA | FALSE | Show legend on plots |
+| `ask` | logical | TBA | TRUE | Prompt before each plot |
+| `lowess` | logical | TBA | TRUE | Add LOWESS line to scatter plots |
 
 ### Examples
 
