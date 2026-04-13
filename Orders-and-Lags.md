@@ -104,25 +104,47 @@ The `orders` parameter specifies ARIMA orders: autoregressive (AR), integration 
 
 ### Python
 
-In Python, ARIMA orders are specified via separate scalar parameters `ar_order`, `i_order`, `ma_order`. For seasonal ARIMA, these accept lists whose length matches `lags`.
+Python supports two equivalent syntaxes.
+
+**Preferred (scalar/list parameters)**:
 
 ```python
-# Python: ARIMA(1,1,1)
-model = ADAM(model="NNN", ar_order=1, i_order=1, ma_order=1, lags=[1])
+# ARIMA(1,1,1)
+model = ADAM(model="NNN", ar_order=1, i_order=1, ma_order=1)
 model.fit(y)
 
-# Python: SARIMA(1,1,1)(1,1,1)[12]
+# SARIMA(1,1,1)(1,1,1)[12]
 model = ADAM(model="NNN",
              ar_order=[1, 1], i_order=[1, 1], ma_order=[1, 1],
              lags=[1, 12])
 model.fit(y)
 
-# Python: ETS(A,A,N) + ARIMA(1,0,1)
-model = ADAM(model="AAN", ar_order=1, i_order=0, ma_order=1, lags=[1])
+# ETS(A,A,N) + ARIMA(1,0,1)
+model = ADAM(model="AAN", ar_order=1, i_order=0, ma_order=1)
 model.fit(y)
 ```
 
-> **Note**: Automatic ARIMA order selection (`select=TRUE` in R) is not yet available in Python.
+**R-style dict (alternative)**:
+
+```python
+# ARIMA(1,1,1)
+model = ADAM(model="NNN", orders={"ar": 1, "i": 1, "ma": 1})
+model.fit(y)
+
+# SARIMA(1,1,1)(1,1,1)[12]
+model = ADAM(model="NNN",
+             orders={"ar": [1, 1], "i": [1, 1], "ma": [1, 1]},
+             lags=[1, 12])
+model.fit(y)
+
+# With automatic order selection
+model = ADAM(model="NNN",
+             orders={"ar": [3, 2], "i": [2, 1], "ma": [3, 2], "select": True},
+             lags=[1, 12])
+model.fit(y)
+```
+
+When both are given, `ar_order`/`i_order`/`ma_order` take priority over `orders`.
 
 ### R
 
@@ -249,7 +271,7 @@ For pure ETS models, `orders()` returns zero orders.
 
 | Function | Applies To | R | Python |
 |----------|------------|---|--------|
-| ADAM | ETS, ARIMA, combined | Full `orders` list | `ar_order`, `i_order`, `ma_order` scalars/lists |
+| ADAM | ETS, ARIMA, combined | Full `orders` list | `ar_order`/`i_order`/`ma_order` (preferred) or `orders` dict |
 | ES | ETS only | Only `lags` | Only `lags` |
 | SSARIMA | ARIMA | Full `orders` list | TBA |
 | MSARIMA | ARIMA | Full `orders` list | TBA |

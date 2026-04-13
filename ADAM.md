@@ -70,7 +70,15 @@ Specified via list in `orders`, e.g. `orders=list(ar=c(1,2), i=c(1,1), ma=c(2,2)
 
 To switch off ARIMA, provide `model="NNN"` in the `adam()` call.
 
-> **Note**: Python does not support ARIMA at the moment.
+In Python, use `ar_order`, `i_order`, `ma_order` or the R-style `orders` dict:
+
+```python
+# SARIMA(1,1,1)(1,1,1)[12]
+model = ADAM(model="NNN",
+             ar_order=[1, 1], i_order=[1, 1], ma_order=[1, 1],
+             lags=[1, 12])
+model.fit(y)
+```
 
 Read more about ARIMA in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
@@ -211,7 +219,10 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 |-----------|----------|---------------|---------|-------------|
 | `model` | character/vector | str/List[str] | "ZXZ" | Model specification string or list |
 | `lags` | numeric vector | int/List[int]/None | `frequency(y)` | Seasonal period(s) |
-| `orders` | list | - | NULL/None | ARIMA orders (R only) |
+| `orders` | list | Dict[str, Any]/None | NULL/None | ARIMA orders; Python also accepts dict (see [[Orders-and-Lags]]) |
+| `ar_order` | - | int/List[int] | 0 | AR order(s); Python-preferred alternative to `orders` |
+| `i_order` | - | int/List[int] | 0 | Integration order(s); Python-preferred alternative to `orders` |
+| `ma_order` | - | int/List[int] | 0 | MA order(s); Python-preferred alternative to `orders` |
 
 ### Estimation Parameters
 
