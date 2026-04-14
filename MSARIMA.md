@@ -2,8 +2,6 @@
 
 MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for handling multiple seasonal patterns. It is a wrapper of [[ADAM]] that skips zero polynomials, making it substantially faster and more accurate than [[SSARIMA]] for high-frequency data.
 
-> **Note**: Not yet implemented in Python.
-
 ## Overview
 
 MSARIMA efficiently handles complex seasonal structures like:
@@ -14,6 +12,60 @@ MSARIMA efficiently handles complex seasonal structures like:
 The implementation differs from SSARIMA by directly mapping non-zero components, reducing the state dimension and improving computational efficiency.
 
 Read more about ADAM ARIMA (and thus MSARIMA) in Svetunkov (2023), [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
+
+## Python Usage
+
+```python
+from smooth import MSARIMA
+import numpy as np
+
+y = np.array([...])  # your time series
+
+# Default: ARIMA(0,1,1)
+model = MSARIMA()
+model.fit(y)
+print(model)
+
+# ARIMA(1,1,1)
+model = MSARIMA(ar_order=1, i_order=1, ma_order=1)
+model.fit(y)
+
+# SARIMA(1,1,1)(1,1,1)[12] via dict
+model = MSARIMA(
+    orders={"ar": [1, 1], "i": [1, 1], "ma": [1, 1]},
+    lags=[1, 12],
+)
+model.fit(y)
+
+# ARIMA(1,1,1) with drift
+model = MSARIMA(ar_order=1, i_order=1, ma_order=1, constant=True)
+model.fit(y)
+print(f"Drift: {model.constant_value:.4f}")
+
+# Fixed ARMA coefficients (not estimated)
+model = MSARIMA(ar_order=1, i_order=1, ma_order=1,
+                arma={"ar": [0.5], "ma": [0.2]})
+model.fit(y)
+
+# Forecasts
+forecasts = model.predict(h=12)
+forecasts = model.predict(h=12, interval="prediction", level=0.95)
+```
+
+### Automatic Order Selection
+
+```python
+# Auto-select using information criteria
+model = MSARIMA(arima_select=True)
+model.fit(y)
+
+# With maximum orders specified
+model = MSARIMA(
+    orders={"ar": [2, 1], "i": [1, 1], "ma": [2, 1], "select": True},
+    lags=[1, 24],
+)
+model.fit(y)
+```
 
 ## R Usage
 
@@ -36,6 +88,9 @@ msarima(y,
 # With holdout validation
 msarima(y, orders=list(ar=c(1,1), i=c(1,1), ma=c(1,1)),
         lags=c(1,24), h=48, holdout=TRUE)
+
+# Fixed ARMA coefficients
+msarima(y, orders=c(1,1,1), arma=list(ar=0.5, ma=0.2))
 ```
 
 ### Automatic Order Selection
@@ -56,18 +111,23 @@ auto.msarima(y, constant=NULL)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `y` | vector/ts | TBA | - | Time series data |
-| `orders` | list/vector | TBA | - | ARIMA orders per lag |
-| `lags` | numeric vector | TBA | - | Seasonal lags |
-| `constant` | logical/numeric | TBA | FALSE | Include constant/drift |
-| `arma` | list/vector | TBA | NULL | Fixed AR/MA parameters |
-| `model` | adam | TBA | NULL | Previously estimated model |
-| `initial` | character | TBA | "backcasting" | Initialization method |
-| `bounds` | character | TBA | "admissible" | Parameter bounds |
-| `h` | integer | TBA | 0 | Forecast horizon |
-| `holdout` | logical | TBA | FALSE | Use holdout validation |
-| `xreg` | matrix | TBA | NULL | External regressors |
-| `regressors` | character | TBA | "use" | How to handle regressors |
+| `y` | vector/ts | NDArray | - | Time series data |
+| `orders` | list/vector | Dict/None | None | ARIMA orders per lag (R-style dict) |
+| `ar_order` | - | int/List[int] | 0 | AR order(s); Python-preferred alternative |
+| `i_order` | - | int/List[int] | 1 | Integration order(s) |
+| `ma_order` | - | int/List[int] | 1 | MA order(s) |
+| `lags` | numeric vector | List[int]/None | None | Seasonal period(s) |
+| `arima_select` | orders$select | bool | False | Automatic order selection |
+| `constant` | logical/numeric | bool/float | False | Include constant/drift |
+| `arma` | list | Dict/None | None | Fixed AR/MA parameter values |
+| `initial` | character | str/Dict | "backcasting" | Initialization method |
+| `initial_X` | initialX | NDArray/None | None | Initial regressor coefficients |
+| `bounds` | character | str | "usual" | Parameter bounds |
+| `ic` | character | str | "AICc" | Information criterion |
+| `loss` | character | str | "likelihood" | Loss function |
+| `h` | integer | int/None | None | Forecast horizon |
+| `holdout` | logical | bool | False | Use holdout validation |
+| `regressors` | character | str | "use" | How to handle regressors |
 
 ### Orders Specification
 
@@ -83,6 +143,40 @@ orders = list(
 lags = c(1, 12, 52)
 ```
 
+```python
+# Python equivalent using dict
+model = MSARIMA(
+    orders={"ar": [1, 1, 0], "i": [1, 0, 1], "ma": [1, 1, 1]},
+    lags=[1, 12, 52],
+)
+```
+
+See [[Orders-and-Lags]] for full details.
+
+### Fixed ARMA Parameters (`arma`)
+
+Use `arma` to fix AR or MA coefficients at specified values instead of estimating them.
+The dict keys `"ar"` and `"ma"` take lists of values matching the total AR/MA order.
+
+```python
+# Fix only MA coefficient
+model = MSARIMA(ar_order=0, i_order=1, ma_order=1, arma={"ma": [0.3]})
+
+# Fix both AR and MA
+model = MSARIMA(ar_order=1, i_order=1, ma_order=1,
+                arma={"ar": [0.5], "ma": [0.2]})
+
+# Seasonal ARIMA — provide one value per total AR/MA term
+# SARIMA(1,0,0)(0,0,1)[12]: fix AR at lag 1 and MA at lag 12
+model = MSARIMA(
+    orders={"ar": [1, 0], "i": [1, 1], "ma": [0, 1]},
+    lags=[1, 12],
+    arma={"ar": [0.5], "ma": [0.3]},
+)
+```
+
+Fixed parameters do not appear in `model.coef` (nothing to estimate). They are accessible via `model._arima["arma_parameters"]`.
+
 ### Initialization Methods
 
 - `"backcasting"`: Recommended for high-frequency data
@@ -90,43 +184,44 @@ lags = c(1, 12, 52)
 - `"two-stage"`: Backcast then optimize
 - `"complete"`: Full backcasting including regressors
 
-Use `"backcasting"` for speed. Use the others if you have a lot of free time and have nothing else better to do.
-
-More detailed explanation of those is provided in [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html) of Svetunkov (2023).
+More detailed explanation is provided in [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html) of Svetunkov (2023).
 
 ## With External Regressors
 
 ```r
-# MSARIMAX model
+# R: MSARIMAX model
 msarima(y, orders=list(ar=c(1,0), i=c(1,1), ma=c(1,1)),
         lags=c(1,24), xreg=X)
-
-# Adaptive regressors
-msarima(y, orders=list(ar=c(1,0), i=c(1,1), ma=c(1,1)),
-        lags=c(1,24), xreg=X, regressors="adapt")
 ```
 
-## Output
+```python
+# Python
+model = MSARIMA(ar_order=[1, 0], i_order=[1, 1], ma_order=[1, 1], lags=[1, 24])
+model.fit(y, X=X)
+```
 
-Returns an object of class "adam" containing (R only):
+## Output / Attributes
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `model` | character | Model name |
-| `arma` | list | AR/MA parameters |
-| `orders` | list | Order specification |
-| `constant` | numeric | Constant value |
-| `states` | matrix | State matrix |
-| `transition` | matrix | Transition matrix F |
-| `persistence` | vector | Persistence vector |
-| `measurement` | vector | Measurement vector |
-| `fitted` | vector | Fitted values |
-| `forecast` | vector | Point forecasts |
-| `residuals` | vector | Model residuals |
-| `lower` | vector | Lower prediction interval bound |
-| `upper` | vector | Upper prediction interval bound |
-| `logLik` | numeric | Log-likelihood value |
-| `lags` | vector | Lags used in the model |
+| Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
+|-------------|------------------|----------|---------------|-------------|
+| `modelName()` | `model_name` | character | str | Full model name (e.g., `"ARIMA(0,1,1)"`) |
+| `orders()` | `_arima["ar_orders"]` etc. | list | Dict | ARIMA orders used |
+| `lags()` | `lags_used` | vector | List | Lags vector used |
+| `arma` | `_arima["arma_parameters"]` | list | list/None | AR/MA parameter values (fixed or initialized) |
+| `constant` | `constant_value` | numeric | float/None | Constant/drift value |
+| `B` | `coef` | vector | NDArray | Estimated parameters (empty when all ARMA fixed) |
+| `fitted()` | `fitted` | vector | Series | In-sample fitted values |
+| `residuals()` | `residuals` | vector | Series | Model residuals |
+| `states` | `states` | matrix | DataFrame | State matrix over time |
+| `transition` | `transition` | matrix | NDArray | Transition matrix F |
+| `persistence` | `persistence_vector` | vector | Dict | Persistence vector g |
+| `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
+| `logLik` | `loglik` / `loss_value` | numeric | float | Log-likelihood / loss value |
+| `AIC` | `aic` | numeric | float | Akaike Information Criterion |
+| `AICc` | `aicc` | numeric | float | Corrected AIC |
+| `BIC` | `bic` | numeric | float | Bayesian Information Criterion |
+| `distribution` | `distribution_` | character | str | Error distribution used |
+| `scale` | `scale` / `sigma` | numeric | float | Scale parameter |
 
 ## MSARIMA vs SSARIMA
 

@@ -82,6 +82,39 @@ model.fit(y)
 
 Read more about ARIMA in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
+### Fixed ARMA Parameters (`arma`)
+
+Use `arma` to fix AR or MA coefficients at user-specified values instead of estimating them.
+Provide a dict (Python) or list (R) with keys `"ar"` and/or `"ma"`. Values must be a list of
+floats matching the total AR or MA order respectively.
+
+```python
+# Python — fix only MA
+model = ADAM(model="NNN", ar_order=0, i_order=1, ma_order=1,
+             arma={"ma": [0.3]})
+model.fit(y)
+
+# Fix both AR and MA
+model = ADAM(model="NNN", ar_order=1, i_order=1, ma_order=1,
+             arma={"ar": [0.5], "ma": [0.2]})
+model.fit(y)
+
+# Seasonal ARIMA — list one value per total AR/MA term across all lags
+# SARIMA(1,0,0)(0,0,1)[12]: fix AR=0.5 at lag 1, MA=0.3 at lag 12
+model = ADAM(model="NNN",
+             ar_order=[1, 0], i_order=[1, 1], ma_order=[0, 1], lags=[1, 12],
+             arma={"ar": [0.5], "ma": [0.3]})
+model.fit(y)
+```
+
+```r
+# R — fix both AR and MA
+model <- adam(y, model="NNN", orders=c(1,1,1), arma=list(ar=0.5, ma=0.2))
+```
+
+Fixed parameters are not included in `model.coef` / `coef(model)` since they are not
+estimated. In Python they are accessible via `model._arima["arma_parameters"]`.
+
 ## Constant / Drift
 
 The `constant` parameter adds an intercept or drift term to the model.
@@ -267,6 +300,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
 | `constant` | logical/numeric | bool/float | FALSE/False | Include constant/drift term; `True` estimates it, a number fixes it |
+| `arma` | list | Dict[str, Any]/None | NULL/None | Fixed ARMA coefficients; dict with `"ar"` and/or `"ma"` keys |
 
 ### Estimation Parameters
 
@@ -350,7 +384,7 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `orders` | `orders` | list | Dict | ARIMA orders used |
-| `arma` | - | list | - | List of AR/MA parameters (use `coef` in Python) |
+| `arma` | `_arima["arma_parameters"]` | list | list/None | AR/MA parameter values (fixed or initialized) |
 | `constant` | `constant_value` | numeric | float/None | Constant/drift value |
 | `lags` | `lags_used` | vector | List | Vector of lags used |
 | `lagsAll` | - | vector | - | Vector of internal lags |
@@ -380,8 +414,6 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | `formula` | - | formula | - | Formula for explanatory variables |
 | `profile` | `profile` | matrix | Any | Profile matrix used in construction |
 | `profileInitial` | - | matrix | - | Initial profile matrix |
-| `constant` | `constant_value` | numeric | float/None | Constant/intercept term value |
-| `lags` | `lags_used` | vector | List | Vector of lags used |
 | `lambda` | - | numeric | - | LASSO/RIDGE parameter |
 | `res` | - | list | - | Optimisation result from `nloptr()` |
 | `other` | - | list | - | Additional parameters |
