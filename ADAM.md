@@ -82,6 +82,44 @@ model.fit(y)
 
 Read more about ARIMA in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
+## Constant / Drift
+
+The `constant` parameter adds an intercept or drift term to the model.
+
+- `constant=TRUE` / `constant=True` — estimate the constant as a free parameter.
+- `constant=FALSE` / `constant=False` (default) — no constant.
+- A numeric value — fix the constant at that value without estimating it.
+
+The model name reflects the role of the constant:
+
+| Condition | Label in model name |
+|-----------|---------------------|
+| ETS model, **or** ARIMA with any `i_order > 0` | `with drift` |
+| Pure ARIMA with all `i_order = 0` | `with constant` |
+
+Examples of model names: `ETS(ANN) with drift`, `ARIMA(1,1,1) with drift`, `ARIMA(1,0,1) with constant`.
+
+```r
+# R
+model <- adam(y, model="AAN", constant=TRUE)
+model <- adam(y, model="NNN", orders=c(1,1,1), constant=TRUE)
+model$constant   # fitted drift value
+```
+
+```python
+# Python
+model = ADAM(model="AAN", constant=True)
+model.fit(y)
+model.constant_value   # fitted drift value
+
+model = ADAM(model="NNN", ar_order=1, i_order=1, ma_order=1, constant=True)
+model.fit(y)
+
+# Fixed (not estimated) constant
+model = ADAM(model="AAN", constant=0.5)
+model.fit(y)
+```
+
 ## Loss Functions
 
 Main loss functions (see Supported Loss Functions subsection below for more):
@@ -224,6 +262,12 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | `i_order` | - | int/List[int] | 0 | Integration order(s); Python-preferred alternative to `orders` |
 | `ma_order` | - | int/List[int] | 0 | MA order(s); Python-preferred alternative to `orders` |
 
+### Other Model Parameters
+
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `constant` | logical/numeric | bool/float | FALSE/False | Include constant/drift term; `True` estimates it, a number fixes it |
+
 ### Estimation Parameters
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
@@ -301,15 +345,15 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | `initialEstimated` | - | vector | - | Which initials were estimated |
 | `initialType` | `initial_type` | character | str | Initialization method used |
 
-### ARIMA Components (R only)
+### ARIMA Components
 
-| Element (R) | Type (R) | Description |
-|-------------|----------|-------------|
-| `orders` | list | ARIMA orders used |
-| `arma` | list | List of AR/MA parameters |
-| `constant` | numeric | Constant/drift value |
-| `lags` | vector | Vector of lags used |
-| `lagsAll` | vector | Vector of internal lags |
+| Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
+|-------------|------------------|----------|---------------|-------------|
+| `orders` | `orders` | list | Dict | ARIMA orders used |
+| `arma` | - | list | - | List of AR/MA parameters (use `coef` in Python) |
+| `constant` | `constant_value` | numeric | float/None | Constant/drift value |
+| `lags` | `lags_used` | vector | List | Vector of lags used |
+| `lagsAll` | - | vector | - | Vector of internal lags |
 
 ### Model Fit Statistics
 
