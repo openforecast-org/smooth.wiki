@@ -156,28 +156,30 @@ model <- auto.adam(BJData, "AAN",
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
 | `data` | vector/ts/matrix | ndarray/Series | - | Time series data (or matrix with response + regressors) |
-| `model` | character | str or List[str] | "ZXZ" | ETS model specification (see [[ADAM]]) |
-| `lags` | numeric vector | List[int]/None | `frequency(data)` | Seasonal lags |
-| `orders` | list | dict/None | NULL | R-style dict with keys `"ar"`, `"i"`, `"ma"` (int or list). When provided, overrides the scalar params below. |
-| — | — | `ar_order` / `i_order` / `ma_order` | [3,3] / [2,1] / [3,3] | **Default in Python.** Scalars or lists for max AR/I/MA orders per lag level. Used when `orders` is not provided. Defaults match R. |
-| `arima_select` | N/A (defined via `select=TRUE` inside the `orders` list) | bool | True | Whether to run ARIMA order selection. Default True in AutoADAM (unlike ADAM where it is False). |
-| `formula` | formula | N/A | NULL | Formula for explanatory variables. Not in Python — pass `X` matrix directly to `.fit()` |
-| `regressors` | character | str | "use" | How to handle regressors: "use", "select", "adapt" |
+| `model` | character | str/List[str] | "ZXZ" | ETS model specification (see [[ADAM]]) |
+| `lags` | numeric vector | List[int]/None | `frequency(data)` / `None` | Seasonal lags |
+| `orders` | list | dict/None | `list(ar=c(3,3),i=c(2,1),ma=c(3,3),select=TRUE)` / `None` | ARIMA max orders. R: list with `ar`, `i`, `ma`, `select`. Python: dict with `"ar"`, `"i"`, `"ma"` keys (overrides scalar params below when provided). |
+| `ar_order` | - | int/List[int] | - / `[3,3]` | Max AR order(s) per lag level. Python alternative to `orders`. |
+| `i_order` | - | int/List[int] | - / `[2,1]` | Max integration order(s) per lag level. Python alternative to `orders`. |
+| `ma_order` | - | int/List[int] | - / `[3,3]` | Max MA order(s) per lag level. Python alternative to `orders`. |
+| `arima_select` | - | bool | - / `True` | Whether to run ARIMA order selection. In R this is controlled via `select=TRUE` inside `orders`. |
+| `formula` | formula | - | `NULL` | Formula for explanatory variables. Not in Python — pass `X` matrix directly to `.fit()`. |
+| `regressors` | character | str | "use" | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
 | `occurrence` | character | str | "none" | Occurrence model type (see [[OES]]) |
-| `distribution` | character vector | str or List[str] | c("dnorm",...) | Distributions to test |
-| `outliers` | character | N/A | "ignore" | Outlier handling: "ignore", "use", "select". Not yet in Python |
-| `level` | numeric | N/A | 0.99 | Confidence level for outlier detection. Not yet in Python |
+| `distribution` | character vector | str/List[str] | all 7 distributions | Distributions to test. Default: all of `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`, `dinvgauss`, `dgamma`. |
+| `outliers` | character | - | "ignore" | Outlier handling: `"ignore"`, `"use"`, `"select"`. Not yet in Python. |
+| `level` | numeric | - | 0.99 | Confidence level for outlier detection. Not yet in Python. |
 | `h` | integer | int | 0 | Forecast horizon |
-| `holdout` | logical | bool | False | Use holdout validation |
-| `persistence` | numeric vector | list/None | NULL | Fixed smoothing parameters |
-| `phi` | numeric | float/None | NULL | Fixed damping parameter |
+| `holdout` | logical | bool | `FALSE` / `False` | Use holdout validation |
+| `persistence` | numeric vector | list/None | `NULL` / `None` | Fixed smoothing parameters |
+| `phi` | numeric | float/None | `NULL` / `None` | Fixed damping parameter |
 | `initial` | character | str | "backcasting" | Initialization method |
-| `arma` | list | dict/None | NULL | Fixed AR/MA parameters |
+| `arma` | list | dict/None | `NULL` / `None` | Fixed AR/MA parameters |
 | `ic` | character | str | "AICc" | Information criterion for selection |
 | `bounds` | character | str | "usual" | Parameter bounds |
-| `silent` | logical | N/A | TRUE | Not applicable in Python |
-| `parallel` | logical/integer | N/A | FALSE | Not yet in Python |
-| `ets` | character | N/A | "conventional" | Not applicable in Python |
+| `silent` | logical | - | `TRUE` | Suppress output. Not applicable in Python. |
+| `parallel` | logical/integer | - | `FALSE` | Parallel processing. Not yet in Python. |
+| `ets` | character | - | "conventional" | ETS flavour. Not applicable in Python. |
 
 ### Distribution Options
 
