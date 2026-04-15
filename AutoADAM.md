@@ -158,7 +158,7 @@ model <- auto.adam(BJData, "AAN",
 | `data` | vector/ts/matrix | ndarray/Series | - | Time series data (or matrix with response + regressors) |
 | `model` | character | str/List[str] | "ZXZ" | ETS model specification (see [[ADAM]]) |
 | `lags` | numeric vector | List[int]/None | `frequency(data)` / `None` | Seasonal lags |
-| `orders` | list | dict/None | `list(ar=c(3,3),i=c(2,1),ma=c(3,3),select=TRUE)` / `None` | ARIMA max orders. R: list with `ar`, `i`, `ma`, `select`. Python: dict with `"ar"`, `"i"`, `"ma"` keys (overrides scalar params below when provided). |
+| `orders` | list | dict/None | see description / `None` | ARIMA max orders. R default: `list(ar=c(3,3),i=c(2,1),ma=c(3,3),select=TRUE)`. R: list with `ar`, `i`, `ma`, `select`. Python: dict with `"ar"`, `"i"`, `"ma"` keys (overrides scalar params below when provided). |
 | `ar_order` | - | int/List[int] | - / `[3,3]` | Max AR order(s) per lag level. Python alternative to `orders`. |
 | `i_order` | - | int/List[int] | - / `[2,1]` | Max integration order(s) per lag level. Python alternative to `orders`. |
 | `ma_order` | - | int/List[int] | - / `[3,3]` | Max MA order(s) per lag level. Python alternative to `orders`. |
