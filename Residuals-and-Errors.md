@@ -213,7 +213,7 @@ Returns a list containing:
 
 ### Handling Outliers in auto.adam()
 
-[[auto.adam]] provides automatic outlier handling via the `outliers` parameter that calls for the `outlierdummy()` method. [[ADAM]] also has this parameter, but calls for the `auto.adam()` to handle this.
+[[AutoADAM]] provides automatic outlier handling via the `outliers` parameter that calls for the `outlierdummy()` method. [[ADAM]] also has this parameter, but calls for the `auto.adam()` to handle this.
 
 #### R Usage
 
@@ -255,6 +255,6 @@ if(length(outliers$id) > 0) {
 ## See Also
 
 - [[ADAM]] - Main ADAM function
-- [[auto.adam]] - Automatic model selection with outlier handling
+- [[AutoADAM]] - Automatic model selection with outlier handling
 - [[Visualisation-and-Output]] - Residual plots
 - [[Likelihood-and-Information-Criteria]] - Model comparison after outlier treatment

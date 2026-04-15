@@ -200,6 +200,6 @@ See details in `measured()` function from the `greybox` package.
 ## See Also
 
 - [[ADAM]] - Main ADAM function
-- [[auto.adam]] - Automatic model selection
+- [[AutoADAM]] - Automatic model selection
 - [[Residuals-and-Errors]] - Forecast error analysis
 - [[Coefficients-and-Parameters]] - Parameter extraction

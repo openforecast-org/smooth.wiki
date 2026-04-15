@@ -14,7 +14,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | Function | Description | Python | R |
 |----------|-------------|--------|---|
 | [[ADAM]] | Augmented Dynamic Adaptive Model - unified ETS/ARIMA/regression framework | Yes | Yes |
-| [[auto.adam]] | Automatic ADAM with distribution and ARIMA order selection | TBA | Yes |
+| [[AutoADAM]] | Automatic ADAM with distribution and ARIMA order selection | Yes | Yes |
 | [[ES]] | Exponential Smoothing (ETS) wrapper for ADAM | Yes | Yes |
 | [[CES]] | Complex Exponential Smoothing | TBA | Yes |
 | [[SSARIMA]] | State Space ARIMA | TBA | Yes |
@@ -41,12 +41,17 @@ See [[Installation]] for details.
 ### Python
 
 ```python
-from smooth import ADAM, ES, msdecompose
+from smooth import ADAM, AutoADAM, ES, msdecompose
 
 # Automatic ETS model selection
 model = ADAM(model="ZXZ", lags=12)
 model.fit(y)
 forecasts = model.predict(h=12)
+
+# Automatic distribution and ARIMA selection
+model = AutoADAM(model="ZZZ", lags=[1, 12],
+                 orders={"ar": 2, "i": 2, "ma": 2})
+model.fit(y)
 
 # Simple Exponential Smoothing
 model = ES(model="ZXZ")
@@ -127,7 +132,7 @@ These pages document parameters shared across multiple functions:
 | Function | R | Python | Wiki |
 |----------|---|--------|------|
 | adam() | Yes | ADAM class | [[ADAM]] |
-| auto.adam() | Yes | TBA | [[auto.adam]] |
+| auto.adam() | Yes | AutoADAM class | [[AutoADAM]] |
 | es() | Yes | ES class | [[ES]] |
 | ces() | Yes | TBA | [[CES]] |
 | gum() | Yes | TBA | [[GUM]] |
