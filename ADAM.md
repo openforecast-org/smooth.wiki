@@ -301,6 +301,8 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 |-----------|----------|---------------|---------|-------------|
 | `constant` | logical/numeric | bool/float | FALSE/False | Include constant/drift term; `True` estimates it, a number fixes it |
 | `arma` | list | Dict[str, Any]/None | NULL/None | Fixed ARMA coefficients; dict with `"ar"` and/or `"ma"` keys |
+| `outliers` | character | str | "ignore" | Outlier handling: `"ignore"` skips detection; `"use"` includes detected dummies as fixed regressors; `"select"` expands each dummy with lag/lead columns and uses `regressors="select"` |
+| `outliers_level` | - | float | - / 0.99 | Confidence level for outlier detection (Python only; in R use `level` in `auto.adam()`) |
 
 ### Estimation Parameters
 

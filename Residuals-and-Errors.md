@@ -2,7 +2,7 @@
 
 This page documents methods for extracting residuals, analysing forecast errors, and handling outliers in smooth models.
 
-> **Note**: In Python, only `residuals` is currently available. Other methods (rstandard, rstudent, rmultistep, multicov, outlierdummy) are not yet implemented.
+> **Note**: In Python, `residuals`, `rstandard`, `rstudent`, and `outlierdummy` are available. `rmultistep`, `multicov` are not yet implemented.
 
 
 ## Residuals
@@ -57,16 +57,33 @@ This extracts the specific value aligning with the model.
 
 ### rstandard()
 
-Returns standardised residuals (residuals divided by their estimated standard deviation).
+Returns standardised residuals. The scaling formula is distribution-specific and corrects for degrees of freedom `df = nobs - nparam`:
 
-> **Python**: Not yet implemented.
+| Distribution | Formula |
+|---|---|
+| Normal (`dnorm`) | `(e − ē) / (σ √(n/df))` |
+| Laplace (`dlaplace`) | `e / σ · n/df` |
+| S (`ds`) | `(e − ē) / (σ · n/df)²` |
+| Gen. Normal (`dgnorm`) | `(e − ē) / (σ^β · n/df)^(1/β)` |
+| Log-Normal (`dlnorm`) | `exp((log(e) + σ²/2 − mean(·)) / (σ √(n/df)))` |
+| Inv. Gaussian / Gamma | `e / ē` |
+
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=[12])
+model.fit(y)
+
+std_res = model.rstandard()
+```
 
 #### R Usage
 
 ```r
 model <- adam(AirPassengers, "MMM", lags=12)
 
-# Standardised residuals
 stdres <- rstandard(model)
 
 # Check the distribution
@@ -76,28 +93,44 @@ curve(dnorm(x), add=TRUE, col="red")
 
 #### Output
 
-Returns residuals scaled so that:
-- Mean = 0
-- Standard deviation = 1
+**R**: Returns a time series object of standardised residuals.
+
+**Python**: Returns an NDArray of standardised residuals, length `nobs`.
+
+For a correctly specified model, the result is approximately distributed as the standardised version of the fitted distribution (e.g. approximately N(0, 1) for `dnorm`).
 
 ### rstudent()
 
-Returns studentised (leave-one-out) residuals. Each residual is standardised using the standard deviation estimated without that observation.
+Returns studentised (leave-one-out) residuals. Each residual is scaled by the distribution-specific scale estimate recomputed *without that observation*, making it more sensitive to individual outliers.
 
-> **Python**: Not yet implemented.
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=[12])
+model.fit(y)
+
+stu_res = model.rstudent()
+```
 
 #### R Usage
 
 ```r
 model <- adam(AirPassengers, "AAN")
 
-# Studentised residuals
 studres <- rstudent(model)
 ```
 
+#### Output
+
+**R**: Returns a time series object of studentised residuals.
+
+**Python**: Returns an NDArray of studentised residuals, length `nobs`.
+
 #### Note
 
-Studentised residuals are more appropriate for outlier detection in small samples.
+Studentised residuals are more appropriate for outlier detection in small samples because no single observation inflates the global scale estimate it is judged against.
 
 
 ## Multi-step Forecast Errors
@@ -176,11 +209,35 @@ cov2cor(fcov)
 
 ## Outliers and Special Handling
 
-> **Python**: `outlierdummy` and outlier-based `auto.adam` functionality are not yet implemented in Python.
+> **Python**: `outlierdummy`, `rstandard`, and `rstudent` are available. Outlier-based fitting via `outliers="use"` and `outliers="select"` is available in both `ADAM` and `AutoADAM`.
 
 ### outlierdummy()
 
-Creates a matrix of dummy variables based on detected outliers in the residuals. This method is defined in the `greybox` package.
+Detects outliers by standardising residuals and flagging observations that fall outside the distribution-specific quantile bounds at the given confidence level. Returns a matrix of 0/1 dummy variables — one column per outlier — suitable for use as exogenous regressors in a refitted model.
+
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=[12])
+model.fit(y)
+
+# Detect outliers at 99% level (default type="rstandard")
+od = model.outlierdummy(level=0.99)
+
+od.id          # 0-based indices of outlier observations
+od.statistic   # [lower, upper] quantile bounds
+od.outliers    # (n, k) ndarray of dummy variables, or None
+
+# Use rstudent for more sensitive detection
+od2 = model.outlierdummy(level=0.99, type="rstudent")
+
+# Refit with outlier dummies as exogenous regressors
+if od.outliers is not None:
+    model2 = ADAM(model="MMM", lags=[12])
+    model2.fit(y, X=od.outliers)
+```
 
 #### R Usage
 
@@ -199,21 +256,49 @@ outliers$outliers # Dummy matrix
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | TBA | - | Fitted model |
-| `level` | numeric | TBA | 0.99 | Confidence level for detection |
+| `object` | adam | — | — | Fitted model (R: first arg; Python: the instance) |
+| `level` | numeric | float | 0.999 | Two-sided confidence level for detection |
+| `type` | character | str | "rstandard" | Residual type: `"rstandard"` or `"rstudent"` |
 
 #### Output
 
-Returns a list containing:
+**R**: Returns a list with `id`, `outliers` (dummy matrix), `statistic`, `level`, `type`.
 
-| Element | Description |
-|---------|-------------|
-| `id` | Indices of detected outliers |
-| `outliers` | Matrix of dummy variables (one column per outlier) |
+**Python**: Returns an `OutlierDummy` dataclass with the same fields:
 
-### Handling Outliers in auto.adam()
+| Field | Type | Description |
+|-------|------|-------------|
+| `outliers` | ndarray (n, m) or None | 0/1 dummy matrix, one column per outlier |
+| `id` | ndarray of int | 0-based indices of outlier observations |
+| `statistic` | ndarray (2,) | `[lower, upper]` quantile bounds |
+| `level` | float | Confidence level used |
+| `type` | str | Residual type used |
 
-[[AutoADAM]] provides automatic outlier handling via the `outliers` parameter that calls for the `outlierdummy()` method. [[ADAM]] also has this parameter, but calls for the `auto.adam()` to handle this.
+### Integrated Outlier Handling in ADAM and AutoADAM
+
+Both `ADAM` and `AutoADAM` support the `outliers` parameter directly. After fitting the
+model, outlier detection runs automatically and — if outliers are found — the model is
+refit with the detected dummies appended to `X`.
+
+- `outliers="use"`: detected dummies are included as fixed regressors (`regressors="use"`).
+- `outliers="select"`: each dummy is expanded into three columns (lag −1, t, lead +1)
+  and `regressors="select"` lets the model choose which temporal offset matters.
+
+#### Python Usage
+
+```python
+from smooth import ADAM, AutoADAM
+
+# ADAM: automatic outlier handling
+model = ADAM(model="ZZZ", lags=[1, 12],
+             outliers="use", outliers_level=0.99)
+model.fit(y)
+
+# AutoADAM: distribution selection + outlier handling
+model = AutoADAM(model="ZZZ", lags=[1, 12],
+                 outliers="select", level=0.99)
+model.fit(y)
+```
 
 #### R Usage
 
@@ -232,6 +317,28 @@ model <- auto.adam(AirPassengers, "ZZZ",
 ```
 
 ### Manual Outlier Handling
+
+The automatic `outliers=` pipeline is equivalent to this manual sequence:
+
+#### Python
+
+```python
+from smooth import ADAM
+
+# Step 1: Fit initial model
+model1 = ADAM(model="ZZZ", lags=[1, 12])
+model1.fit(y)
+
+# Step 2: Detect outliers
+od = model1.outlierdummy(level=0.99)
+
+# Step 3: If outliers found, refit with dummies
+if od.outliers is not None:
+    model2 = ADAM(model="ZZZ", lags=[1, 12], regressors="use")
+    model2.fit(y, X=od.outliers)
+```
+
+#### R
 
 ```r
 # Step 1: Fit initial model

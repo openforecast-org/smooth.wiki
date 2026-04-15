@@ -72,7 +72,7 @@ model = AutoADAM(model="AAN",
 model.fit(y, X)
 ```
 
-> **Note**: Outlier detection (`outliers=`) and parallel processing (`parallel=`) are not yet available in Python.
+> **Note**: Parallel processing (`parallel=`) is not yet available in Python.
 
 ## R Usage
 
@@ -111,6 +111,24 @@ model <- auto.adam(AirPassengers, "ZZZ",
 ```
 
 ### With Outlier Detection
+
+#### Python Usage
+
+```python
+from smooth import AutoADAM
+
+# Include all detected outliers as fixed dummies
+model = AutoADAM(model="ZZZ", lags=[1, 12],
+                 outliers="use", level=0.99)
+model.fit(y)
+
+# Expand each outlier with lag/lead columns and let selection prune them
+model = AutoADAM(model="ZZZ", lags=[1, 12],
+                 outliers="select", level=0.99)
+model.fit(y)
+```
+
+#### R Usage
 
 ```r
 # Detect outliers and include all of them as dummies
@@ -167,8 +185,8 @@ model <- auto.adam(BJData, "AAN",
 | `regressors` | character | str | "use" | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
 | `occurrence` | character | str | "none" | Occurrence model type (see [[OES]]) |
 | `distribution` | character vector | str/List[str] | all 7 distributions | Distributions to test. Default: all of `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`, `dinvgauss`, `dgamma`. |
-| `outliers` | character | - | "ignore" | Outlier handling: `"ignore"`, `"use"`, `"select"`. Not yet in Python. |
-| `level` | numeric | - | 0.99 | Confidence level for outlier detection. Not yet in Python. |
+| `outliers` | character | str | "ignore" | Outlier handling: `"ignore"` skips detection; `"use"` includes detected dummies as fixed regressors; `"select"` expands each dummy with lag/lead columns and lets regressor selection choose which matter. |
+| `level` | numeric | float | 0.99 | Confidence level for outlier detection. |
 | `h` | integer | int | 0 | Forecast horizon |
 | `holdout` | logical | bool | `FALSE` / `False` | Use holdout validation |
 | `persistence` | numeric vector | list/None | `NULL` / `None` | Fixed smoothing parameters |
@@ -224,8 +242,6 @@ This mechanism is explained in detail in [Section 15.2](https://openforecast.org
 | `"ignore"` | No outlier detection (default) |
 | `"use"` | Detect outliers at specified `level` and include them as dummy variables |
 | `"select"` | Detect outliers, create leads/lags, and select significant ones |
-
-> **Python**: Outlier handling is not yet available in Python.
 
 ## Parallel Processing Requirements
 

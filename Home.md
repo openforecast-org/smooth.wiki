@@ -18,7 +18,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | [[ES]] | Exponential Smoothing (ETS) wrapper for ADAM | Yes | Yes |
 | [[CES]] | Complex Exponential Smoothing | TBA | Yes |
 | [[SSARIMA]] | State Space ARIMA | TBA | Yes |
-| [[MSARIMA]] | Multiple Seasonal ARIMA | TBA | Yes |
+| [[MSARIMA]] | Multiple Seasonal ARIMA (fixed orders) and automatic selection (AutoMSARIMA) | Yes | Yes |
 | [[GUM]] | Generalised Univariate Model | TBA | Yes |
 | [[SMA]] | Simple Moving Average | TBA | Yes |
 | [[OES]] | Occurrence ETS for intermittent demand | TBA | Yes |
@@ -137,7 +137,8 @@ These pages document parameters shared across multiple functions:
 | ces() | Yes | TBA | [[CES]] |
 | gum() | Yes | TBA | [[GUM]] |
 | ssarima() | Yes | TBA | [[SSARIMA]] |
-| msarima() | Yes | TBA | [[MSARIMA]] |
+| msarima() | Yes | MSARIMA class | [[MSARIMA]] |
+| auto.msarima() | Yes | AutoMSARIMA class | [[MSARIMA]] |
 | sma() | Yes | TBA | [[SMA]] |
 | oes() | Yes | TBA | [[OES]] |
 | msdecompose() | Yes | Yes | [[msdecompose]] |
@@ -191,11 +192,11 @@ These pages document parameters shared across multiple functions:
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
 | residuals | residuals() | .residuals | Model residuals |
-| rstandard | rstandard() | TBA | Standardised residuals |
-| rstudent | rstudent() | TBA | Studentised residuals |
+| rstandard | rstandard() | .rstandard() | Standardised residuals |
+| rstudent | rstudent() | .rstudent() | Studentised residuals |
 | rmultistep | rmultistep() | TBA | Multi-step forecast errors |
 | multicov | multicov() | TBA | Multi-step error covariance |
-| outlierdummy | outlierdummy() | TBA | Outlier dummy variables |
+| outlierdummy | outlierdummy() | .outlierdummy() | Outlier dummy variables |
 
 **Likelihood and Information Criteria:**
 

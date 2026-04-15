@@ -55,11 +55,12 @@ forecasts = model.predict(h=12, interval="prediction", level=0.95)
 ### Automatic Order Selection
 
 ```python
-# Auto-select using information criteria
-model = MSARIMA(arima_select=True)
+# Preferred: use AutoMSARIMA for automatic order selection
+from smooth import AutoMSARIMA
+model = AutoMSARIMA(lags=[1, 12])
 model.fit(y)
 
-# With maximum orders specified
+# Alternative: MSARIMA with arima_select=True (same result)
 model = MSARIMA(
     orders={"ar": [2, 1], "i": [1, 1], "ma": [2, 1], "select": True},
     lags=[1, 24],
@@ -106,6 +107,80 @@ auto.msarima(y, orders=list(ar=c(2,1), i=c(1,1), ma=c(2,1)), lags=c(1,24))
 # Check constant necessity
 auto.msarima(y, constant=NULL)
 ```
+
+## AutoMSARIMA — Automatic Order Selection
+
+`AutoMSARIMA` (Python) / `auto.msarima()` (R) automatically selects the best
+ARIMA orders using information criteria. It is a wrapper around [[AutoADAM]] with
+`model="NNN"` and `distribution="dnorm"` fixed.
+
+### Python Usage
+
+```python
+from smooth import AutoMSARIMA
+
+# Automatic non-seasonal ARIMA
+model = AutoMSARIMA(lags=[1])
+model.fit(y)
+print(model)  # AutoMSARIMA: ARIMA([p],[d],[q])
+
+# Automatic seasonal ARIMA (monthly data)
+model = AutoMSARIMA(lags=[1, 12])
+model.fit(y)
+fc = model.predict(h=24)
+
+# Reduce search space for speed
+model = AutoMSARIMA(
+    lags=[1, 12],
+    ar_order=[2, 1],
+    i_order=[2, 1],
+    ma_order=[2, 1],
+)
+model.fit(y)
+
+# With external regressors
+model = AutoMSARIMA(lags=[1, 12], regressors="select")
+model.fit(y, X=X)
+```
+
+### R Usage
+
+```r
+# Automatic selection
+auto.msarima(y, h=24, holdout=TRUE)
+
+# With maximum orders
+auto.msarima(y, orders=list(ar=c(2,1), i=c(2,1), ma=c(2,1)),
+             lags=c(1,12))
+
+# With external regressors
+auto.msarima(y, lags=c(1,12), xreg=X)
+```
+
+### Parameters
+
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `lags` | numeric vector | List[int]/None | `frequency(y)` / None | Seasonal period(s) |
+| `orders` | list | Dict/None | see description / None | Max ARIMA orders. R default: `list(ar=c(3,3),i=c(2,1),ma=c(3,3))`. Python: dict with `"ar"`, `"i"`, `"ma"` keys (overrides scalar params). |
+| `ar_order` | - | int/List[int] | - / [3, 3] | Max AR order(s) per lag level |
+| `i_order` | - | int/List[int] | - / [2, 1] | Max integration order(s) per lag level |
+| `ma_order` | - | int/List[int] | - / [3, 3] | Max MA order(s) per lag level |
+| `constant` | logical/numeric | bool/float | FALSE / False | Include constant/drift term |
+| `initial` | character | str/Dict | "backcasting" | Initialisation method |
+| `initialX` | numeric vector | NDArray/None (`initial_X`) | NULL / None | Initial regressor coefficients |
+| `ic` | character | str | "AICc" | Information criterion for selection |
+| `loss` | character | str | "likelihood" | Loss function |
+| `h` | integer | int/None | 0 / None | Forecast horizon |
+| `holdout` | logical | bool | FALSE / False | Use holdout validation |
+| `bounds` | character | str | "usual" | Parameter bounds type |
+| `regressors` | character | str | "use" | How to handle external regressors |
+| `xreg` | matrix | - (pass `X` to `.fit()`) | NULL / - | External regressors (R only; Python uses `X` in `fit()`) |
+| `outliers` | - | str | - / "ignore" | Outlier handling: `"ignore"`, `"use"`, `"select"` (Python only) |
+| `level` | - | float | - / 0.99 | Confidence level for outlier detection (Python only) |
+
+The Python parameters `model`, `distribution`, and `arima_select` are fixed
+(`"NNN"`, `"dnorm"`, `True`) and cannot be overridden; passing them raises `ValueError`.
 
 ## Parameters
 
@@ -245,6 +320,7 @@ Use MSARIMA (or ADAM) for:
 
 ### Related Functions
 - [[ADAM]] - Unified framework (Python/R)
+- [[AutoADAM]] - Automatic distribution and ARIMA selection
 - [[SSARIMA]] - Original State Space ARIMA
 - [[ES]] - Exponential Smoothing
 
