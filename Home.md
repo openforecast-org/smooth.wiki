@@ -129,33 +129,50 @@ These pages document parameters shared across multiple functions:
 
 ### Main Functions
 
-| Function | R | Python | Wiki |
-|----------|---|--------|------|
-| adam() | Yes | ADAM class | [[ADAM]] |
-| auto.adam() | Yes | AutoADAM class | [[AutoADAM]] |
-| es() | Yes | ES class | [[ES]] |
-| ces() | Yes | TBA | [[CES]] |
-| gum() | Yes | TBA | [[GUM]] |
-| ssarima() | Yes | TBA | [[SSARIMA]] |
-| msarima() | Yes | MSARIMA class | [[MSARIMA]] |
-| auto.msarima() | Yes | AutoMSARIMA class | [[MSARIMA]] |
-| sma() | Yes | TBA | [[SMA]] |
-| oes() | Yes | TBA | [[OES]] |
-| msdecompose() | Yes | Yes | [[msdecompose]] |
-| lowess() | in stats | Yes | [[lowess]] |
+| Model | R | Python |
+|-------|---|--------|
+| [[ADAM]] | adam() | ADAM |
+| [[AutoADAM]] | auto.adam() | AutoADAM |
+| [[ES]] | es() | ES |
+| [[CES]] | ces() | TBA |
+| [[GUM]] | gum() | TBA |
+| [[SSARIMA]] | ssarima() | TBA |
+| [[MSARIMA]] | msarima() | MSARIMA |
+| [[MSARIMA]] | auto.msarima() | AutoMSARIMA |
+| [[SMA]] | sma() | TBA |
+| [[OES]] | oes() | TBA |
+| [[msdecompose]] | msdecompose() | msdecompose() |
+| [[lowess]] | stats::lowess() | lowess() |
 
 ### Available functionality
 
-| Function | R | Python | Description | Function |
-|----------|---|--------|-------------|----------|
-| Estimate ETS | `model="ANN"` | `model="ANN"` | Estimate a specific type of ETS model | [[ADAM]], [[ES]] |
-| Default selection | `model="ZXZ"` | `model="ZXZ"` | Select the best model from an automatically created pool | [[ADAM]], [[ES]] |
-| Selection from a pool | `model=c("ANN","AAN","AAA")` | `model=["ANN","AAN","AAA"]` | Select the best model from the defined pool | [[ADAM]], [[ES]] |
-| Combination | `model="CCC"` | `model="CCC"` | AIC-weighted combination of forecasts | [[ADAM]], [[ES]] |
-| Combination from a pool | `model=c("ANN","AAN","AAA","CNN")` | `model=["ANN","AAN","AAA","CNN"]` | AIC-weighted combination of forecasts from the pool of models | [[ADAM]], [[ES]] |
-| ADAMX (fixed regressors) | `adam(data, formula=y~x1+x2, regressors="use")` | `ADAM(regressors="use").fit(y, X)` | ADAM with external regressors (fixed coefficients) | [[Explanatory-Variables]] |
-| ADAMX (selection) | `adam(data, formula=y~., regressors="select")` | `ADAM(regressors="select").fit(y, X)` | ADAM with automatic stepwise regressor selection | [[Explanatory-Variables]] |
-| ADAMX (adaptive) | `adam(data, formula=y~x1+x2, regressors="adapt")` | `ADAM(regressors="adapt").fit(y, X)` | ADAM with time-varying regressor coefficients | [[Explanatory-Variables]] |
+| Functionality | Description | Wiki |
+|---------------|-------------|------|
+| Estimate ETS | Estimate a specific type of ETS model | [[ADAM]], [[ES]] |
+| Default selection | Select the best model from an automatically created pool | [[ADAM]], [[ES]] |
+| Selection from a pool | Select the best model from the defined pool | [[ADAM]], [[ES]] |
+| Combination | AIC-weighted combination of forecasts | [[ADAM]], [[ES]] |
+| Combination from a pool | AIC-weighted combination of forecasts from the pool of models | [[ADAM]], [[ES]] |
+| ADAMX (fixed regressors) | ADAM/ETS/ARIMA with external regressors (fixed coefficients) | [[Explanatory-Variables]] |
+| ADAMX (selection) | ADAM/ETS/ARIMA with automatic stepwise regressor selection | [[Explanatory-Variables]] |
+| ADAMX (adaptive) | ADAM/ETS/ARIMA with time-varying regressor coefficients | [[Explanatory-Variables]] |
+| Multiple seasonal ETS | ETS with multiple seasonal patterns (e.g. daily + weekly) | [[ADAM]], [[ES]] |
+| Point forecasts | Generate mean or median point forecasts | [[Fitted-Values-and-Forecasts]] |
+| Prediction intervals | Construct intervals via analytical, simulated, or semiparametric methods | [[Fitted-Values-and-Forecasts]] |
+| Cumulative forecasts | Aggregate forecasts over the horizon (e.g. total demand over lead time) | [[Fitted-Values-and-Forecasts]] |
+| ARIMA (fixed orders) | Estimate a pure ARIMA model with specified orders | [[MSARIMA]], [[ADAM]] |
+| ARIMA (automatic selection) | Select optimal AR/I/MA orders using information criteria | [[AutoADAM]], [[MSARIMA]] |
+| Multiple seasonal ARIMA | ARIMA with multiple seasonal patterns | [[MSARIMA]], [[ADAM]] |
+| ETS + ARIMA | Combine ETS and ARIMA components in a single model | [[ADAM]], [[AutoADAM]] |
+| Advanced loss functions | Estimate using MSE, MAE, likelihood, HAM, and other loss functions | [[Loss-Functions]] |
+| Distribution (fixed) | Estimate model with a specified error distribution | [[ADAM]], [[ES]] |
+| Distribution (automatic) | Select the best error distribution using information criteria | [[AutoADAM]] |
+| Outlier detection (use) | Detect outliers and include all as dummy regressors | [[AutoADAM]], [[ADAM]] |
+| Outlier detection (select) | Detect outliers and select significant ones via stepwise | [[AutoADAM]], [[ADAM]] |
+| Occurrence model | Model the probability of non-zero demand (intermittent series); R only, Python TBA | [[OES]] |
+| Scale model | Model heteroscedasticity via a separate scale equation; R only, Python TBA | [[Scale-Model]] |
+| Model diagnostics via plots | Diagnostic plots (residuals, ACF, states, etc.); R only, Python TBA | [[Visualisation-and-Output]] |
+| Multi-step forecast errors | Extract and analyse multi-step forecast errors via `rmultistep()`; R only, Python TBA | [[Residuals-and-Errors]] |
 
 ### Methods
 
