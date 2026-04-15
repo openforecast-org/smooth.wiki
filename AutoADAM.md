@@ -36,7 +36,7 @@ model.fit(y)
 
 ### With ARIMA Order Selection
 
-`arima_select=True` is the default in `AutoADAM` (unlike [[ADAM]] where it is `False`).
+`arima_select=True` is the default in `AutoADAM` (unlike [[ADAM]] where it is `False`). `orders` or `ar_order`, `i_order` and `ma_order` specify the maximum order of ARIMA to test in this case.
 
 ```python
 # ETS + ARIMA, automatic I/MA/AR selection — scalar max orders (non-seasonal)
@@ -158,9 +158,9 @@ model <- auto.adam(BJData, "AAN",
 | `data` | vector/ts/matrix | ndarray/Series | - | Time series data (or matrix with response + regressors) |
 | `model` | character | str or List[str] | "ZXZ" | ETS model specification (see [[ADAM]]) |
 | `lags` | numeric vector | List[int]/None | `frequency(data)` | Seasonal lags |
-| `orders` | list | dict | `{"ar":[3,3],"i":[2,1],"ma":[3,3]}` | R-style dict with keys `"ar"`, `"i"`, `"ma"` (int or list). Overrides scalar params below when provided. |
-| — | — | `ar_order` / `i_order` / `ma_order` | 3 / 2 / 3 | Python scalars or lists for max AR/I/MA orders per lag level. Alternative to the `orders` dict. |
-| `arima_select` | N/A (always TRUE) | bool | True | Whether to run ARIMA order selection. Default True in AutoADAM (unlike ADAM where it is False). |
+| `orders` | list | dict/None | NULL | R-style dict with keys `"ar"`, `"i"`, `"ma"` (int or list). When provided, overrides the scalar params below. |
+| — | — | `ar_order` / `i_order` / `ma_order` | [3,3] / [2,1] / [3,3] | **Default in Python.** Scalars or lists for max AR/I/MA orders per lag level. Used when `orders` is not provided. Defaults match R. |
+| `arima_select` | N/A (defined via `select=TRUE` inside the `orders` list) | bool | True | Whether to run ARIMA order selection. Default True in AutoADAM (unlike ADAM where it is False). |
 | `formula` | formula | N/A | NULL | Formula for explanatory variables. Not in Python — pass `X` matrix directly to `.fit()` |
 | `regressors` | character | str | "use" | How to handle regressors: "use", "select", "adapt" |
 | `occurrence` | character | str | "none" | Occurrence model type (see [[OES]]) |
