@@ -66,74 +66,118 @@ MASE: 0.861; RMSSE: 0.837; rMAE: 0.273; rRMSE: 0.255
 
 ## plot()
 
-Produces diagnostic plots for smooth models. Multiple plot types are available depending on the model.
-
-> **Note**: Not yet implemented in Python.
+Produces diagnostic plots for smooth models. 16 plot types are available, controlled by the `which` parameter.
 
 ### R Usage
 
 ```r
-# Basic diagnostic plots
+# Basic diagnostic plots (default which=c(1,2,4,6))
 model <- adam(AirPassengers, "ZZZ", lags=12, h=12, holdout=TRUE)
+plot(model)
 
 # Single plot
 plot(model, which=1)
 
 # Multiple plots
-par(mfcol=c(3,4))
-plot(model, which=c(1:11))
+par(mfcol=c(2,3))
+plot(model, which=c(1,2,4,6,10,11))
 par(mfcol=c(1,1))
 
-# Decomposition plot
+# States decomposition
 plot(model, which=12)
+```
+
+### Python Usage
+
+```python
+model = ADAM(model="MMM", lags=12)
+model.fit(AirPassengers)
+
+# Default plots (which=[1, 2, 4, 6])
+model.plot()
+
+# Single plot — returns a matplotlib Figure
+fig = model.plot(which=7)
+
+# Multiple specific plots — returns a PlotCollection
+figs = model.plot(which=[1, 6, 10, 12])
+
+# Custom figure size
+model.plot(which=[1, 2, 4, 6], figsize=(10, 6))
 ```
 
 ### Available Plots
 
 | which | Plot Type | Description |
 |-------|-----------|-------------|
-| 1 | Actuals vs Fitted | Time series plot of actual values and fitted values |
-| 2 | Standardised residuals | Residuals divided by their standard deviation |
-| 3 | Histogram | Distribution of standardised residuals |
-| 4 | ACF | Autocorrelation function of residuals |
-| 5 | PACF | Partial autocorrelation function of residuals |
-| 6 | Q-Q plot | Normal probability plot of residuals |
-| 7 | Fitted vs Actuals (scatter) | Scatterplot with fitted on x-axis |
-| 8 | Squared residuals vs Fitted | Heteroscedasticity diagnostic |
-| 9 | ACF of squared residuals | ARCH effects diagnostic |
-| 10 | Residuals vs Time | Time plot of residuals |
-| 11 | Forecast fan chart | Point forecasts with prediction intervals |
-| 12 | Decomposition | Components of the model (level, trend, seasonal) |
+| 1 | Actuals vs Fitted | Scatter plot with diagonal perfect-fit line |
+| 2 | Standardised Residuals vs Fitted | With outlier bounds and labels |
+| 3 | Studentised Residuals vs Fitted | With outlier bounds and labels |
+| 4 | \|Residuals\| vs Fitted | Absolute residuals; heteroscedasticity check |
+| 5 | Residuals² vs Fitted | Squared residuals; heteroscedasticity check |
+| 6 | Q-Q Plot | Distribution-specific quantile–quantile plot |
+| 7 | Fitted over Time | Actuals and fitted values as a time series |
+| 8 | Standardised Residuals vs Time | With outlier bounds |
+| 9 | Studentised Residuals vs Time | With outlier bounds |
+| 10 | ACF of Residuals | Autocorrelation function |
+| 11 | PACF of Residuals | Partial autocorrelation function |
+| 12 | States over Time | All model states (level, trend, seasonal, ARIMA) |
+| 13 | \|Standardised Residuals\| vs Fitted | Absolute standardised; scale diagnostic |
+| 14 | Standardised Residuals² vs Fitted | Squared standardised; scale diagnostic |
+| 15 | ACF of Squared Residuals | ARCH effects diagnostic |
+| 16 | PACF of Squared Residuals | ARCH effects diagnostic |
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `x` | adam/smooth | TBA | - | Fitted model object |
-| `which` | integer vector | TBA | c(1,2,4,6) | Which plots to produce |
-| `level` | numeric | TBA | 0.95 | Confidence level for intervals |
-| `legend` | logical | TBA | FALSE | Show legend on plots |
-| `ask` | logical | TBA | TRUE | Prompt before each plot |
-| `lowess` | logical | TBA | TRUE | Add LOWESS line to scatter plots |
+| Parameter | R | Python | Default | Description |
+|-----------|---|--------|---------|-------------|
+| `which` | integer vector | int or list of int | `c(1,2,4,6)` / `[1,2,4,6]` | Plot types to produce |
+| `level` | numeric | float | 0.95 | Confidence level for bounds/bands |
+| `legend` | logical | bool | FALSE / False | Show legend on applicable plots |
+| `ask` | logical | — | TRUE | Prompt before each plot (R only) |
+| `lowess` | logical | bool | TRUE / True | Add LOWESS smoothing line to scatter plots |
+| `figsize` | — | tuple | (7, 5) | Figure size in inches (Python only) |
+
+### Return Value
+
+In Python, `plot()` returns:
+- A single `matplotlib.figure.Figure` when `which` is a scalar or length-1 list
+- A `PlotCollection` (iterable container) when multiple plots are requested; supports Jupyter inline rendering automatically
 
 ### Examples
 
+**R:**
+
 ```r
 library(smooth)
-
-# Fit model
 model <- adam(AirPassengers, "MMM", lags=12, h=12, holdout=TRUE)
 
-# Quick diagnostics (default plots)
-plot(model)
-
 # Full diagnostic suite
-par(mfcol=c(3,4))
-plot(model, which=1:11)
-
-# Decomposition view
+par(mfcol=c(4,4))
+plot(model, which=1:16)
 par(mfcol=c(1,1))
+
+# States decomposition
 plot(model, which=12)
+```
+
+**Python:**
+
+```python
+from smooth import ADAM
+import numpy as np
+
+model = ADAM(model="AAA", lags=[1, 12])
+model.fit(y)
+
+# Default diagnostic suite
+model.plot()
+
+# All 16 plots
+model.plot(which=list(range(1, 17)))
+
+# States decomposition
+model.plot(which=12)
 ```
 
 ## summary()

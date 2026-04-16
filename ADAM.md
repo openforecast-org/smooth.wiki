@@ -406,6 +406,7 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | `BIC` | `bic` | numeric | float | Bayesian Information Criterion |
 | `BICc` | `bicc` | numeric | float | Corrected BIC |
 | `ICw` | - | vector | - | IC weights if combination was done |
+| `accuracy` | `accuracy` | list | Dict/None | Out-of-sample accuracy measures (populated when `holdout=TRUE`/`True`) |
 
 ### Other Elements
 

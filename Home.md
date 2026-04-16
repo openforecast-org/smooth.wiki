@@ -171,7 +171,7 @@ These pages document parameters shared across multiple functions:
 | Outlier detection (select) | Detect outliers and select significant ones via stepwise | [[AutoADAM]], [[ADAM]] |
 | Occurrence model | Model the probability of non-zero demand (intermittent series); R only, Python TBA | [[OES]] |
 | Scale model | Model heteroscedasticity via a separate scale equation; R only, Python TBA | [[Scale-Model]] |
-| Model diagnostics via plots | Diagnostic plots (residuals, ACF, states, etc.); R only, Python TBA | [[Visualisation-and-Output]] |
+| Model diagnostics via plots | Diagnostic plots (residuals, ACF, states, etc.) | [[Visualisation-and-Output]] |
 | Multi-step forecast errors | Extract and analyse multi-step forecast errors via `rmultistep()`; R only, Python TBA | [[Residuals-and-Errors]] |
 
 ### Methods
@@ -192,7 +192,7 @@ These pages document parameters shared across multiple functions:
 |--------|---|--------|-------------|
 | summary | summary() | TBA | Model summary with confidence intervals etc |
 | print | print() | print() | Basic output |
-| plot | plot() | TBA | Diagnostic plots |
+| plot | plot() | .plot() | Diagnostic plots |
 | xtable | xtable() | TBA | LaTeX tables |
 
 **Coefficients and Parameters:**

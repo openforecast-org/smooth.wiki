@@ -246,6 +246,84 @@ actuals = model.actuals
 
 **Python**: Returns an NDArray with the actual in-sample observations.
 
+## Holdout Validation
+
+When `h > 0` is supplied to the model constructor, point forecasts are produced
+automatically at the end of `fit()` — no separate call to `predict()` is needed.
+If `holdout=True` is also set, the last `h` observations are withheld from
+fitting and used for out-of-sample accuracy evaluation.
+
+### R Usage
+
+```r
+model <- adam(y$x, model="ZXZ", lags=c(1, 12),
+              initial="backcasting", h=18, holdout=TRUE)
+
+# Accuracy measures are available directly on the model
+print(model)   # shows "Forecast errors:" section automatically
+```
+
+### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="ZXZ", lags=[1, 12], initial="backcasting",
+             h=18, holdout=True)
+model.fit(y)
+
+# Point forecasts produced automatically
+model._auto_forecast.mean   # pd.Series of h-step-ahead forecasts
+
+# Accuracy measures (only when holdout=True)
+model.accuracy              # dict with ME, MAE, RMSE, sCE, ...
+
+# Both appear automatically in print() and plot(which=7)
+print(model)
+model.plot(which=7)
+```
+
+### Accuracy Measures
+
+When `holdout=True`, the following metrics are stored in `model.accuracy` (Python)
+or printed automatically (R). All metrics compare the withheld `h` observations
+against the point forecasts.
+
+| Metric | Description |
+|--------|-------------|
+| ME | Mean Error (bias) |
+| MAE | Mean Absolute Error |
+| RMSE | Root Mean Squared Error |
+| sCE | Scaled Cumulative Error: `sum(errors) / mean(abs(y_train))` |
+| Asymmetry | Asymmetry coefficient via half-moment (−1 = over-forecast, +1 = under-forecast) |
+| sMAE | MAE scaled by mean of in-sample actuals |
+| sMSE | MSE scaled by mean² of in-sample actuals |
+| MASE | MAE / mean(abs(diff(y_train))) — scaled by lag-1 naive error |
+| RMSSE | RMSE / sqrt(mean(diff(y_train)²)) |
+| rMAE | MAE relative to naive (random-walk) benchmark |
+| rRMSE | RMSE relative to naive benchmark |
+
+Computed by `greybox.point_measures.measures()` (Python) / `greybox::measures()` (R),
+ensuring identical values across both implementations.
+
+### Output
+
+`print(model)` appends a "Forecast errors:" block after the information criteria:
+
+```
+Information criteria:
+     AIC     AICc      BIC     BICc
+1808.303 1809.340 1827.578 1830.043
+
+Forecast errors:
+ME: -581.25; MAE: 604.23; RMSE: 710.74
+sCE: -150%; Asymmetry: -95.4%; sMAE: 8.663%; sMSE: 1.038%
+MASE: 0.265; RMSSE: 0.245; rMAE: 0.256; rRMSE: 0.216
+```
+
+`plot(model, which=7)` shows the point forecast as a blue line extending beyond
+the training period (red vertical separator).
+
 ## See Also
 
 - [[ADAM]] - Main ADAM function
