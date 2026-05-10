@@ -21,7 +21,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | [[MSARIMA]] | Multiple Seasonal ARIMA (fixed orders) and automatic selection (AutoMSARIMA) | Yes | Yes |
 | [[GUM]] | Generalised Univariate Model | TBA | Yes |
 | [[SMA]] | Simple Moving Average | TBA | Yes |
-| [[OES]] | Occurrence ETS for intermittent demand | TBA | Yes |
+| [[OM]] | Occurrence Model for intermittent demand (OM, OMG, AutoOM) | Yes | Yes |
 
 ## Utility Functions
 
@@ -140,7 +140,7 @@ These pages document parameters shared across multiple functions:
 | [[MSARIMA]] | msarima() | MSARIMA |
 | [[MSARIMA]] | auto.msarima() | AutoMSARIMA |
 | [[SMA]] | sma() | TBA |
-| [[OES]] | oes() | TBA |
+| [[OM]] | om() / oes() | OM / OMG / AutoOM |
 | [[msdecompose]] | msdecompose() | msdecompose() |
 | [[lowess]] | stats::lowess() | lowess() |
 
@@ -169,10 +169,10 @@ These pages document parameters shared across multiple functions:
 | Distribution (automatic) | Select the best error distribution using information criteria | [[AutoADAM]] |
 | Outlier detection (use) | Detect outliers and include all as dummy regressors | [[AutoADAM]], [[ADAM]] |
 | Outlier detection (select) | Detect outliers and select significant ones via stepwise | [[AutoADAM]], [[ADAM]] |
-| Occurrence model | Model the probability of non-zero demand (intermittent series); R only, Python TBA | [[OES]] |
+| Occurrence model | Model the probability of non-zero demand (intermittent series) | [[OM]] |
 | Scale model | Model heteroscedasticity via a separate scale equation; R only, Python TBA | [[Scale-Model]] |
 | Model diagnostics via plots | Diagnostic plots (residuals, ACF, states, etc.) | [[Visualisation-and-Output]] |
-| Multi-step forecast errors | Extract and analyse multi-step forecast errors via `rmultistep()`; R only, Python TBA | [[Residuals-and-Errors]] |
+| Multi-step forecast errors | Extract and analyse multi-step forecast errors via `rmultistep()` | [[Residuals-and-Errors]] |
 
 ### Methods
 
@@ -211,7 +211,7 @@ These pages document parameters shared across multiple functions:
 | residuals | residuals() | .residuals | Model residuals |
 | rstandard | rstandard() | .rstandard() | Standardised residuals |
 | rstudent | rstudent() | .rstudent() | Studentised residuals |
-| rmultistep | rmultistep() | TBA | Multi-step forecast errors |
+| rmultistep | rmultistep() | .rmultistep() | Multi-step forecast errors |
 | multicov | multicov() | TBA | Multi-step error covariance |
 | outlierdummy | outlierdummy() | .outlierdummy() | Outlier dummy variables |
 

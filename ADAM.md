@@ -29,7 +29,7 @@ Where:
 - **Multiple Seasonality**: Supports multiple seasonal periods (e.g., daily + weekly)
 - **Automatic Selection**: Branch & Bound algorithm for efficient model selection
 - **Flexible Distributions**: Normal, Laplace, Gamma, Log-Normal, Inverse Gaussian, S, Generalized Normal
-- **Intermittent Demand**: Built-in occurrence models for sparse data
+- **Intermittent Demand**: Built-in occurrence models for sparse data (see [[OM]])
 - **External Regressors**: Include covariates with adaptive or fixed coefficients
 
 ## Model Specification
@@ -413,7 +413,7 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `B` | `coef` or `b_value` | vector | NDArray | Vector of all estimated parameters |
-| `occurrence` | - | oes object | - | OES model for intermittent demand |
+| `occurrence` | - | OM/OMG object | - | Fitted occurrence model for intermittent demand; see [[OM]] |
 | `formula` | - | formula | - | Formula for explanatory variables |
 | `profile` | `profile` | matrix | Any | Profile matrix used in construction |
 | `profileInitial` | - | matrix | - | Initial profile matrix |
@@ -526,3 +526,4 @@ model.scale  # or model.sigma
 - [[Initialisation]] - State initialization methods
 - [[Persistence]] - Smoothing parameters
 - [[Bounds]] - Parameter restrictions
+- [[OM]] - Occurrence Model for intermittent demand
