@@ -374,6 +374,7 @@ m = AutoOM(model="MNN",
 | `holdout` | logical | bool | FALSE / False | Hold out last `h` observations for validation |
 | `verbose` | - | int | 0 | Verbosity level (Python only; R uses `silent`) |
 | `nlopt_kargs` | `...` | Dict/None | NULL / None | Advanced NLopt options (Python) / extra `...` args (R) |
+| `ets` | character | str | `"conventional"` | ETS formulation: `"conventional"` (Hyndman et al. 2008) or `"adam"` (ADAM reformulation). Experimental. |
 
 ### omg() / OMG — Additional Parameters
 
@@ -406,7 +407,7 @@ All `om()` / `OM` parameters apply and are forwarded to every candidate model (i
 |---|---|---|---|---|---|
 | `occurrence` | `occurrence` | character vector | List[str] | all 5 types | Occurrence types to compare; subset to restrict candidates |
 | `parallel` | — | logical/integer | — | FALSE | Fit candidates in parallel using `foreach` (R only) |
-| `ets` | — | character | — | `"conventional"` | ETS flavour passed to `om()` (R only) |
+| `ets` | `ets` | character | str | `"conventional"` | ETS formulation forwarded to every candidate: `"conventional"` or `"adam"` |
 
 ## Fitted Attributes
 

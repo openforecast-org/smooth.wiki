@@ -6,6 +6,8 @@ ES (Exponential Smoothing) is a wrapper around [[ADAM]] that provides a simplifi
 
 The ES class implements the classical taxonomy of 30 ETS models in Single Source of Error (SSOE) state-space form. It uses normal distribution for errors by default and provides automatic model selection.
 
+ES always uses the conventional ETS formulation (Hyndman et al. 2008) — the `ets` parameter is not exposed. If you need the `"adam"` ETS reformulation, use `ADAM(ets="adam")` directly.
+
 ## Mathematical Form
 See [[ADAM]] for more details.
 

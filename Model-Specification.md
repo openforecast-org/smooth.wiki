@@ -214,7 +214,7 @@ Returns a single character/string:
 - `"A"` - Additive errors (model estimated on original scale)
 - `"M"` - Multiplicative errors (percentage errors)
 
-## The `ets` Parameter (experimental, R only)
+## The `ets` Parameter (experimental)
 
 The `ets` parameter determines which ETS formulation to use:
 
@@ -225,9 +225,21 @@ The `ets` parameter determines which ETS formulation to use:
 
 The `"adam"` formulation updates multiplicative components differently, making the trend less explosive. It is closer to applying ETS to log-transformed data.
 
+#### R
+
 ```r
 # Use ADAM formulation
 model <- adam(y, model="MMM", lags=12, ets="adam")
+```
+
+#### Python
+
+```python
+from smooth import ADAM
+
+# Use ADAM ETS formulation (less explosive multiplicative trends)
+m = ADAM(model="MMM", lags=[12], ets="adam")
+m.fit(y)
 ```
 
 ## References

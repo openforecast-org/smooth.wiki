@@ -317,6 +317,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | `phi` | numeric | float/None | NULL/None | Dampening parameter |
 | `h` | integer | int/None | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE | Use holdout validation |
+| `ets` | character | str | `"conventional"` | ETS formulation: `"conventional"` (Hyndman et al. 2008) or `"adam"` (ADAM reformulation, less explosive multiplicative trends). Experimental. |
 
 ### Supported Loss Functions
 

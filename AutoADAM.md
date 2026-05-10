@@ -197,7 +197,7 @@ model <- auto.adam(BJData, "AAN",
 | `bounds` | character | str | "usual" | Parameter bounds |
 | `silent` | logical | - | `TRUE` | Suppress output. Not applicable in Python. |
 | `parallel` | logical/integer | - | `FALSE` | Parallel processing. Not yet in Python. |
-| `ets` | character | - | "conventional" | ETS flavour. Not applicable in Python. |
+| `ets` | character | str | `"conventional"` | ETS formulation: `"conventional"` or `"adam"`. |
 
 ### Distribution Options
 
