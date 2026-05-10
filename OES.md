@@ -1,8 +1,10 @@
 # oETS - Occurrence ETS
 
-oETS (occurrence ETS) models the probability of demand occurrence for intermittent time series data. It implements the occurrence part of the iETS (intermittent ETS) framework. Currently implemented in the R function `oes()`.
+oETS (occurrence ETS) models the probability of demand occurrence for intermittent time series data. It implements the occurrence part of the iETS (intermittent ETS) framework.
 
-> **Note**: oETS is currently available only in R.
+> **Note**: `oes()` is an **ETS-only wrapper** of `om()`. It disables ARIMA, formula, and some advanced options, providing a lightweight interface for pure ETS occurrence models. For the full feature set (ARIMA, regressors, auto-selection), use `om()` in R or the `OM` / `OMG` / `AutoOM` classes in Python — see [[OM]].
+
+> **Python**: Use `OM`, `OMG`, and `AutoOM` (see [[OM]]).
 
 > **Note**: iETS refers to the full model for demand sizes and demand occurrence. oETS refers to the occurrence part only.
 
@@ -97,6 +99,8 @@ No restrictions - both μ_a and μ_b evolve according to their own ETS models. M
 
 ## R Usage
 
+`oes()` is an ETS-only wrapper around `om()`. Calling `oes(y, ...)` is equivalent to `om(y, ..., orders=list(ar=0,i=0,ma=0), formula=NULL)`. For the full feature set use `om()` directly.
+
 ### Basic oETS Models
 
 ```r
@@ -117,7 +121,7 @@ oes(y, model="MNN", occurrence="inverse-odds-ratio", h=10, holdout=TRUE)
 # Direct (TSB-like)
 oes(y, model="MNN", occurrence="direct", h=10, holdout=TRUE)
 
-# General model (calls oesg internally)
+# General model (calls oesg internally, which wraps omg)
 oes(y, model="MNN", occurrence="general", h=10, holdout=TRUE)
 
 # Automatic selection between subtypes
@@ -126,15 +130,24 @@ oes(y, model="MNN", occurrence="auto", h=10, holdout=TRUE)
 
 ### General Model with oesg()
 
-The `oesg()` function allows specifying different ETS models for `a_t` and `b_t`:
+`oesg()` is the ETS-only wrapper around `omg()`, allowing different ETS models for `a_t` and `b_t`:
 
 ```r
-# Different models for a and b
-# oETS_G(M,N,N)(A,A,N)
+# Different models for a and b — oETS_G(M,N,N)(A,A,N)
 oesg(y, modelA="MNN", modelB="AAN", h=10, holdout=TRUE)
 
 # Same model for both
 oesg(y, modelA="MNN", modelB="MNN", h=10, holdout=TRUE)
+```
+
+### Using om() for Full Features (ARIMA + Regressors)
+
+```r
+# With ARIMA — not available via oes()
+om(y, model="NNN", orders=list(ar=1, i=0, ma=0), occurrence="odds-ratio")
+
+# With external regressors — not available via oes()
+om(y, model="MNN", formula=~x1+x2, occurrence="direct")
 ```
 
 ### Full iETS Model with adam()
@@ -158,19 +171,22 @@ adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
 
 ## Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `y` | vector/ts | TBA | - | Time series data |
-| `model` | character | TBA | "MNN" | ETS model for occurrence (e.g., "MNN", "MMN") |
-| `occurrence` | character | TBA | - | Occurrence subtype |
-| `persistence` | numeric vector | TBA | NULL | Fixed smoothing parameters |
-| `initial` | character | TBA | "optimal" | Initialization method |
-| `initialSeason` | numeric vector | TBA | NULL | Initial seasonal states |
-| `phi` | numeric | TBA | NULL | Damping parameter |
-| `ic` | character | TBA | "AICc" | Information criterion |
-| `h` | integer | TBA | 0 | Forecast horizon |
-| `holdout` | logical | TBA | FALSE | Use holdout validation |
-| `bounds` | character | TBA | "usual" | Parameter bounds |
+`oes()` accepts an ETS-only subset of `om()` parameters. For the full parameter list see [[OM]].
+
+| Parameter | Type (R) | Default | Description |
+|-----------|----------|---------|-------------|
+| `y` | vector/ts | — | Time series data; binarised automatically (non-zero → 1) |
+| `model` | character | `"ZXZ"` | ETS model for occurrence (e.g., `"MNN"`) |
+| `occurrence` | character | `"auto"` | Occurrence subtype; see link table above |
+| `persistence` | numeric vector | NULL | Fixed smoothing parameters |
+| `initial` | character | `"backcasting"` | Initialisation method |
+| `phi` | numeric | NULL | Damping parameter |
+| `ic` | character | `"AICc"` | Information criterion |
+| `h` | integer | 0 | Forecast horizon |
+| `holdout` | logical | FALSE | Use holdout validation |
+| `bounds` | character | `"usual"` | Parameter bounds |
+
+Parameters **not** available in `oes()` (use `om()` instead): `orders`, `formula`, `regressors`, `arma`, `loss`, `verbose`, `nlopt_kargs`.
 
 ## Model Notation
 
@@ -190,21 +206,20 @@ When discussing only the occurrence part, use **oETS** notation (e.g., oETS_O(M,
 
 ## Output
 
-The `oes()` function returns an object of class "occurrence" containing (R only):
+`oes()` returns an object of class `c("om","adam","smooth")` (R). Because `oes()` delegates to `om()`, the output structure is identical to that of `om()`. See [[OM]] for the full attribute list.
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|
 | `model` | character | ETS model type used |
 | `occurrence` | character | Occurrence subtype |
-| `fitted` | vector | Fitted probability values |
-| `forecast` | vector | Probability forecasts |
+| `fitted` | vector | Fitted probability values ∈ (0,1) |
 | `states` | matrix | State vector values |
 | `persistence` | numeric vector | Smoothing parameters |
 | `phi` | numeric | Damping parameter |
 | `initial` | numeric vector | Initial states |
-| `logLik` | numeric | Log-likelihood |
-| `residuals` | vector | Model residuals |
-| `y` | vector | Actual occurrence (0/1) |
+| `logLik` | numeric | Bernoulli log-likelihood |
+| `residuals` | vector | `o_t − p̂_t` |
+| `y` | vector | Binarised occurrence (0/1) |
 
 ## References
 
@@ -213,5 +228,6 @@ The `oes()` function returns an object of class "occurrence" containing (R only)
 
 ## See Also
 
-- [[ADAM]] - Unified framework with occurrence support
-- [[ES]] - Standard Exponential Smoothing
+- [[OM]] — full occurrence model documentation (OM, OMG, AutoOM; R and Python)
+- [[ADAM]] — unified framework combining occurrence and demand sizes
+- [[ES]] — standard Exponential Smoothing
