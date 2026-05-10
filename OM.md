@@ -137,7 +137,7 @@ When discussing the occurrence part alone, the bracket shows the sub-model type,
 | `OM(occurrence="inverse-odds-ratio")` | `OM` instance |
 | `OM(occurrence="direct")` | `OM` instance |
 | `OM(occurrence="general")` | `OMG` instance |
-| `OM(occurrence="auto")` | `AutoOM` instance |
+| `OM(occurrence="auto")` | `AutoOM` instance (before `.fit()`); calling `.fit()` returns the best `OM` or `OMG` |
 
 Users only need to import `OM`; the other classes (`OMG`, `AutoOM`) are available for explicit use.
 
@@ -154,70 +154,54 @@ For `occurrence="fixed"` the model is forced to `"ANN"` (constant probability, �
 
 OM also supports ARIMA components (via `orders`, `ar_order`, `i_order`, `ma_order`) and external regressors (via `formula` / `regressors`). The `oes()` R function is an ETS-only wrapper of `om()` that disables ARIMA and formula support - see [[OES]].
 
-## R Usage
+## Usage
+
+### om() / OM — Basic Models
+
+#### R
 
 ```r
 library(smooth)
-
 y <- rbinom(120, 1, 0.6)
-
-# Odds-ratio (default)
-m <- om(y, model="MNN", occurrence="odds-ratio")
-forecast(m, h=12)
 
 # Fixed probability (no smoothing)
 m_fixed <- om(y, occurrence="fixed")
 
+# Odds-ratio (logistic link)
+m <- om(y, model="MNN", occurrence="odds-ratio")
+forecast(m, h=12)
+
+# Inverse odds-ratio (Croston-related)
+m <- om(y, model="MNN", occurrence="inverse-odds-ratio")
+
 # Direct (TSB-like)
-m_direct <- om(y, model="MNN", occurrence="direct")
+m <- om(y, model="MNN", occurrence="direct")
 
-# General model (calls omg() internally)
-m_gen <- om(y, model="MNN", occurrence="general", h=10, holdout=TRUE)
-
-# Auto-selection
-m_auto <- om(y, model="ZXZ", occurrence="auto", ic="AICc")
-
-# With ARIMA
-m_arima <- om(y, model="NNN", orders=list(ar=1, i=0, ma=0), occurrence="odds-ratio")
+# With holdout validation
+m <- om(y, model="MNN", occurrence="odds-ratio", h=12, holdout=TRUE)
 
 # With seasonal lags
-m_seasonal <- om(y, model="MNA", lags=c(1, 7), occurrence="odds-ratio")
+m <- om(y, model="MNA", lags=c(1, 7), occurrence="odds-ratio")
 ```
 
-Using `omg()` directly for different sub-model specs:
-
-```r
-# Different ETS models for a_t and b_t
-m <- omg(y, modelA="MNN", modelB="AAN", h=10)
-```
-
-## Python Usage
-
-```python
-from smooth import OM, OMG, AutoOM
-import numpy as np
-
-y = np.array([0,1,0,0,1,1,0,1,0,0,1]*10, dtype=float)
-```
-
-### OM
+#### Python
 
 ```python
 from smooth import OM
+import numpy as np
+y = np.array([0,1,0,0,1,1,0,1,0,0,1]*10, dtype=float)
 
-# Fixed (constant probability, no smoothing)
-m = OM(occurrence="fixed")
-m.fit(y)
-print(m.model_name)   # "oETS(ANN)[F]"
-print(m.fitted[:5])   # constant p in [0,1]
+# Fixed probability (no smoothing)
+m_fixed = OM(occurrence="fixed")
+m_fixed.fit(y)
 
-# Odds-ratio
+# Odds-ratio (logistic link)
 m = OM(model="MNN", occurrence="odds-ratio")
 m.fit(y)
-fc = m.predict(h=10)
-fc.mean              # pd.Series of probability forecasts ∈ [0,1]
+fc = m.predict(h=12)
+fc.mean   # pd.Series of probability forecasts ∈ [0,1]
 
-# Inverse odds-ratio
+# Inverse odds-ratio (Croston-related)
 m = OM(model="MNN", occurrence="inverse-odds-ratio")
 m.fit(y)
 
@@ -225,60 +209,89 @@ m.fit(y)
 m = OM(model="MNN", occurrence="direct")
 m.fit(y)
 
-# General (dispatches to OMG automatically)
-m = OM(model="MNN", occurrence="general")
+# With holdout validation
+m = OM(model="MNN", occurrence="odds-ratio", h=12, holdout=True)
 m.fit(y)
-print(type(m))       # <class '...OMG'>
-print(m.model_name)  # "oETS[G](MNN)(MNN)"
 
-# Auto-selection (dispatches to AutoOM automatically)
-m = OM(model="ZXZ", occurrence="auto")
+# With seasonal lags
+m = OM(model="MNA", lags=[1, 7], occurrence="odds-ratio")
 m.fit(y)
-print(type(m))         # <class '...AutoOM'>
-print(m.occurrence_)   # selected type, e.g. "odds-ratio"
 ```
 
-### OM with ARIMA components (oARIMA)
+### om() / OM — ARIMA Components
+
+#### R
+
+```r
+# Pure ARIMA(1,0,0) — oARIMA(1,0,0)[O]
+m <- om(y, model="NNN", orders=list(ar=1, i=0, ma=0), occurrence="odds-ratio")
+
+# ETS + ARIMA — oETS(MNN)[O]+ARIMA(1,0,0)
+m <- om(y, model="MNN", orders=list(ar=1, i=0, ma=0), occurrence="odds-ratio")
+```
+
+#### Python
 
 ```python
-from smooth import OM
-
-# Pure ARIMA(1,0,0) sub-model - oARIMA(1,0,0)[O]
-m = OM(model="NNN", ar_order=1, i_order=0, ma_order=0, occurrence="odds-ratio")
+# Pure ARIMA(1,0,0) — oARIMA(1,0,0)[O]
+m = OM(model="NNN", ar_order=1, occurrence="odds-ratio")
 m.fit(y)
-print(m.model_name)   # "oARIMA(1,0,0)[O]"
 
-# ETS + ARIMA - oETS(MNN)[O]+ARIMA(1,0,0)
+# ETS + ARIMA — oETS(MNN)[O]+ARIMA(1,0,0)
 m = OM(model="MNN", ar_order=1, occurrence="odds-ratio")
 m.fit(y)
-print(m.model_name)   # "oETS(MNN)[O]+ARIMA(1,0,0)"
 ```
 
-### OM with external regressors (oETSX / oARIMAX)
+### om() / OM — External Regressors
+
+#### R
+
+```r
+X <- matrix(runif(120), ncol=1)
+colnames(X) <- "x1"
+
+# oETSX — ETS with fixed regressor
+m <- om(y, model="MNN", occurrence="odds-ratio", formula=~x1, xreg=X)
+
+# Automatic regressor selection
+m <- om(y, model="MNN", occurrence="odds-ratio", formula=~x1, xreg=X,
+        regressors="select")
+```
+
+#### Python
 
 ```python
-import numpy as np
-from smooth import OM
+X = np.random.rand(len(y), 1)
 
-n = len(y)
-X = np.random.rand(n, 1)   # one external regressor (e.g. promotional flag)
-
-# oETSX - ETS with fixed regressor
+# oETSX — ETS with fixed regressor
 m = OM(model="MNN", occurrence="odds-ratio", regressors="use")
 m.fit(y, X=X)
-print(m.model_name)   # "oETS(MNN)[O]+X"
-
-# oARIMAX - ARIMA with regressor
-m = OM(model="NNN", ar_order=1, occurrence="odds-ratio", regressors="use")
-m.fit(y, X=X)
-print(m.model_name)   # "oARIMA(1,0,0)[O]+X"
 
 # Automatic regressor selection
 m = OM(model="MNN", occurrence="odds-ratio", regressors="select")
 m.fit(y, X=X)
 ```
 
-### OMG - General model with two sub-models
+### omg() / OMG — General Model
+
+#### R
+
+```r
+# Same ETS model for both sub-models
+m <- omg(y, modelA="MNN", modelB="MNN", h=12)
+
+# Different ETS models for a_t and b_t
+m <- omg(y, modelA="MNN", modelB="AAN", h=12)
+
+# Access individual sub-model states
+m$model_a$states   # sub-model A states
+m$model_b$states   # sub-model B states
+
+# Seasonal data
+m <- omg(y, modelA="MNA", modelB="MNA", lags=c(1, 7))
+```
+
+#### Python
 
 ```python
 from smooth import OMG
@@ -287,36 +300,50 @@ from smooth import OMG
 m = OMG(model_a="MNN", model_b="MNN")
 m.fit(y)
 print(m.model_name)  # "oETS[G](MNN)(MNN)"
-print(m.fitted[:5])  # combined probabilities ∈ (0,1)
 
-# Different models for A and B
-m = OMG(model_a="MNN", model_b="ANN")
+# Different models for a_t and b_t
+m = OMG(model_a="MNN", model_b="AAN")
 m.fit(y)
 
-# Access individual sub-models
+# Access individual sub-model fitted values
 m.model_a.fitted   # sub-model A probabilities (odds-ratio side)
 m.model_b.fitted   # sub-model B probabilities (inverse-odds-ratio side)
 
-# Seasonal data (e.g. weekly with lags=[1,7])
+# Seasonal data
 m = OMG(model_a="MNA", model_b="MNA", lags=[1, 7])
-m.fit(y_weekly)
+m.fit(y)
 ```
 
-### AutoOM - automatic selection
+### auto.om() / AutoOM — Automatic Selection
+
+#### R
+
+```r
+# Try all types, select best by AICc
+m <- auto.om(y, model="ZXZ", ic="AICc")
+m$occurrence          # winning type, e.g. "odds-ratio"
+forecast(m, h=12)
+
+# Restrict candidates to a subset
+m <- auto.om(y, model="MNN",
+             occurrence=c("odds-ratio", "inverse-odds-ratio", "general"),
+             ic="AICc")
+```
+
+#### Python
 
 ```python
 from smooth import AutoOM
 
-# Try all 5 occurrence types, pick best by AICc
-m = AutoOM(model="ZXZ", ic="AICc")
-m.fit(y)
-print(m.occurrence_)   # winning type, e.g. "odds-ratio"
-print(m.ic_values)     # {"fixed": 12.3, "odds-ratio": 10.1, ...}
-print(m.best_model)    # the fitted OM or OMG instance
+# Try all types, select best by AICc — returns OM or OMG directly
+m = AutoOM(model="ZXZ", ic="AICc").fit(y)
+print(m.model_name)    # e.g. "oETS(MNN)[O]"
+print(m.time_elapsed_) # total selection time in seconds
+fc = m.predict(h=12)
 
-# Restrict to a subset of types
-m = AutoOM(model="MNN", occurrence=["odds-ratio", "inverse-odds-ratio", "general"])
-m.fit(y)
+# Restrict candidates to a subset
+m = AutoOM(model="MNN",
+           occurrence=["odds-ratio", "inverse-odds-ratio", "general"]).fit(y)
 ```
 
 ## Parameters
@@ -348,29 +375,38 @@ m.fit(y)
 | `verbose` | - | int | 0 | Verbosity level (Python only; R uses `silent`) |
 | `nlopt_kargs` | `...` | Dict/None | NULL / None | Advanced NLopt options (Python) / extra `...` args (R) |
 
-### OMG-Specific Parameters (Python `OMG` class)
+### omg() / OMG — Additional Parameters
 
-All `OM` parameters apply, but with `_a` / `_b` suffixes for the two sub-models:
+All `om()` / `OM` parameters apply to each sub-model. The following are unique to `omg()` / `OMG`, exposing per-sub-model control via `_a` / `_b` suffixes:
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `model_a` | `"MNN"` | ETS spec for sub-model A (odds-ratio side) |
-| `model_b` | same as `model_a` | ETS spec for sub-model B (inverse-odds-ratio side) |
-| `orders_a`, `orders_b` | None | ARIMA orders per sub-model |
-| `constant_a`, `constant_b` | False | Constant flag per sub-model |
-| `persistence_a`, `persistence_b` | None | Fixed smoothing per sub-model |
-| `phi_a`, `phi_b` | None | Damping per sub-model |
-| `arma_a`, `arma_b` | None | Fixed ARMA per sub-model |
-| `formula_a`, `formula_b` | None | Regressor formulae per sub-model |
-| `regressors_a`, `regressors_b` | `"use"` | Regressor handling per sub-model |
+| Parameter (R) | Parameter (Python) | Default (R / Python) | Description |
+|---|---|---|---|
+| `modelA` | `model_a` | `"MNN"` | ETS spec for sub-model A (odds-ratio side) |
+| `modelB` | `model_b` | same as `modelA` / `model_a` | ETS spec for sub-model B (inverse-odds-ratio side) |
+| `ordersA` | `orders_a` | zeros | ARIMA orders for sub-model A |
+| `ordersB` | `orders_b` | same as `ordersA` / `orders_a` | ARIMA orders for sub-model B |
+| `constantA` | `constant_a` | FALSE / False | Constant/drift for sub-model A |
+| `constantB` | `constant_b` | FALSE / False | Constant/drift for sub-model B |
+| `persistenceA` | `persistence_a` | NULL / None | Fixed smoothing for sub-model A |
+| `persistenceB` | `persistence_b` | NULL / None | Fixed smoothing for sub-model B |
+| `phiA` | `phi_a` | NULL / None | Damping for sub-model A |
+| `phiB` | `phi_b` | NULL / None | Damping for sub-model B |
+| `armaA` | `arma_a` | NULL / None | Fixed ARMA coefficients for sub-model A |
+| `armaB` | `arma_b` | NULL / None | Fixed ARMA coefficients for sub-model B |
+| `formulaA` | `formula_a` | NULL / None | Regressor formula for sub-model A |
+| `formulaB` | `formula_b` | NULL / None | Regressor formula for sub-model B |
+| `regressorsA` | `regressors_a` | `"use"` | Regressor handling for sub-model A |
+| `regressorsB` | `regressors_b` | `"use"` | Regressor handling for sub-model B |
 
-### AutoOM-Specific Parameters (Python `AutoOM` class)
+### auto.om() / AutoOM — Additional Parameters
 
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `model` | `"ZXZ"` | ETS spec for non-general candidates |
-| `model_a`, `model_b` | `"MNN"` | ETS specs for the OMG (general) candidate |
-| `occurrence` | all 5 types | List of occurrence types to try |
+All `om()` / `OM` parameters apply and are forwarded to every candidate model (including both sub-models of the general/OMG candidate). The following are unique to `auto.om()` / `AutoOM`:
+
+| Parameter (R) | Parameter (Python) | Type (R) | Type (Python) | Default (R / Python) | Description |
+|---|---|---|---|---|---|
+| `occurrence` | `occurrence` | character vector | List[str] | all 5 types | Occurrence types to compare; subset to restrict candidates |
+| `parallel` | — | logical/integer | — | FALSE | Fit candidates in parallel using `foreach` (R only) |
+| `ets` | — | character | — | `"conventional"` | ETS flavour passed to `om()` (R only) |
 
 ## Fitted Attributes
 
@@ -402,32 +438,33 @@ All `OM` parameters apply, but with `_a` / `_b` suffixes for the two sub-models:
 
 OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
-### OMG Fitted Attributes (additional)
+### omg() / OMG — Additional Fitted Attributes
 
-| Attribute (Python) | Description |
-|-------------------|-------------|
-| `m.model_a` | Fitted OM sub-model A (odds-ratio side) |
-| `m.model_b` | Fitted OM sub-model B (inverse-odds-ratio side) |
-| `m.model_name` | `"oETS[G](MNN)(MNN)"` |
-| `m.fitted` | Combined probability `aFit/(aFit+bFit)` |
-| `m.coef` | Joint parameter vector `concat(B_A, B_B)` |
+`omg()` / `OMG` returns an object with all standard [[#OM-Fitted-Attributes|OM fitted attributes]] plus:
 
-### AutoOM Fitted Attributes (additional)
+| Attribute (R) | Attribute (Python) | Description |
+|---|---|---|
+| `m$model_a` | `m.model_a` | Fitted `om` / `OM` sub-model A (odds-ratio side) |
+| `m$model_b` | `m.model_b` | Fitted `om` / `OM` sub-model B (inverse-odds-ratio side) |
+| `modelName(m)` | `m.model_name` | `"oETS[G](MNN)(MNN)"` |
+| `fitted(m)` | `m.fitted` | Combined probability `a_t/(a_t + b_t)` |
+| `coef(m)` | `m.coef` | Joint parameter vector `[B_A, B_B]` |
 
-| Attribute (Python) | Description |
-|-------------------|-------------|
-| `m.best_model` | Best fitted `OM` or `OMG` instance |
-| `m.occurrence_` | Selected occurrence type (trailing underscore = post-fit value) |
-| `m.ic_values` | Dict mapping each tried type to its IC value |
-| `m.time_elapsed_` | Total selection time (seconds) |
+### auto.om() / AutoOM — Fitted Attributes
+
+`auto.om()` / `AutoOM.fit()` returns the best-fitting `om` / `OM` or `omg` / `OMG` object directly. All standard [[#OM-Fitted-Attributes|OM]] or [[#omg--OMG--Additional-Fitted-Attributes|OMG]] fitted attributes are available on the returned model. One additional attribute is set:
+
+| Attribute (R) | Attribute (Python) | Description |
+|---|---|---|
+| `m$timeElapsed` | `m.time_elapsed_` | Total selection time (seconds) |
 
 ## Accessing Elements
 
 ### R
 
 ```r
+# om()
 m <- om(y, model="MNN", occurrence="odds-ratio")
-
 modelName(m)        # "oETS(MNN)[O]"
 fitted(m)           # in-sample probabilities
 residuals(m)        # o_t - p̂_t
@@ -437,36 +474,49 @@ logLik(m)
 AIC(m); AICc(m); BIC(m)
 coef(m)
 forecast(m, h=12)
+
+# omg()
+g <- omg(y, modelA="MNN", modelB="MNN")
+g$model_a           # fitted sub-model A
+g$model_b           # fitted sub-model B
+fitted(g)           # combined probability p_t = a/(a+b)
+logLik(g); AIC(g)
+
+# auto.om() — returns the best om or omg directly
+a <- auto.om(y, model="ZXZ")
+a$occurrence        # selected type, e.g. "odds-ratio"
+a$timeElapsed       # selection time in seconds
+forecast(a, h=12)
 ```
 
 ### Python
 
 ```python
+# OM
 m = OM(model="MNN", occurrence="odds-ratio")
 m.fit(y)
-
 m.model_name          # "oETS(MNN)[O]"
 m.fitted              # in-sample probability estimates
 m.residuals           # o_t - p̂_t
 m.states              # state matrix
 m.persistence_vector  # {"alpha": ..., ...}
 m.aic; m.aicc; m.bic; m.bicc
-
 fc = m.predict(h=12)
 fc.mean               # pd.Series of probability forecasts ∈ [0,1]
 
-# OMG sub-model access
+# OMG
 g = OMG(model_a="MNN", model_b="MNN")
 g.fit(y)
 g.model_a.fitted      # sub-model A probabilities
 g.model_b.fitted      # sub-model B probabilities
+g.fitted              # combined probability p_t = a/(a+b)
+g.loglik; g.aic
 
-# AutoOM selection results
-a = AutoOM(model="ZXZ")
-a.fit(y)
-a.occurrence_         # selected type
-a.ic_values           # all IC values compared
-a.best_model          # the winning fitted model
+# AutoOM — fit() returns the best OM or OMG directly
+a = AutoOM(model="ZXZ").fit(y)
+a.model_name        # e.g. "oETS(MNN)[O]"
+a.time_elapsed_     # total selection time in seconds
+fc = a.predict(h=12)
 ```
 
 ## Note on Interval Forecasts
