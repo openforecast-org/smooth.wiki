@@ -36,7 +36,7 @@ fc = model.predict(h=12)
 fc.mean           # pd.Series of point forecasts
 fc.lower          # None (no intervals requested)
 
-# With prediction intervals (auto-selects method)
+# With prediction intervals
 fc = model.predict(h=12, interval="prediction", level=0.95)
 fc.mean           # pd.Series of point forecasts
 fc.lower          # pd.DataFrame, columns=[0.025]

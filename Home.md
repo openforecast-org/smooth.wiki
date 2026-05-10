@@ -140,7 +140,7 @@ These pages document parameters shared across multiple functions:
 | [[MSARIMA]] | msarima() | MSARIMA |
 | [[MSARIMA]] | auto.msarima() | AutoMSARIMA |
 | [[SMA]] | sma() | TBA |
-| [[OM]] | om() / oes() | OM / OMG / AutoOM |
+| [[OM]] | om() /omg() / auto.om() / oes() | OM / OMG / AutoOM |
 | [[msdecompose]] | msdecompose() | msdecompose() |
 | [[lowess]] | stats::lowess() | lowess() |
 
