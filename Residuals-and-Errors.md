@@ -2,7 +2,7 @@
 
 This page documents methods for extracting residuals, analysing forecast errors, and handling outliers in smooth models.
 
-> **Note**: In Python, `residuals`, `rstandard`, `rstudent`, and `outlierdummy` are available. `rmultistep`, `multicov` are not yet implemented.
+> **Note**: In Python, `residuals`, `rstandard`, `rstudent`, `outlierdummy`, and `rmultistep` are available. `multicov` is not yet implemented.
 
 
 ## Residuals
@@ -135,7 +135,7 @@ Studentised residuals are more appropriate for outlier detection in small sample
 
 ## Multi-step Forecast Errors
 
-> **Python**: The functions in this section (`rmultistep`, `multicov`) are not yet implemented.
+> **Python**: `rmultistep` is available as a method on the fitted ADAM object. `multicov` is not yet implemented.
 
 ### rmultistep()
 
@@ -156,6 +156,21 @@ dim(mserrors)
 boxplot(mserrors, type="b", xlab="Horizon", ylab="Errors")
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="AAN", lags=[1, 12])
+model.fit(y)
+
+errors = model.rmultistep(h=12)   # pd.DataFrame, shape (T-12, 12)
+errors.shape                       # (132, 12) for AirPassengers (T=144)
+
+# Variance grows with horizon (typical for AAN):
+errors.std()
+```
+
 #### Output
 
 Returns a matrix with:
@@ -163,6 +178,10 @@ Returns a matrix with:
 - Columns: Forecast horizons (1, 2, ..., h)
 
 Each cell contains the h-step ahead forecast error made at that time point.
+
+**R**: Returns a time series or zoo object.
+
+**Python**: Returns a `pd.DataFrame` of shape `(T-h, h)` with column names `"h=1"`, `"h=2"`, …, `"h=h"`.
 
 ### multicov()
 

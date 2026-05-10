@@ -51,6 +51,15 @@ fc = model.predict(
     level=0.95, nsim=1000
 )
 
+# Semiparametric: empirical multi-step variance + parametric distribution
+fc = model.predict(h=12, interval="semiparametric", level=0.95)
+
+# Empirical: direct quantiles of multi-step in-sample forecast errors
+fc = model.predict(h=12, interval="empirical", level=0.95)
+
+# Nonparametric: power-law quantile regression (Taylor & Bunn 1999) for h > 1
+fc = model.predict(h=12, interval="nonparametric", level=0.95)
+
 # Multiple confidence levels at once
 fc = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
 fc.lower          # pd.DataFrame, columns=[0.1, 0.025, 0.005]
@@ -94,9 +103,9 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `"prediction"` | Analytical for additive, simulated for others | General use (recommended) | Yes | Yes |
 | `"approximate"` | Analytical formulae for conditional variance | Fast, additive models | Yes | Yes |
 | `"simulated"` | Monte Carlo simulation | Multiplicative models | Yes | Yes |
-| `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | TBA |
-| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | TBA |
-| `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | TBA |
+| `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | Yes |
+| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | Yes |
+| `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | Yes |
 | `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | TBA |
 | `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | TBA |
 
@@ -149,7 +158,7 @@ When `side="upper"`, the upper quantile equals the level directly (e.g. 90th per
 | `upper` | matrix (h × n_levels) | `pd.DataFrame` or `None` | Upper prediction bounds; columns are quantile values. `None` when `interval="none"` or `side="lower"` |
 | `level` | numeric | `float` or `list` | Confidence level(s) used |
 | `side` | character | `str` | Which side of intervals was requested |
-| `interval` | logical | `str` | Resolved interval type (`"none"`, `"approximate"`, `"simulated"`) |
+| `interval` | logical | `str` | Resolved interval type (`"none"`, `"approximate"`, `"simulated"`, `"semiparametric"`, `"empirical"`, `"nonparametric"`) |
 | `model` | adam object | - | The estimated model object (R only) |
 | `scenarios` | matrix (h × nsim) | stored in `model._general["_scenarios_matrix"]` | Simulated scenarios |
 
