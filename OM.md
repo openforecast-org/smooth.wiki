@@ -347,7 +347,6 @@ m.fit(y)
 | `holdout` | logical | bool | FALSE / False | Hold out last `h` observations for validation |
 | `verbose` | - | int | 0 | Verbosity level (Python only; R uses `silent`) |
 | `nlopt_kargs` | `...` | Dict/None | NULL / None | Advanced NLopt options (Python) / extra `...` args (R) |
-| `frequency` | - | str/None | None | Pandas frequency string for datetime index (Python only) |
 
 ### OMG-Specific Parameters (Python `OMG` class)
 
