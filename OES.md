@@ -22,80 +22,7 @@ The more details description of the models is provided in Svetunkov (2023), [Cha
 
 ## Mathematical Framework
 
-The general iETS model (iETS_G) is defined as:
-
-```
-y_t = o_t × z_t
-o_t ~ Bernoulli(p_t)
-p_t = μ_{a,t} / (μ_{a,t} + μ_{b,t})
-```
-
-Where:
-- `y_t`: Observed demand
-- `z_t`: Demand size (modeled by a pure multiplicative ETS)
-- `o_t`: Binary occurrence variable (1 = non-zero demand, 0 = no demand)
-- `p_t`: Probability of non-zero demand
-- `μ_{a,t}`, `μ_{b,t}`: Conditional expectations of unobservable variables `a_t` and `b_t`
-
-Both `a_t` and `b_t` follow their own ETS models:
-
-```
-a_t = l_{a,t-1}(1 + ε_{a,t})
-l_{a,t} = l_{a,t-1}(1 + α_a × ε_{a,t})
-μ_{a,t} = l_{a,t-1}
-```
-
-And similarly for `b_t`.
-
-## oETS Model Subtypes
-
-Depending on restrictions on `μ_{a,t}` and `μ_{b,t}`, there are several iETS subtypes:
-
-| Subtype | Code | Restriction | Description |
-|---------|------|-------------|-------------|
-| oETS_F | `"fixed"` | μ_a = const, μ_b = const | Fixed probability of occurrence |
-| oETS_O | `"odds-ratio"` | μ_b = 1 | Odds-ratio model (logistic transform) |
-| oETS_I | `"inverse-odds-ratio"` | μ_a = 1 | Inverse odds-ratio model |
-| oETS_D | `"direct"` | μ_a + μ_b = 1, μ_a ≤ 1 | Direct probability (TSB-like) |
-| oETS_G | `"general"` | No restrictions | General model with both μ_a and μ_b evolving |
-| oETS_A | `"auto"` | - | Automatic selection between subtypes |
-
-### oETS_F (Fixed)
-
-The simplest model with constant probability:
-```
-o_t ~ Bernoulli(p)
-p̂ = T₁/T
-```
-Where T₁ is the number of non-zero observations and T is the total observations.
-
-### oETS_O (Odds-Ratio)
-
-Sets μ_b = 1, so:
-```
-p_t = μ_{a,t} / (μ_{a,t} + 1)
-```
-The model focuses on the odds of occurrence.
-
-### oETS_I (Inverse Odds-Ratio)
-
-Sets μ_a = 1, so:
-```
-p_t = 1 / (1 + μ_{b,t})
-```
-Resembles logistic regression. This model underlies Croston's method when 1 + b_t equals demand intervals.
-
-### oETS_D (Direct)
-
-Imposes μ_a + μ_b = 1 with μ_a ∈ [0, 1]:
-```
-p_t = μ_{a,t} = min(l_{a,t-1}, 1)
-```
-Similar to the TSB (Teunter-Syntetos-Babai) method.
-
-### oETS_G (General)
-
-No restrictions - both μ_a and μ_b evolve according to their own ETS models. Most flexible but requires more parameters.
+See [[OM#Mathematical Framework]] for the complete mathematical framework, including the full iETS decomposition (`y_t = o_t × z_t`), latent-variable state equations, per-subtype link formulas, and model variants (oETS, oARIMA, oETSX, oARIMAX).
 
 ## R Usage
 
@@ -190,19 +117,7 @@ Parameters **not** available in `oes()` (use `om()` instead): `orders`, `formula
 
 ## Model Notation
 
-The full iETS notation is: **iETS(E,T,S)_X(E,T,S)(E,T,S)**
-
-- First brackets: ETS model for demand sizes
-- Subscript letter: Subtype (F, O, I, D, G)
-- Second brackets: ETS model for `a_t`
-- Third brackets: ETS model for `b_t` (only for iETS_G)
-
-Examples:
-- `iETS(M,N,N)_F`: Fixed probability with MNN for sizes
-- `iETS(M,M,N)_O(M,N,N)`: Odds-ratio with MMN for sizes, MNN for occurrence
-- `iETS(M,N,N)_G(M,N,N)(A,A,N)`: General with different models for a and b
-
-When discussing only the occurrence part, use **oETS** notation (e.g., oETS_O(M,N,N)).
+See [[OM#iETS Full Model Notation]] for the full `iETS(E,T,S)_X(...)` notation and occurrence-only `oETS` / `oARIMA` naming.
 
 ## Output
 

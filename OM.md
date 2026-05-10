@@ -1,19 +1,25 @@
 # OM — Occurrence Model
 
-OM models the probability of demand occurrence for intermittent time series. It implements the occurrence part of the iETS framework as a state-space model with a Bernoulli likelihood and one of several link functions. Available in both R (`om()`) and Python (`OM`, `OMG`, `AutoOM`).
+OM models the probability of demand occurrence for intermittent time series. It implements the occurrence part of the iETS framework as a state-space model with a Bernoulli likelihood and one of several link functions. Available in both R (`om()`, `omg()`, `auto.om()`) and Python (`OM`, `OMG`, `AutoOM`).
 
 > **Note**: iETS refers to the full model for demand sizes and demand occurrence. OM (oETS) refers to the occurrence part only. See [[ADAM]] for the full iETS model.
 
-## Mathematical Form
+## Mathematical Framework
 
-Each observation is binary: `o_t ∈ {0, 1}` (1 = non-zero demand). The model is:
+The iETS framework decomposes intermittent demand as:
+
+```
+y_t = o_t × z_t
+```
+
+Where `o_t ∈ {0, 1}` is the binary occurrence indicator and `z_t` is the demand size (modelled separately — see [[ADAM]]). OM focuses on the occurrence part:
 
 ```
 o_t ~ Bernoulli(p_t)
 p_t = link(μ_{a,t}, μ_{b,t})
 ```
 
-Where `p_t ∈ (0, 1)` is the probability of non-zero demand, and `μ_{a,t}`, `μ_{b,t}` are conditional expectations of unobservable latent variables `a_t` and `b_t`, each following their own ETS model:
+Where `p_t ∈ (0, 1)` is the probability of non-zero demand, and `μ_{a,t}`, `μ_{b,t}` are conditional expectations of unobservable latent variables `a_t` and `b_t`. Each follows its own ADAM model — which may be pure ETS, pure ARIMA, or their combination, optionally extended with external regressors. For example, for OM with ETS(M,N,N) sub-model:
 
 ```
 a_t = l_{a,t-1}(1 + ε_{a,t})
@@ -21,20 +27,104 @@ l_{a,t} = l_{a,t-1}(1 + α_a ε_{a,t})
 μ_{a,t} = l_{a,t-1}
 ```
 
-The link function — and which sub-models evolve — depends on the `occurrence` type. See [[OES]] for the full mathematical framework.
+And similarly for `b_t`. The link function and the restrictions on `μ_{a,t}` and `μ_{b,t}` determine the occurrence subtype.
+
+### Model Variants
+
+Because each sub-model can be ETS, ARIMA, or their ETSX/ARIMAX variants (with regressors), the full class is called **OM** regardless of internal model type. The notation of specific variants follows the underlying sub-model:
+
+| Underlying sub-model | Name | Example model name |
+|----------------------|------|--------------------|
+| ETS only | oETS | `oETS(MNN)[O]` |
+| ARIMA only | oARIMA | `oARIMA(1,0,0)[O]` |
+| ETS + regressors | oETSX | `oETS(MNN)[O]+X` |
+| ARIMA + regressors | oARIMAX | `oARIMA(1,0,0)[O]+X` |
+| ETS + ARIMA | oETS+ARIMA | `oETS(MNN)[O]+ARIMA(1,0,0)` |
+| ETS + ARIMA + regressors | oETS+ARIMAX | `oETS(MNN)[O]+ARIMA(1,0,0)+X` |
+
+All variants are fitted through the same `OM` / `om()` interface by combining the `model`, `orders`, and `formula` / `X` parameters.
 
 ## Link Functions (Occurrence Types)
 
 | Type | Code | Link formula | Description |
 |------|------|-------------|-------------|
-| oETS_F | `"fixed"` | p = T₁/T | Constant probability; no optimisation |
-| oETS_O | `"odds-ratio"` | p = μₐ/(μₐ+1) | Logistic-style; μ_b fixed at 1 |
-| oETS_I | `"inverse-odds-ratio"` | p = 1/(1+μ_b) | Croston-related; μ_a fixed at 1 |
-| oETS_D | `"direct"` | p = μₐ (TSB-like) | Direct probability; μₐ ∈ [0,1] |
-| oETS_G | `"general"` | p = μₐ/(μₐ+μ_b) | Both sub-models evolve — use `OMG` |
-| oETS_A | `"auto"` | — | Automatic selection — use `AutoOM` |
+| OM_F | `"fixed"` | p = T₁/T | Constant probability; no optimisation |
+| OM_O | `"odds-ratio"` | p = μₐ/(μₐ+1) | Logistic-style; μ_b fixed at 1 |
+| OM_I | `"inverse-odds-ratio"` | p = 1/(1+μ_b) | Croston-related; μ_a fixed at 1 |
+| OM_D | `"direct"` | p = μₐ (TSB-like) | Direct probability; μₐ ∈ [0,1] |
+| OM_G | `"general"` | p = μₐ/(μₐ+μ_b) | Both sub-models evolve — use `OMG` |
+| OM_A | `"auto"` | — | Automatic selection — use `AutoOM` |
 
-Where T₁ is the count of non-zero observations and T is the total number of observations.
+Where T₁ is the count of non-zero observations and T is the total number of observations. The traditional oETS_X naming (from the ETS literature) still appears in model output strings when the sub-model is pure ETS.
+
+### OM_F (Fixed)
+
+Constant probability — no optimisation, no state equation:
+
+```
+o_t ~ Bernoulli(p)
+p̂ = T₁/T
+```
+
+For an ETS-based OM_F the sub-model is forced to `"ANN"` with α = 0.
+
+### OM_O (Odds-Ratio)
+
+Sets μ_b = 1:
+
+```
+p_t = μ_{a,t} / (μ_{a,t} + 1)
+```
+
+Equivalent to a logistic transform of the latent state `a_t`. The `a_t` sub-model can be ETS, ARIMA, or ETSX/ARIMAX.
+
+### OM_I (Inverse Odds-Ratio)
+
+Sets μ_a = 1:
+
+```
+p_t = 1 / (1 + μ_{b,t})
+```
+
+Related to Croston's method when `1 + b_t` represents demand inter-arrival intervals.
+
+### OM_D (Direct)
+
+Imposes μ_a + μ_b = 1 with μ_a ∈ [0, 1]:
+
+```
+p_t = μ_{a,t} = min(l_{a,t-1}, 1)
+```
+
+Analogous to the TSB (Teunter–Syntetos–Babai) method, modelling the probability directly as a bounded state.
+
+### OM_G (General)
+
+No restrictions — both `a_t` and `b_t` evolve with their own independent ADAM models:
+
+```
+p_t = μ_{a,t} / (μ_{a,t} + μ_{b,t})
+```
+
+Most flexible but requires the most parameters. Implemented via `OMG` / `omg()`.
+
+## iETS Full Model Notation
+
+The full iETS notation (occurrence + demand sizes combined) is:
+
+**iETS(E,T,S)_X(E,T,S)(E,T,S)**
+
+- First brackets: ADAM model for demand sizes (`z_t` component)
+- Subscript letter: Occurrence subtype (F, O, I, D, G)
+- Second brackets: ADAM model for `a_t`
+- Third brackets: ADAM model for `b_t` (only for OM_G)
+
+Examples:
+- `iETS(M,N,N)_F`: Fixed probability, MNN for sizes
+- `iETS(M,M,N)_O(M,N,N)`: Odds-ratio, MMN for sizes, MNN for occurrence
+- `iETS(M,N,N)_G(M,N,N)(A,A,N)`: General, different sub-models for `a_t` and `b_t`
+
+When discussing the occurrence part alone, the bracket shows the sub-model type, e.g. `oETS(MNN)[O]`, `oARIMA(1,0,0)[O]`, `oETS(MNN)[O]+ARIMA(1,0,0)`.
 
 ## Class Routing (Python)
 
@@ -151,6 +241,46 @@ m = OM(model="ZXZ", occurrence="auto")
 m.fit(y)
 print(type(m))         # <class '...AutoOM'>
 print(m.occurrence_)   # selected type, e.g. "odds-ratio"
+```
+
+### OM with ARIMA components (oARIMA)
+
+```python
+from smooth import OM
+
+# Pure ARIMA(1,0,0) sub-model — oARIMA(1,0,0)[O]
+m = OM(model="NNN", ar_order=1, i_order=0, ma_order=0, occurrence="odds-ratio")
+m.fit(y)
+print(m.model_name)   # "oARIMA(1,0,0)[O]"
+
+# ETS + ARIMA — oETS(MNN)[O]+ARIMA(1,0,0)
+m = OM(model="MNN", ar_order=1, occurrence="odds-ratio")
+m.fit(y)
+print(m.model_name)   # "oETS(MNN)[O]+ARIMA(1,0,0)"
+```
+
+### OM with external regressors (oETSX / oARIMAX)
+
+```python
+import numpy as np
+from smooth import OM
+
+n = len(y)
+X = np.random.rand(n, 1)   # one external regressor (e.g. promotional flag)
+
+# oETSX — ETS with fixed regressor
+m = OM(model="MNN", occurrence="odds-ratio", regressors="use")
+m.fit(y, X=X)
+print(m.model_name)   # "oETS(MNN)[O]+X"
+
+# oARIMAX — ARIMA with regressor
+m = OM(model="NNN", ar_order=1, occurrence="odds-ratio", regressors="use")
+m.fit(y, X=X)
+print(m.model_name)   # "oARIMA(1,0,0)[O]+X"
+
+# Automatic regressor selection
+m = OM(model="MNN", occurrence="odds-ratio", regressors="select")
+m.fit(y, X=X)
 ```
 
 ### OMG — General model with two sub-models
@@ -376,6 +506,6 @@ demand_model <- adam(y, "MNN", occurrence=occ_model, h=12)
 ## See Also
 
 - [[ADAM]] — full iETS model (occurrence + demand sizes in one fit)
-- [[OES]] — mathematical framework and older R-only `oes()` documentation
+- [[OES]] — R-only `oes()` / `oesg()` ETS-only wrapper interface
 - [[Fitted-Values-and-Forecasts]] — `predict()` output format
 - [[Residuals-and-Errors]] — `residuals()`, `rmultistep()`, `outlierdummy()`
