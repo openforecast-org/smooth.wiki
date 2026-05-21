@@ -133,7 +133,7 @@ model = ADAM(model="AAA", lags=12, loss=custom_loss)
 
 4. **LASSO/RIDGE normalization**: Variables are not normalized prior to estimation, but parameters are divided by the mean values of explanatory variables.
 
-5. **Parameter uncertainty**: Fisher Information can only be calculated in case of `loss="likelihood"`. In all the other case, when using `summary()`, `vcov()`, `confint()`, `reapply()` or `reforecast()`, use `bootstrap=TRUE`.
+5. **Parameter uncertainty**: Fisher Information can only be calculated in case of `loss="likelihood"`. In all the other case, when using `summary()`, `vcov()`, `confint()`, `reapply()` or `reforecast()`, use `bootstrap=TRUE`. *(Bootstrap inference is **R-only**; the Python `vcov()`/`confint()`/`summary()` are Fisher-Information based and do not accept a `bootstrap` argument.)*
 
 ## When to Use Each Loss
 

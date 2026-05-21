@@ -39,6 +39,11 @@ The print method displays:
 
 > **Note**: In Python, the error measures are not automatically calculated for the holdout set.
 
+> **`print()` vs `summary()` (Python)**: `print(model)` / `str(model)` give the
+> concise report shown below. The detailed coefficient table with standard errors
+> and confidence intervals is produced by `model.summary()` (see [[#summary]] below),
+> mirroring R's separation between `print.adam` and `summary.adam`.
+
 ### Example Output
 
 ```
@@ -184,13 +189,67 @@ model.plot(which=12)
 
 Provides a detailed summary including parameter estimates with standard errors and confidence intervals.
 
-> **Note**: Not yet implemented in Python.
-
 ### R Usage
 
 ```r
 model <- adam(AirPassengers, "MMM", lags=12, h=12, holdout=TRUE)
 summary(model)
+```
+
+### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="AAN")
+model.fit(y)
+
+# summary() returns an ADAMSummary object (distinct from print(model))
+s = model.summary()
+print(s)              # renders the coefficient table + ICs
+
+# The underlying table is a pandas DataFrame
+s.coefficients        # columns: Estimate, Std. Error, Lower <lo>%, Upper <hi>%
+
+# Custom confidence level / rounding
+s = model.summary(level=0.99, digits=6)
+```
+
+Available for `ADAM`, `AutoADAM` and `ES` (Gaussian-family models). The returned
+`ADAMSummary` object prints the same layout as R's `summary.adam`, with a trailing
+`*` marking parameters whose confidence interval excludes zero.
+
+> **Python occurrence models**: `summary()` is **not yet available** for `OM` / `OMG`
+> (the cumulative-logistic occurrence distribution is unsupported in the Fisher
+> Information path) — see [[OM]].
+
+### Example (Python)
+
+```python
+model = ADAM(model="AAN", initial="optimal")
+model.fit(y)
+print(model.summary())
+```
+
+Output:
+```
+Model estimated using ADAM() function: ETS(AAN)
+Response variable: y
+Distribution used in the estimation: Normal
+Loss function type: likelihood; Loss function value: 174.5332
+Coefficients:
+       Estimate  Std. Error  Lower 2.5%  Upper 97.5%   
+alpha    0.9141      0.0866      0.7426       1.0000  *
+beta     0.1034      0.0539      0.0000       0.2101   
+level  101.5940      1.0391     99.5359     103.6507  *
+trend   -0.2617      0.5712     -1.3931       0.8689   
+Error standard deviation: 1.0361
+Sample size: 120
+Number of estimated parameters: 5
+Number of degrees of freedom: 115
+Information criteria:
+     AIC     AICc      BIC     BICc
+359.0664 359.5927 373.0038 374.2637
 ```
 
 ### Output Contents

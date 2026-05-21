@@ -284,8 +284,8 @@ m <- omg(y, modelA="MNN", modelB="MNN", h=12)
 m <- omg(y, modelA="MNN", modelB="AAN", h=12)
 
 # Access individual sub-model states
-m$model_a$states   # sub-model A states
-m$model_b$states   # sub-model B states
+m$modelA$states   # sub-model A states
+m$modelB$states   # sub-model B states
 
 # Seasonal data
 m <- omg(y, modelA="MNA", modelB="MNA", lags=c(1, 7))
@@ -344,6 +344,60 @@ fc = m.predict(h=12)
 # Restrict candidates to a subset
 m = AutoOM(model="MNN",
            occurrence=["odds-ratio", "inverse-odds-ratio", "general"]).fit(y)
+```
+
+## Inference and Output
+
+Support for the inference/output methods differs between the R and Python implementations:
+
+| Method | R `om` | R `omg` | Python `OM` | Python `OMG` |
+|--------|:------:|:-------:|:-----------:|:------------:|
+| `print()` / `str()` | ✓ | ✓ | ✓ | ✓ |
+| `coef()` / `.coef` (+ `.coef_names`) | ✓ | ✓ | ✓ | ✓ |
+| `vcov()` | ✓ (`vcov.om`) | ✓ (`vcov.omg`) | ✗ | ✗ |
+| `confint()` | ✓ (via `confint.adam`) | ✓ (`confint.omg`) | ✗ | ✗ |
+| `summary()` | ✓ (`summary.om`) | ✓ (`summary.omg`) | ✗ | ✗ |
+
+> **Python limitation**: `vcov()`, `confint()` and `summary()` are **not yet
+> available** for Python occurrence models. `OM` inherits them from `ADAM`, but they
+> currently raise `ValueError: Unknown distribution: plogis` because the
+> cumulative-logistic occurrence distribution is not handled in the Fisher
+> Information path; `OMG` does not define them at all. For Gaussian-family models use
+> `ADAM` — see [[Coefficients-and-Parameters]] and [[Visualisation-and-Output]].
+
+### R
+
+```r
+y <- rbinom(120, 1, 0.6)
+
+# Single occurrence model
+m <- om(y, model="MNN", occurrence="odds-ratio")
+summary(m)          # estimates, standard errors, confidence intervals
+vcov(m)             # covariance matrix (inverted Fisher Information)
+confint(m)          # 95% confidence intervals
+
+# General model: joint covariance / intervals over both sub-models
+g <- omg(y, modelA="MNN", modelB="MNN")
+summary(g)          # A: / B: prefixed parameter blocks
+confint(g, level=0.9)
+```
+
+### Python
+
+```python
+from smooth import OM, OMG
+
+m = OM(model="MNN", occurrence="odds-ratio")
+m.fit(y)
+print(m)            # concise model report
+m.coef              # estimated parameter vector (NDArray)
+m.coef_names        # matching parameter labels
+
+g = OMG(model_a="MNN", model_b="MNN")
+g.fit(y)
+print(g.model_name) # "oETS[G](MNN)(MNN)"
+g.model_a.fitted    # sub-model A probabilities
+g.model_b.fitted    # sub-model B probabilities
 ```
 
 ## Parameters
@@ -445,8 +499,8 @@ OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
-| `m$model_a` | `m.model_a` | Fitted `om` / `OM` sub-model A (odds-ratio side) |
-| `m$model_b` | `m.model_b` | Fitted `om` / `OM` sub-model B (inverse-odds-ratio side) |
+| `m$modelA` | `m.model_a` | Fitted `om` / `OM` sub-model A (odds-ratio side) |
+| `m$modelB` | `m.model_b` | Fitted `om` / `OM` sub-model B (inverse-odds-ratio side) |
 | `modelName(m)` | `m.model_name` | `"oETS[G](MNN)(MNN)"` |
 | `fitted(m)` | `m.fitted` | Combined probability `a_t/(a_t + b_t)` |
 | `coef(m)` | `m.coef` | Joint parameter vector `[B_A, B_B]` |
@@ -478,8 +532,8 @@ forecast(m, h=12)
 
 # omg()
 g <- omg(y, modelA="MNN", modelB="MNN")
-g$model_a           # fitted sub-model A
-g$model_b           # fitted sub-model B
+g$modelA            # fitted sub-model A
+g$modelB            # fitted sub-model B
 fitted(g)           # combined probability p_t = a/(a+b)
 logLik(g); AIC(g)
 
