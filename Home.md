@@ -28,9 +28,6 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | Function | Description | Python | R |
 |----------|-------------|--------|---|
 | [[msdecompose]] | Multiple seasonal decomposition (used for ADAM/ES initialization) | Yes | Yes |
-| [[lowess]] | Scatter plot smoothing from [Cleveland, W. S. (1979)](https://doi.org/10.1080/01621459.1979.10481038) | Yes | in stats package |
-
-`lowess` was implemented in Python to exactly reproduce R's `stats::lowess` behaviour. The implementation is written in C++ based on [R's original C code](https://github.com/wch/r-source/blob/trunk/src/library/stats/src/lowess.c), producing identical results while running faster than other Python implementations.
 
 ## Getting Started
 
@@ -142,7 +139,6 @@ These pages document parameters shared across multiple functions:
 | [[SMA]] | sma() | TBA |
 | [[OM]] | om() /omg() / auto.om() / oes() | OM / OMG / AutoOM |
 | [[msdecompose]] | msdecompose() | msdecompose() |
-| [[lowess]] | stats::lowess() | lowess() |
 
 ### Available functionality
 

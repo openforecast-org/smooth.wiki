@@ -121,6 +121,12 @@ initial_seasonal = result['initial']['seasonal'][0]
 | `"supsmu"` | Friedman's super smoother. More sensitive than LOWESS. |
 | `"global"` | Global linear regression. Fits a straight line for trend, uses ma for seasonality smoothing. |
 
+> **Python LOWESS**: the `"lowess"` (and `"supsmu"`) smoothing is provided by the
+> [`greybox`](https://pypi.org/project/greybox/) package (`>= 1.0.2`), via
+> `greybox.lowess` / `greybox.smoothers.supsmu`. `smooth` no longer ships its own
+> LOWESS implementation; `greybox` is installed automatically as a dependency. Import
+> it directly with `from greybox import lowess` if you need the smoother on its own.
+
 ### Lag Examples
 
 | Data Frequency | Lags | Description |
