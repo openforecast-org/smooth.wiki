@@ -20,7 +20,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | [[SSARIMA]] | State Space ARIMA | TBA | Yes |
 | [[MSARIMA]] | Multiple Seasonal ARIMA (fixed orders) and automatic selection (AutoMSARIMA) | Yes | Yes |
 | [[GUM]] | Generalised Univariate Model | TBA | Yes |
-| [[SMA]] | Simple Moving Average | TBA | Yes |
+| [[SMA]] | Simple Moving Average | Yes | Yes |
 | [[OM]] | Occurrence Model for intermittent demand (OM, OMG, AutoOM) | Yes | Yes |
 
 ## Utility Functions
@@ -136,7 +136,7 @@ These pages document parameters shared across multiple functions:
 | [[SSARIMA]] | ssarima() | TBA |
 | [[MSARIMA]] | msarima() | MSARIMA |
 | [[MSARIMA]] | auto.msarima() | AutoMSARIMA |
-| [[SMA]] | sma() | TBA |
+| [[SMA]] | sma() | SMA |
 | [[OM]] | om() /omg() / auto.om() / oes() | OM / OMG / AutoOM |
 | [[msdecompose]] | msdecompose() | msdecompose() |
 

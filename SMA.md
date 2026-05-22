@@ -2,7 +2,7 @@
 
 SMA (Simple Moving Average) implements simple moving average in state-space form with automatic order selection. This provides a statistically rigorous foundation for the classic moving average method.
 
-> **Note**: SMA is currently available only in R.
+> **Note**: SMA is available in both **R** (the `sma()` function) and **Python** (the `SMA` class). Both share the same algorithm and options.
 
 ## Overview
 
@@ -15,6 +15,8 @@ yₜ = (1/n) Σⱼ₌₁ⁿ yₜ₋ⱼ
 This is equivalent to an AR(n) process, allowing proper parameter estimation and prediction interval construction.
 
 Note that the forecast from the SMA in the state space is not a straight line! It is a multistep conditional expectation from the respective AR(n) model with provided parameters. See Svetunkov & Petropoulos (2018) for more details.
+
+**How it works (both R and Python).** SMA(m) is implemented as a thin wrapper over [[ADAM]] with `model="NNN"`, an AR(m) component, and every AR coefficient hard-fixed at `1/m`. Because of this it inherits the full ADAM machinery — recursive multi-step forecasts, proper forecast variance, prediction intervals, and residual diagnostics. When the order is left unspecified it is selected automatically by an information criterion (a fast modified ternary search by default, or an exhaustive scan). In Python this is the `SMA` class (`from smooth import SMA`), which subclasses `ADAM` and therefore exposes the same `fit()` / `predict()` / diagnostics surface.
 
 ## R Usage
 
@@ -50,17 +52,57 @@ plot(forecast(model, h=18, interval="empirical"))
 plot(forecast(model, h=18, interval="parametric"))
 ```
 
+## Python Usage
+
+The Python examples below mirror the R ones one-to-one. The only structural
+difference is the scikit-learn-style split: options go to the `SMA(...)`
+constructor and the data is passed to `.fit(y)`.
+
+```python
+from smooth import SMA
+
+# SMA with specific order
+SMA(order=12, h=18, holdout=True).fit(y)
+
+# Automatic order selection
+SMA(h=18, holdout=True).fit(y)
+
+# With specific information criterion
+SMA(order=None, ic="BIC", h=18, holdout=True).fit(y)
+
+# Fast search (modified ternary search)
+SMA(h=18, holdout=True, fast=True).fit(y)
+
+# Full search
+SMA(h=18, holdout=True, fast=False).fit(y)
+```
+
+### Forecasting
+
+```python
+model = SMA(order=12, h=18, holdout=True)
+model.fit(y)
+
+# Point forecasts
+fc = model.predict(h=18)
+fc.mean
+
+# With prediction intervals (R "parametric" -> Python "prediction")
+model.predict(h=18, interval="prediction")
+model.predict(h=18, interval="simulated")
+```
+
 ## Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `y` | vector/ts | TBA | - | Time series data |
-| `order` | integer/NULL | TBA | NULL | SMA order (NULL for auto-selection) |
-| `ic` | character | TBA | "AICc" | Information criterion for order selection |
-| `h` | integer | TBA | 10 | Forecast horizon |
-| `holdout` | logical | TBA | FALSE | Use holdout validation |
-| `silent` | logical | TBA | TRUE | Suppress output |
-| `fast` | logical | TBA | TRUE | Use fast ternary search |
+| Parameter | Type (R) | Type (Python) | Default (R / Python) | Description |
+|-----------|----------|---------------|----------------------|-------------|
+| `y` | vector/ts | NDArray / pd.Series | - | Time series data. In Python it is passed to `.fit(y)`, not the constructor |
+| `order` | integer/NULL | `int` / `None` | NULL / `None` | SMA order (NULL/None for auto-selection) |
+| `ic` | character | `str` | "AICc" | Information criterion for order selection |
+| `h` | integer | `int` | 10 | Forecast horizon |
+| `holdout` | logical | `bool` | FALSE / False | Use holdout validation |
+| `silent` (R) / `verbose` (Python) | logical | `int` | TRUE / 0 | Suppress output. Python uses `verbose` (0 = silent) |
+| `fast` | logical | `bool` | TRUE / True | Use fast ternary search |
 
 ### Information Criteria
 
@@ -78,70 +120,70 @@ When `order=NULL`, the function automatically selects the optimal order:
 
 ## Output
 
-The `sma()` function internally uses `adam()` with `model="NNN"` and AR coefficients all equal to `1/n`. It returns an object of class "adam" containing:
+The `sma()` function internally uses `adam()` with `model="NNN"` and AR coefficients all equal to `1/n`. It returns an object of class "adam". In Python, `SMA` subclasses `ADAM`, so the same elements are exposed as attributes/properties on the fitted object (`Type (Python)` columns below; `—` marks elements with no Python equivalent yet).
 
 ### Model Information
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `model` | character | Model name (e.g., "SMA(12)") |
-| `timeElapsed` | difftime | Time elapsed for model construction |
-| `call` | call | The function call |
-| `orders` | integer | The SMA order (accessible via `orders(model)`) |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `model` | character | `str` | Model name, e.g. "SMA(12)" (`model.model`) |
+| `timeElapsed` | difftime | `float` | Time elapsed for model construction (`model.time_elapsed_`) |
+| `call` | call | — | The function call (R only) |
+| `orders` | integer | `int` | The SMA order (R: `orders(model)`; Python: embedded in `model.model`) |
 
 ### State Space Components
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `states` | matrix | State matrix (observations × states) |
-| `transition` | matrix | Transition matrix F (all elements = 1/n) |
-| `persistence` | numeric vector | Persistence vector g (all elements = 1/n) |
-| `measurement` | numeric vector | Measurement vector w |
-| `initial` | numeric vector | Initial state vector values |
-| `initialType` | character | Type of initial values used |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `states` | matrix | NDArray | State matrix, observations × states (`model.states`) |
+| `transition` | matrix | NDArray | Transition matrix F, all elements = 1/n (`model.transition`) |
+| `persistence` | numeric vector | NDArray | Persistence vector g, all elements = 1/n (`model.persistence`) |
+| `measurement` | numeric vector | NDArray | Measurement vector w (`model.measurement`) |
+| `initial` | numeric vector | dict | Initial state vector values (`model.initial_value`) |
+| `initialType` | character | `str` | Type of initial values used (`model.initial_type`) |
 
 ### Fitted Values and Forecasts
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `fitted` | vector | Fitted values |
-| `forecast` | vector | Point forecasts for h steps ahead |
-| `lower` | vector | Lower bound of prediction interval (NA if `interval=FALSE`) |
-| `upper` | vector | Upper bound of prediction interval (NA if `interval=FALSE`) |
-| `residuals` | vector | Model residuals |
-| `errors` | matrix | Matrix of 1 to h steps ahead errors (for multistep losses) |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `fitted` | vector | pd.Series / NDArray | Fitted values (`model.fitted`) |
+| `forecast` | vector | pd.Series | Point forecasts for h steps ahead (`model.predict(h).mean`) |
+| `lower` | vector | pd.DataFrame | Lower bound of prediction interval (`model.predict(h, interval=...).lower`) |
+| `upper` | vector | pd.DataFrame | Upper bound of prediction interval (`model.predict(h, interval=...).upper`) |
+| `residuals` | vector | NDArray | Model residuals (`model.residuals`) |
+| `errors` | matrix | — | Matrix of 1 to h steps ahead errors (for multistep losses) |
 
 ### Model Fit Statistics
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `s2` | numeric | Residual variance (adjusted for degrees of freedom) |
-| `logLik` | numeric | Log-likelihood value |
-| `lossValue` | numeric | Cost function value |
-| `loss` | character | Type of loss function used |
-| `nParam` | matrix | Table of estimated/provided parameters |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `s2` | numeric | `float` | Residual variance, adjusted for degrees of freedom (`model.sigma ** 2`) |
+| `logLik` | numeric | `float` | Log-likelihood value (`model.loglik`) |
+| `lossValue` | numeric | `float` | Cost function value (`model.loss_value`) |
+| `loss` | character | `str` | Type of loss function used (`model.loss_`) |
+| `nParam` | matrix | `int` | Number of estimated parameters (`model.nparam`) |
 
 ### Data
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `y` | vector/ts | Original data |
-| `holdout` | vector/ts | Holdout part of original data |
-| `interval` | character | Type of interval requested |
-| `level` | numeric | Confidence level for interval |
-| `cumulative` | logical | Whether forecast was cumulative |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `y` | vector/ts | NDArray | Original data (`model.actuals`) |
+| `holdout` | vector/ts | NDArray | Holdout part of original data (`model.holdout_data`) |
+| `interval` | character | `str` | Type of interval requested (`predict()` argument) |
+| `level` | numeric | `float` / list | Confidence level for interval (`predict()` argument) |
+| `cumulative` | logical | `bool` | Whether forecast was cumulative (`predict()` argument) |
 
-### Order Selection (when `order=NULL`)
+### Order Selection (when `order=NULL` / `order=None`)
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `ICs` | named numeric vector | IC values for each tested order (1 to maxOrder) |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `ICs` | named numeric vector | dict | IC values for each tested order (R: `model$ICs`; Python: `model.ICs_`) |
 
 ### Accuracy (when `holdout=TRUE`)
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `accuracy` | numeric vector | Accuracy measures if holdout is TRUE |
+| Element | Type (R) | Type (Python) | Description |
+|---------|----------|---------------|-------------|
+| `accuracy` | numeric vector | — | Accuracy measures (R only; not auto-computed in Python) |
 
 ### Accessing Elements
 
@@ -166,6 +208,27 @@ BIC(model)
 model$ICs
 ```
 
+The same in Python (note the trailing-underscore fitted attributes):
+
+```python
+model = SMA(h=18, holdout=True)
+model.fit(y)
+
+# Model name
+model.model
+
+# Fitted values and residuals
+model.fitted
+model.residuals
+
+# Information criteria
+model.aic
+model.bic
+
+# If order was auto-selected, see all tested IC values
+model.ICs_
+```
+
 ## Prediction Intervals
 
 SMA supports various interval types:
@@ -180,6 +243,22 @@ forecast(model, h=12, interval="parametric")
 # No intervals
 forecast(model, h=12, interval="none")
 ```
+
+In Python (R `"parametric"` → Python `"prediction"`):
+
+```python
+# Parametric intervals (normal assumption)
+model.predict(h=12, interval="prediction")
+
+# Simulated intervals (Monte Carlo)
+model.predict(h=12, interval="simulated")
+
+# No intervals
+model.predict(h=12, interval="none")
+```
+
+> **Note**: for the Python `SMA`, `interval="empirical"` is not yet supported
+> (use `"prediction"` or `"simulated"`).
 
 ## Comparison to Base R
 
@@ -199,13 +278,21 @@ SMA is appropriate when:
 
 For trend or seasonal data, consider [[ES]] or [[ADAM]].
 
-## Python Alternative
+## Python
 
-SMA isn't currently available in Python smooth.
+SMA is available in Python via the `SMA` class — see [Python Usage](#python-usage) above.
+It mirrors the R `sma()` function, including automatic order selection, multi-step
+forecasts, and prediction intervals. Unlike `pandas`' `y.rolling(window=n).mean()`
+(which only smooths in-sample), `SMA` produces proper recursive forecasts and
+uncertainty quantification.
 
-For simple moving average smoothing without forecasting, use pandas:
 ```python
-y.rolling(window=n).mean()
+from smooth import SMA
+
+model = SMA(h=12)        # order auto-selected by AICc
+model.fit(y)
+print(model.model)       # e.g. "SMA(3)"
+fc = model.predict(h=12)
 ```
 
 ## References
