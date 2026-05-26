@@ -256,6 +256,19 @@ These pages document parameters shared across multiple functions:
 | sim.sma | sim.sma() | TBA | Simulate from SMA models |
 | sim.oes | sim.oes() | TBA | Simulate occurrence probabilities |
 
+### Numerical equivalence
+
+The R and Python implementations produce almost identical results to machine
+precision across all models and outputs (coefficients, log-likelihood, fitted
+values, residuals, forecasts, information criteria, and `vcov()` / `confint()`
+/ `summary()` for `OM`, `OMG`, and `ADAM` with `initial="backcasting"`). The
+two implementations diverge slightly for the `vcov()` calculation in case of
+`initial="optimal"` on multi-parameter ADAM models — the divergence traces to
+the linear-regression solver inside `msdecompose` (R uses LINPACK's QR via
+`.lm.fit`, Python uses LAPACK's SVD via `np.linalg.lstsq`), which seeds the
+optimiser with `level` and `trend` starting values that differ by ~1 ULP.
+[Read more about it here](R_Python_differences.md).
+
 ## Additional Resources
 
 - [[Installation]] - Installation instructions and troubleshooting
