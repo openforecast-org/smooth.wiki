@@ -198,7 +198,7 @@ These pages document parameters shared across multiple functions:
 | coef | coef() | .coef | Extract coefficients |
 | confint | confint() | .confint() | Confidence intervals |
 | vcov | vcov() | .vcov() | Variance-covariance matrix |
-| coefbootstrap | coefbootstrap() | TBA | Bootstrap coefficients |
+| coefbootstrap | coefbootstrap() | .coefbootstrap() | Bootstrap coefficients |
 
 **Residuals and Errors:**
 

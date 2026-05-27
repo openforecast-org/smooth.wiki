@@ -164,14 +164,15 @@ np.sqrt(np.diag(V))
 
 > **Note**: When the model was fitted with `fi=True`, the cached Fisher Information
 > is reused; otherwise it is computed on demand. Bootstrap covariance
-> (`bootstrap=True`) is **not implemented in Python** and raises `NotImplementedError`.
+> (`bootstrap=True`) is supported in both R and Python — Python dispatches to
+> [`.coefbootstrap()`](#coefbootstrap), `method="cr"` only.
 
 ### Parameters
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
 | `object` / model | adam | `ADAM` (`self`) | - | Fitted model |
-| `bootstrap` | logical | `bool` *(raises if `True`)* | FALSE / False | Use bootstrap (R: calls `coefbootstrap()`) |
+| `bootstrap` | logical | `bool` | FALSE / False | Use bootstrap (delegates to `coefbootstrap()`). Python supports `method="cr"` only. |
 | `heuristics` | numeric | `float` / `None` | NULL / `None` | If set, variance equals `abs(coef)*heuristics`. Fast approximation |
 | `step_size` | - | `float` / `None` | - / `None` | Finite-difference step for the Fisher Information |
 | `...` | - | - | - | Additional parameters passed to `coefbootstrap()` if bootstrap=TRUE (R) |
@@ -183,14 +184,9 @@ Returns a square matrix (R) / `pandas.DataFrame` (Python) with:
 - Diagonal contains variances
 - Off-diagonal contains covariances
 
-> **Python occurrence models**: `vcov()` is **not yet available** for `OM` / `OMG`
-> — see [[OM]].
-
 ## coefbootstrap()
 
-Generates bootstrap estimates of model coefficients for inference. Method is defined in `greybox` and extended for `adam`.
-
-> **Python**: Not yet implemented.
+Generates bootstrap estimates of model coefficients for inference. R's method is defined in `greybox` and extended for `adam` / `om` / `omg`; the Python port mirrors the same API on the `ADAM`, `ES`, `MSARIMA`, `OM`, `OMG` classes (`method="cr"` only — see *Differences* below).
 
 ### R Usage
 
@@ -213,42 +209,72 @@ apply(bootCoef$coefficients, 2, quantile, probs=c(0.025, 0.975))
 bootCoef$vcov
 ```
 
+### Python Usage
+
+```python
+from smooth import ADAM
+model = ADAM(model="AAN").fit(y)
+
+# Bootstrap with default settings (nsim=1000)
+boot = model.coefbootstrap()
+
+# Reproducible with seed; smaller nsim for a quick sanity check
+boot = model.coefbootstrap(nsim=100, seed=42)
+
+# Bootstrap-based covariance and CIs go through the same dispatch
+V = model.vcov(bootstrap=True, nsim=100, seed=42)
+ci = model.confint(bootstrap=True, nsim=100, seed=42, level=0.95)
+
+# Replicate matrix and empirical covariance
+boot.coefficients   # pandas.DataFrame, nsim_effective × k
+boot.vcov           # pandas.DataFrame, k × k
+```
+
 ### Parameters
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | TBA | - | Fitted model |
-| `nsim` | integer | TBA | 1000 | Number of bootstrap samples |
-| `size` | integer | TBA | floor(0.75*nobs(object)) | Size of each bootstrap sample. Used in `method="cr"` |
-| `replace` | logical | TBA | FALSE | Sample with replacement. Needed for `method="cr"`. |
-| `prob` | numeric vector | TBA | NULL | Probability weights for sampling. Used in `method="cr"` |
-| `parallel` | logical/integer | TBA | FALSE | Use parallel processing. If integer, specifies number of cores |
-| `method` | character | TBA | "cr" | Bootstrap method: "cr" (Case Resampling) or "dsr" (Data Shape Replication) |
-| `...` | - | TBA | - | Additional parameters |
+| `object` | adam / om / omg | `self` | - | Fitted model |
+| `nsim` | integer | `int` | 1000 | Number of bootstrap samples |
+| `size` | integer | `int` / `None` | floor(0.75*nobs(object)) | Size of each bootstrap sample (case resampling) |
+| `replace` | logical | `bool` | FALSE | Sample with replacement |
+| `prob` | numeric vector | array-like / `None` | NULL | Probability weights for sampling |
+| `parallel` | logical/integer | `bool` / `int` | FALSE | Run replicates in parallel. R uses `foreach` + `doParallel`/`doMC`; Python uses `joblib.Parallel` (optional dep — `pip install "smooth[parallel]"`). Pass an integer to set the worker count explicitly. If joblib is missing, Python warns and falls back to serial. |
+| `method` | character | `str` | "cr" | Bootstrap method: "cr" (Case Resampling) or "dsr" (Data Shape Replication). Python raises on `"dsr"` until `greybox::dsrboot` is ported |
+| `seed` | - | `int` / `None` | - / `None` | Python-only — seeds the NumPy `Generator` for reproducible replicates |
+| `verbose` | - | `bool` | - / `False` | Python-only — prints progress every 10% of replicates |
 
 ### Bootstrap Methods
 
-| Method | Description |
-|--------|-------------|
-| `"cr"` | Case Resampling - resamples observations with varying sample sizes |
-| `"dsr"` | Data Shape Replication - model free, creates data of the similar shape as the original series |
+| Method | Description | Python support |
+|--------|-------------|----------------|
+| `"cr"` | Case Resampling — resamples observations with varying sample sizes | ✓ |
+| `"dsr"` | Data Shape Replication — model-free, creates data of similar shape to the original series | ✗ (raises `NotImplementedError`) |
 
 ### Output
 
-Returns an object of class "bootstrap" containing:
+R returns an object of class `"bootstrap"`; Python returns a `BootstrapResult` dataclass with the same fields:
 
-| Element | Description |
-|---------|-------------|
-| `vcov` | Covariance matrix of bootstrapped coefficients |
-| `coefficients` | Matrix of bootstrapped coefficients (rows: samples, columns: parameters) |
-| `method` | Bootstrap method used ("cr" or "dsr") |
-| `nsim` | Number of simulations performed |
-| `size` | Sample size used (NA for some methods) |
-| `replace` | Whether replacement was used |
-| `prob` | Probability weights used |
-| `parallel` | Whether parallel processing was used |
-| `model` | Model call |
-| `timeElapsed` | Time elapsed for computation |
+| R `$` element | Python attribute | Description |
+|---------------|------------------|-------------|
+| `vcov` | `.vcov` | Empirical covariance of replicates (R: matrix; Python: `pd.DataFrame`) |
+| `coefficients` | `.coefficients` | Replicate matrix, rows = replicates, columns = parameters |
+| `method` | `.method` | `"cr"` or `"dsr"` |
+| `nsim` | `.nsim` | Replicates requested |
+| `size` | `.size` | Subsample size per replicate |
+| `replace` | `.replace` | Sampling with replacement |
+| `prob` | `.prob` | Sampling weights |
+| `parallel` | `.parallel` | Whether parallel execution actually ran (Python flips this to `False` if `joblib` was missing) |
+| `model` | `.model` | Model spec (e.g. `"AAN"`, `"omg"`) |
+| `timeElapsed` | `.time_elapsed` | Wall-clock seconds |
+| - | `.nsim_effective` | Python-only — replicates that converged (failures dropped) |
+
+### Differences from R
+
+- Python supports `method="cr"` only. `method="dsr"` (Data Shape Replication via `greybox::dsrboot`) raises `NotImplementedError` until the underlying `dsrboot` helper is ported.
+- Parallel execution uses `joblib.Parallel` instead of R's `foreach`/`doParallel`/`doMC`. `joblib` is an optional dependency (`pip install "smooth[parallel]"`). If it's not importable, `parallel=True` emits a one-line `UserWarning` and runs serially, mirroring R's "if `doParallel` is missing, fall back" pattern.
+- Python adds two convenience kwargs: `seed=` (deterministic via `numpy.random.default_rng`) and `verbose=` (progress prints). With a fixed `seed=`, **serial and parallel runs produce bit-identical replicate matrices** — indices are pre-generated upstream and the optimiser is deterministic.
+- Replicates that fail (non-convergence or mismatched parameter count) are silently dropped; `nsim_effective` records the surviving count. R does up to 100 retries for an OM replicate before giving up.
 
 
 ## See Also
