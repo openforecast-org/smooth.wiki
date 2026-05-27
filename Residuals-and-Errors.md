@@ -2,7 +2,7 @@
 
 This page documents methods for extracting residuals, analysing forecast errors, and handling outliers in smooth models.
 
-> **Note**: In Python, `residuals`, `rstandard`, `rstudent`, `outlierdummy`, and `rmultistep` are available. `multicov` is not yet implemented.
+> **Note**: In Python, `residuals`, `rstandard`, `rstudent`, `outlierdummy`, `rmultistep`, and `multicov` are all available.
 
 
 ## Residuals
@@ -135,7 +135,7 @@ Studentised residuals are more appropriate for outlier detection in small sample
 
 ## Multi-step Forecast Errors
 
-> **Python**: `rmultistep` is available as a method on the fitted ADAM object. `multicov` is not yet implemented.
+> **Python**: both `rmultistep` and `multicov` are available as methods on the fitted ADAM object (and inherited by `ES` / `MSARIMA` / `OM`).
 
 ### rmultistep()
 
@@ -200,18 +200,49 @@ fcov_emp <- multicov(model, h=12, type="empirical")
 fcov_sim <- multicov(model, h=12, type="simulated", nsim=1000)
 ```
 
+#### Python Usage
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="AAN", lags=[1, 12]).fit(y)
+
+# Analytical (closed-form via the state-space matrices)
+fcov = model.multicov(h=12)
+
+# Empirical (rolling-origin residuals cross-product / (nobs - h))
+fcov_emp = model.multicov(type="empirical", h=12)
+
+# Simulated (averaged over `nsim` simulator paths)
+fcov_sim = model.multicov(type="simulated", h=12, nsim=1000)
+
+fcov.shape           # (12, 12) — pd.DataFrame, labelled h1..h12
+import numpy as np
+np.sqrt(np.diag(fcov))           # per-horizon std-dev
+np.diag(fcov) / np.outer(np.sqrt(np.diag(fcov)),
+                         np.sqrt(np.diag(fcov)))  # correlation
+```
+
+Inherited by `ES`, `MSARIMA`, and `OM` (OM's analytical path uses
+`sigma = sqrt(mean(residuals²))` on the link-transformed scale).
+`OMG.multicov()` raises and points to `model.model_a.multicov()` /
+`model.model_b.multicov()` — the joint two-sub-model distribution has
+no closed-form covariance from the per-sub-model state-space matrices.
+
 #### Parameters
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `object` | adam | TBA | - | Fitted model |
-| `h` | integer | TBA | 10 | Maximum forecast horizon |
-| `type` | character | TBA | "analytical" | Computation method |
-| `nsim` | integer | TBA | 1000 | Simulations (for type="simulated") |
+| `object` | adam | `self` | - | Fitted model |
+| `type` | character | `str` | "analytical" | `"analytical"`, `"empirical"`, or `"simulated"` |
+| `h` | integer | `int` | 10 | Maximum forecast horizon |
+| `nsim` | integer | `int` | 1000 | Simulations (used when `type="simulated"`) |
 
 #### Output
 
-Returns an h × h covariance matrix where element (i,j) is the covariance between i-step and j-step ahead forecast errors.
+Returns an h × h covariance matrix where element (i,j) is the covariance
+between i-step and j-step ahead forecast errors. R returns a base matrix;
+Python returns a `pandas.DataFrame` labelled `h1..hh` along both axes.
 
 #### Use Cases
 
@@ -225,6 +256,10 @@ sqrt(diag(fcov))
 # Check correlation structure
 cov2cor(fcov)
 ```
+
+#### Differences from R
+
+- `type="simulated"` on `OM` raises in Python — the occurrence-aware predict route does not yet populate the scenarios matrix the simulated branch reads from. The analytical and empirical paths both work on OM.
 
 ## Outliers and Special Handling
 

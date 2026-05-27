@@ -208,7 +208,7 @@ These pages document parameters shared across multiple functions:
 | rstandard | rstandard() | .rstandard() | Standardised residuals |
 | rstudent | rstudent() | .rstudent() | Studentised residuals |
 | rmultistep | rmultistep() | .rmultistep() | Multi-step forecast errors |
-| multicov | multicov() | TBA | Multi-step error covariance |
+| multicov | multicov() | .multicov() | Multi-step error covariance |
 | outlierdummy | outlierdummy() | .outlierdummy() | Outlier dummy variables |
 
 **Likelihood and Information Criteria:**
@@ -266,8 +266,7 @@ two implementations diverge slightly for the `vcov()` calculation in case of
 `initial="optimal"` on multi-parameter ADAM models — the divergence traces to
 the linear-regression solver inside `msdecompose` (R uses LINPACK's QR via
 `.lm.fit`, Python uses LAPACK's SVD via `np.linalg.lstsq`), which seeds the
-optimiser with `level` and `trend` starting values that differ by ~1 ULP.
-[Read more about it here](R_Python_differences.md).
+optimiser with `level` and `trend` starting values that differ by ~1 ULP. Read more about it here: [[R-Python-differences]].
 
 ## Additional Resources
 

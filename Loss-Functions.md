@@ -123,6 +123,56 @@ def custom_loss(actual, fitted, B):
 model = ADAM(model="AAA", lags=12, loss=custom_loss)
 ```
 
+The same `(actual, fitted, B) → scalar` callable interface is accepted
+by [[OM]] / [[OMG]] / `om()` / `omg()`. In an occurrence model
+context, `actual` is the binary 0/1 indicator and `fitted` is the
+predicted probability `p_t ∈ (0, 1)`.
+
+## Loss functions for OM and OMG
+
+R `om()` and `omg()` plus Python `OM` and `OMG` accept the same single-
+step menu as ADAM **minus the multi-step losses** (which are meaningless
+for a binary Bernoulli target):
+
+| Loss            | OM / OMG | Description                                                                 |
+|-----------------|----------|-----------------------------------------------------------------------------|
+| `"likelihood"`  | ✓        | Bernoulli log-likelihood on the predicted probability (default)             |
+| `"MSE"`         | ✓        | Mean squared `(ot - p_t)`                                                   |
+| `"MAE"`         | ✓        | Mean absolute `(ot - p_t)`                                                  |
+| `"HAM"`         | ✓        | Mean √absolute `(ot - p_t)`                                                 |
+| `"LASSO"`       | ✓        | `(1 - λ) · sqrt(mean(errors²)) + λ · sum(\|B\|)` — L1 on the parameter vector |
+| `"RIDGE"`       | ✓        | `(1 - λ) · sqrt(mean(errors²)) + λ · sqrt(sum(B²))` — L2 on the parameter vector |
+| custom callable | ✓        | User function `(actual, fitted, B) → scalar`                                |
+| multistep (`MSEh`/`TMSE`/`GTMSE`/`MSCE`/`GPL`) | ✗ | Not supported — single-step only            |
+
+For LASSO/RIDGE pass `lambda` (R) / `reg_lambda` (Python) to control the
+penalty weight (`0 → unregularised`, `1 → pure penalty`). The penalty
+mirrors `adam()` exactly: it acts on the full parameter vector `B`. For
+**OMG**, `B` is the joint vector `concat(B_A, B_B)` so the penalty is
+shared across both sub-models.
+
+```r
+# R
+om(y, model="MNN", occurrence="odds-ratio", loss="LASSO", lambda=0.3)
+omg(y, modelA="ANN", modelB="ANN", loss="RIDGE", lambda=0.3)
+omg(y, modelA="ANN", modelB="ANN",
+    loss=function(actual, fitted, B) sum(abs(actual - fitted)^3))
+```
+
+```python
+# Python
+OM(model="MNN", occurrence="odds-ratio", loss="LASSO", reg_lambda=0.3).fit(y)
+OMG(model_a="ANN", model_b="ANN", loss="RIDGE", reg_lambda=0.3).fit(y)
+OMG(model_a="ANN", model_b="ANN",
+    loss=lambda actual, fitted, B: np.sum(np.abs(actual - fitted) ** 3)).fit(y)
+```
+
+For the **OMG joint-likelihood path**, the C++ `omfitGeneral`
+state-space step always runs first (producing the combined probability
+`p = p_A / (p_A + p_B)`); the chosen loss then decides what scalar to
+hand to the optimiser. `"likelihood"` is the joint Bernoulli; the
+others use the probability-scale residual `ot - p_combined`.
+
 ## Important Notes
 
 1. **Model selection**: Model selection and combination work properly only for `loss="likelihood"`. Other loss functions may produce suboptimal model selection.

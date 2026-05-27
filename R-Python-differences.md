@@ -36,8 +36,7 @@ R and Python on the same input series:
 
 ### What this required
 
-Reaching machine-precision parity took several specific alignments. They are
-recorded here for posterity:
+Reaching machine-precision parity took several specific alignments, specifically:
 
 1. **Shared C++ numerical Hessian.** Both languages now call into the same
    `src/headers/hessianCore.h` (via Rcpp on R, pybind11 on Python). R no
@@ -53,27 +52,6 @@ recorded here for posterity:
 3. **`abs(diag(...))` of vcov.** Mirrors `R/adam.R:5226` ("just in case,
    take absolute values for the diagonal") — both sides agree on the sign
    convention for non-positive-semi-definite FIs.
-
-4. **R's `vcov.om` preserves the original `initialType`.** Previously, R's
-   fitted-model intake into `om()` re-routed through `parametersChecker`,
-   which inferred `initialType="provided"` from numeric initials and
-   demoted `nIterations` to 1 — computing FI on a different objective than
-   the optimiser saw. Now the fitted-model branch preserves
-   `model$initialType` (and the matching `nIterations`).
-
-5. **OMG sub-model post-fit shares the joint-optimisation matrices.** Earlier,
-   Python rebuilt sub-model matrices with the user-requested error/trend/
-   season types after the joint fit; R kept the forced-additive matrices the
-   joint optimiser used. Combined-link probabilities diverged by up to ~5%.
-   Python now reuses the joint matrices, matching R to ~1e-16.
-
-6. **OMG sub-models inherit proper `B_names`.** Without them, Python's
-   `OM.coef_names` fell back to `b1, b2, …` and the persistence-parameter
-   clamping in `OMG.confint` silently failed.
-
-If any of these regress, parity will visibly break in
-`test_adam_summary_r_comparison.py`, `test_om_summary_r_comparison.py`,
-`test_omg_r_comparison.py`, etc.
 
 ---
 
