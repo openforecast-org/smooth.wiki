@@ -314,6 +314,10 @@ m = OMG(model_a="MNA", model_b="MNA", lags=[1, 7])
 m.fit(y)
 ```
 
+#### `actuals()` on `omg`
+
+`actuals(omg_obj)` (R) and `OMG.actuals` (Python) return the binary occurrence indicator (0/1) built from the original input series, with the **same class** (`ts` / `zoo` / numeric) as `actuals(om(y))` would on the same series. Previously the omg-level actuals lost the `ts`/`zoo` metadata; the top-level `omg` object now stores the input series under `$data` so the class is preserved.
+
 ### auto.om() / AutoOM — Automatic Selection
 
 #### R

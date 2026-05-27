@@ -24,6 +24,8 @@ model = ADAM(model="AAA", lags=12)
 model = ADAM(model="AAA", lags=[24, 168])
 ```
 
+Both [[ADAM]] and [[AutoADAM]] accept `lags` as either a scalar (`lags=12`) or a list (`lags=[12]`); the scalar form is normalised to a single-element list internally.
+
 ### Interpretation
 
 | `lags` Value | Interpretation | Example Data |
@@ -144,7 +146,7 @@ model = ADAM(model="NNN",
 model.fit(y)
 ```
 
-When both are given, `ar_order`/`i_order`/`ma_order` take priority over `orders`.
+When `orders` is supplied, it takes precedence and the scalar `ar_order` / `i_order` / `ma_order` arguments are **ignored** (a `UserWarning` is emitted). Use `orders` for the full dict-style spec or use the three scalar arguments alone — never both. See [[ADAM]] § *ARIMA Components* and [[AutoADAM]] § *ARIMA orders precedence* for the full rule.
 
 ### R
 

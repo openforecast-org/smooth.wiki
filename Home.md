@@ -186,7 +186,7 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| summary | summary() | TBA | Model summary with confidence intervals etc |
+| summary | summary() | .summary() | Model summary with confidence intervals etc |
 | print | print() | print() | Basic output |
 | plot | plot() | .plot() | Diagnostic plots |
 | xtable | xtable() | TBA | LaTeX tables |
@@ -196,8 +196,8 @@ These pages document parameters shared across multiple functions:
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
 | coef | coef() | .coef | Extract coefficients |
-| confint | confint() | TBA | Confidence intervals |
-| vcov | vcov() | TBA | Variance-covariance matrix |
+| confint | confint() | .confint() | Confidence intervals |
+| vcov | vcov() | .vcov() | Variance-covariance matrix |
 | coefbootstrap | coefbootstrap() | TBA | Bootstrap coefficients |
 
 **Residuals and Errors:**

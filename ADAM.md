@@ -80,6 +80,14 @@ model = ADAM(model="NNN",
 model.fit(y)
 ```
 
+#### Precedence between `orders` and `ar_order` / `i_order` / `ma_order`
+
+`ADAM` (and [[AutoADAM]]) resolves the ARIMA-order arguments with a single precedence rule:
+
+1. **`orders` (dict) wins.** When supplied, the scalar `ar_order` / `i_order` / `ma_order` parameters are **ignored** and a `UserWarning` is emitted to flag the conflict.
+2. **Otherwise, the scalar triplet is used** when any of `ar_order` / `i_order` / `ma_order` has a non-zero value. In `ADAM` these are treated as fixed orders.
+3. **Otherwise**, no ARIMA component is fitted.
+
 Read more about ARIMA in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
 ### Fixed ARMA Parameters (`arma`)
@@ -334,7 +342,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 - `"dnorm"`: Normal (default for additive errors)
 - `"dgamma"`: Gamma (default for multiplicative errors)
 - `"dlaplace"`: Laplace (heavy-tailed)
-- `"dlnorm"`: Log-Normal (positive data)
+- `"dlnorm"`: Log-Normal (positive data). The scale calculation routes `1 + errors` (or `1 + errors/yFitted`) through complex arithmetic — `log(as.complex(...))` in R, `log((...).astype(complex))` in Python — and takes the modulus, so the scale remains finite and continuous when residuals drop below `-1` instead of producing a `log(negative)` NaN.
 - `"dinvgauss"`: Inverse Gaussian
 - `"ds"`: S distribution (extremely heavy-tailed)
 - `"dgnorm"`: Generalized Normal
