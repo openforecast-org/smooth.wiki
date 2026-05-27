@@ -184,6 +184,44 @@ Returns a square matrix (R) / `pandas.DataFrame` (Python) with:
 - Diagonal contains variances
 - Off-diagonal contains covariances
 
+### Finite-difference step rule
+
+The analytical FI is computed by central finite differences on the
+cost function. R and Python share a single C++ implementation
+(`src/headers/hessianCore.h`) that uses **per-parameter relative
+steps**:
+
+```
+h_i = ε^(1/4) · max(|x_i|, 1)
+```
+
+For parameters with `|x_i| ≤ 1` (the smoothing parameters
+α, β, γ, the damping φ, ARIMA AR/MA coefficients, OM persistence,
+etc.) the step degenerates to the original absolute
+`h = ε^(1/4) ≈ 1.22e-4` — so the result is bit-equivalent to a pure
+absolute scheme. For parameters with `|x_i| > 1` (most importantly
+the initial level / trend / seasonal states that enter `B` when
+`initial="optimal"` or `"two-stage"` is used — these have magnitudes
+on the data scale, e.g. `level ≈ 280` for AirPassengers) the step
+scales up so the relative perturbation `h_i / |x_i|` stays above the
+cost-function precision floor and the Hessian entry is recovered
+without catastrophic cancellation.
+
+`"two-stage"` is handled identically to `"optimal"` in the FI path:
+the two share the same `B` shape (initials are estimated), the
+staged path just hands the optimiser a better starting point. R
+aliases `initialType="two-stage"` to `"optimal"` inside the FI
+refit; Python's FI methods don't branch on initial type so the
+relative-step C++ change is sufficient.
+
+A post-hoc retry with `h = ε^(1/6) ≈ 7.4e-3` is kept as a safety
+net for genuinely ill-conditioned models (`all(FI==0)` or `any
+isnan(FI)` in a row), but fires rarely with the relative-step rule.
+
+When the analytical FI is undeterminable (e.g. a non-PSD Hessian),
+`vcov(bootstrap=True)` provides the alternative — see
+[coefbootstrap()](#coefbootstrap) below.
+
 ## coefbootstrap()
 
 Generates bootstrap estimates of model coefficients for inference. R's method is defined in `greybox` and extended for `adam` / `om` / `omg`; the Python port mirrors the same API on the `ADAM`, `ES`, `MSARIMA`, `OM`, `OMG` classes (`method="cr"` only — see *Differences* below).

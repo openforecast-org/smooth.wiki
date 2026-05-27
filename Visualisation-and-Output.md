@@ -223,6 +223,24 @@ Available for `ADAM`, `AutoADAM` and `ES` (Gaussian-family models). The returned
 > (the cumulative-logistic occurrence distribution is unsupported in the Fisher
 > Information path) — see [[OM]].
 
+> **Standard-error precision**: the `Std. Error` column comes from the inverse
+> Fisher Information matrix computed by central finite differences on the
+> log-likelihood. R and Python share the same C++ implementation
+> (`src/headers/hessianCore.h`) which uses **per-parameter relative steps**
+> `h_i = ε^(1/4) · max(|x_i|, 1)`. This matters specifically for
+> `initial="optimal"` and `initial="two-stage"`, where `B` includes the
+> initial level / trend / seasonal states whose magnitudes mirror the data
+> (e.g. `level ≈ 280`) — with a pure absolute step the FD perturbation
+> would sit below the cost-function precision floor and produce noisy or
+> NaN-retry-imputed SEs for those rows. The relative-step rule makes the
+> SEs trustworthy at the same precision as the smoothing parameters
+> (R-Python parity ≲ 2% on every row). `initial="backcasting"` / `OM` /
+> `OMG` aren't affected (all their parameters satisfy `|x_i| ≤ 1` so the
+> step degenerates to the original absolute scheme). See
+> [[Coefficients-and-Parameters#finite-difference-step-rule]] for the
+> underlying mechanics and the bootstrap-based alternative when the
+> analytical FI is undeterminable.
+
 ### Example (Python)
 
 ```python
