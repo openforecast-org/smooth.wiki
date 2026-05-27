@@ -425,7 +425,8 @@ g.model_b.fitted    # sub-model B probabilities
 | `phi` | numeric | float/None | NULL / None | Damping parameter |
 | `initial` | character | str/Dict | `"backcasting"` | Initialisation: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"` |
 | `arma` | list | Dict/None | NULL / None | Fixed ARMA coefficients |
-| `loss` | character | str | `"likelihood"` | `"likelihood"` (Bernoulli) or `"MSE"` |
+| `loss` | character / function | str / Callable | `"likelihood"` | Optimisation objective. Single-step strings: `"likelihood"` (Bernoulli on the predicted probability), `"MSE"`, `"MAE"`, `"HAM"` (on the probability-scale residual `ot - p_t`), `"LASSO"` / `"RIDGE"` (regularised — pair with `lambda` / `reg_lambda`). A callable `(actual, fitted, B) → scalar` is also accepted for a custom loss. See [[Loss-Functions]] for the full menu and formulas. |
+| `lambda` (R) / `reg_lambda` (Python) | numeric | float / None | 0 | Penalty weight for `"LASSO"` / `"RIDGE"` — `0` is unregularised, `1` is pure penalty. Acts on the parameter vector `B` (for [[OM]]) or the joint `concat(B_A, B_B)` (for [[OM#omg-general-occurrence-model]]). |
 | `ic` | character | str | `"AICc"` | Information criterion: `"AIC"`, `"AICc"`, `"BIC"`, `"BICc"` |
 | `bounds` | character | str | `"usual"` | Parameter bounds: `"usual"`, `"admissible"`, `"none"` |
 | `h` | integer | int | 0 | Forecast horizon |
@@ -612,3 +613,4 @@ demand_model <- adam(y, "MNN", occurrence=occ_model, h=12)
 - [[OES]] - R-only `oes()` / `oesg()` ETS-only wrapper interface
 - [[Fitted-Values-and-Forecasts]] - `predict()` output format
 - [[Residuals-and-Errors]] - `residuals()`, `rmultistep()`, `outlierdummy()`
+- [[Loss-Functions]] - full `loss` menu, LASSO/RIDGE regularisation, custom callable losses
