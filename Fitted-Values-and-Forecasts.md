@@ -106,8 +106,13 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | Yes |
 | `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | Yes |
 | `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | Yes |
-| `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | TBA |
-| `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | TBA |
+| `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | Yes |
+| `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | Yes |
+
+> `"complete"` and `"confidence"` dispatch to `reforecast()` in both
+> languages — see [[Refitting-and-Reforecasting]] for the per-replicate
+> kernel mechanics, the default `nsim=100`, and the ARIMA / xreg
+> caveats on the Python side.
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
 

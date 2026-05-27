@@ -240,8 +240,8 @@ These pages document parameters shared across multiple functions:
 
 | Method | R | Python | Description |
 |--------|---|--------|-------------|
-| reapply | reapply() | TBA | Refit with perturbed parameters |
-| reforecast | reforecast() | TBA | Forecast with parameter uncertainty |
+| reapply | reapply() | .reapply() | Refit with perturbed parameters |
+| reforecast | reforecast() | .reforecast() | Forecast with parameter uncertainty |
 | sm | sm() | TBA | Scale model (heteroscedasticity) |
 | implant | implant() | TBA | Merge location and scale models |
 
