@@ -118,10 +118,43 @@ lower = refitted.refitted.quantile(0.025, axis=1)
 upper = refitted.refitted.quantile(0.975, axis=1)
 ```
 
-> **Python scope (v1.0.5):** `reapply()` covers pure-ETS models with
-> `bounds="usual"` or `"none"`. ARIMA, external regressors, and
-> `bounds="admissible"` raise `NotImplementedError`. R supports all of
-> these.
+### Plotting the refitted matrix
+
+Both languages render a fan-chart of the refitted paths: five nested
+quantile bands (95% / 80% / 60% / 40% / 20%) shaded outermost-lightest
+to innermost-darkest, with the actuals overlaid as a thin black line
+and the original point-estimate fitted values as a dashed purple line.
+
+```r
+library(smooth)
+
+model <- adam(AirPassengers, "AAN", h=12, holdout=TRUE)
+refitted <- reapply(model, nsim=500)
+plot(refitted)
+```
+
+```python
+from smooth import ADAM
+
+model = ADAM(model="AAN", lags=[12], h=12, holdout=True).fit(y)
+refitted = model.reapply(nsim=500, seed=42)
+
+fig = refitted.plot()              # returns a matplotlib Figure
+
+# Or render on a specific Axes with custom kwargs
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(figsize=(10, 4))
+refitted.plot(ax=ax, title="Custom title", legend=True)
+```
+
+| Kwarg | Default | Effect |
+|-------|---------|--------|
+| `ax` | `None` | Reuse an existing matplotlib `Axes`; otherwise a new figure is created |
+| `figsize` | `(10, 5)` | Forwarded to `plt.subplots` when `ax` is `None` |
+| `title` | `"Refitted values of {model}"` | Override the plot title |
+| `ylim` | data range | `(low, high)` y-limits |
+| `ylabel` | `""` | Y-axis label |
+| `legend` | `False` | Add a legend for the actuals/fitted lines |
 
 ## reforecast()
 
