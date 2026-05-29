@@ -1,4 +1,4 @@
-# R / Python numerical equivalence
+# R vs Python differences
 
 This page documents where the R `smooth` package and the Python port
 produce bit-identical results and where they don't. It is the running
@@ -106,13 +106,133 @@ closed-form formula for the `X = [1, t]` case inside `msdecompose`
 (b) routing `msdecompose`'s smoother through a shared C++ QR via the
 same Rcpp / pybind11 bridge used for the Hessian.
 
+## Simulation functions and RNG-induced differences
+
+This section covers the `sim_*` family (`sim_es`, `sim_ssarima`,
+`sim_sma`, `sim_oes`, `sim_ces`, `sim_gum`) and the `simulate()`
+methods (`ADAM.simulate`, `OM.simulate`, `OMG.simulate`).
+
+### Default seeds do NOT cross languages
+
+R and Python use **different** random number generators:
+
+- R: the Mersenne Twister (`set.seed(n)`) for `rnorm`, `rt`,
+  `rgnorm`, etc.
+- Python: NumPy's PCG64 default (`np.random.default_rng(n)`).
+
+Even with identical seeds, the two languages produce completely
+different draws. The same `sim_es(model="ANN", seed=42)` call on
+either side gives an entirely different series. The same applies
+to `ADAM.simulate(seed=42)`, `OM.simulate(seed=42)`, and so on.
+
+What is preserved across the R/Python boundary is the **state-space
+machinery** that consumes those draws — the matrix prep, the C++
+`adamCore::simulate` kernel call, the post-processing (link
+functions for OM/OMG, scaling for ETS, etc.). These are bit-
+equivalent on both sides. The only divergence is the random draws
+the kernel ingests.
+
+### The "plug-in numbers" trick
+
+To prove the state-space machinery itself matches across languages,
+all of the `sim_*` functions and the `simulate()` methods accept a
+**callable** in place of the distribution name:
+
+```python
+# Python
+errors = np.linspace(-1.5, 1.5, 60)
+def feed(n):
+    return errors[:n]
+sim = sim_es(model="ANN", obs=60, randomizer=feed, ...)
+```
+
+```r
+# R — same vector
+errors <- seq(-1.5, 1.5, length.out=60)
+ourFunction <- function(n, ...) errors[1:n]
+sim <- sim.es(model="ANN", obs=60, randomizer="ourFunction", dummy=1)
+```
+
+Both calls feed the **same** errors into the **same** C++ kernel,
+so the resulting series, states, and persistence vectors agree to
+floating-point. The `r_parity`-marked tests in the Python repo
+(`test_sim_es_r_parity.py`, `test_sim_ssarima_r_parity.py`,
+`test_sim_sma_r_parity.py`, `test_sim_oes_r_parity.py`,
+`test_sim_ces_r_parity.py`, `test_sim_gum_r_parity.py`) all use
+this trick and pass at `atol=1e-9` or tighter:
+
+| Function | Parity test | Tolerance |
+|----------|-------------|-----------|
+| `sim_es`       | ANN, AAA (with seasonal initial) | `1e-10` |
+| `sim_ssarima`  | AR(1), IMA(1,1)                  | `1e-9`  |
+| `sim_sma`      | order 3                          | `1e-10` |
+| `sim_oes`      | odds-ratio, inverse-odds-ratio, direct, general | `1e-10` |
+| `sim_ces`      | none, full                       | `1e-9`  |
+| `sim_gum`      | local-level, 2-component         | `1e-10` |
+| `OMG.simulate` | combined-probability             | `1e-9`  |
+
+### Known divergences in `OM.simulate` / `simulate.om`
+
+Three R-parity tests on the simulate-from-fit path are currently
+marked `xfail` with explanations:
+
+1. **`test_om_simulate_latent_matches_r`** — OM fits on the same
+   `y` converge to slightly different smoothing parameters between
+   Python (NLopt) and R for small intermittent series. With matched
+   errors via the plug-in trick the latent series differ by the
+   ratio `alpha_python / alpha_R`. This is the underlying
+   **OM-fit-parity** issue, not a simulate-path divergence.
+
+2. **`test_om_simulate_seasonal_matches_r`** — multiplicative-
+   seasonal OM (`MNM`, `lags=[1, 12]`) produces all-NaN latent on
+   the Python side because the multiplicative seasonal state can
+   collapse to zero under matched errors. R handles the same matrix
+   prep without NaN. Tracked as a Python-side `ADAM.simulate`
+   multiplicative-seasonal numerics follow-up.
+
+3. **`test_om_simulate_arima_matches_r`** — R's `simulate.om` on
+   an OM with ARMA orders crashes inside the C++ kernel
+   (`element-wise multiplication: incompatible matrix dimensions:
+   2x1 and 1x1`). An upstream R-side bug in `simulateADAMCore`'s
+   matrix prep for OM+ARIMA. Python's `OM.simulate` handles the
+   same case cleanly (the smoke test passes); byte-equivalence is
+   impossible until the R bug is fixed.
+
+The OMG combined-probability case (`test_omg_simulate_combined_probability_matches_r`)
+**does pass** at `atol=1e-9` because the OMG combination formula
+(`omg_link_function`) operates on the latent series and the
+optimizer divergence on a single OM fit gets averaged out when
+combining two independently-fit sub-models.
+
+### Practical guidance
+
+When you want to **reproduce** a specific simulation across both
+languages:
+
+- Pre-generate the error vector in either language (it doesn't
+  matter which — both have access to the other's outputs via CSV /
+  JSON / `R_data` round-trip).
+- Pass it via the `randomizer` callable form on both sides.
+- The C++ kernel guarantees byte-equivalence (modulo BLAS rounding
+  in the few code paths that touch `lstsq`).
+
+When you want **reproducible-within-language** simulations:
+
+- Use the language's native `seed` argument. The output is
+  deterministic given the same seed within that language but
+  doesn't translate across.
+
 ## Current parity-test tolerances
 
 The Python repo's r_parity tests
 (`test_om_summary_r_comparison.py`, `test_omg_r_comparison.py`,
 `test_adam_summary_r_comparison.py`, `test_fi_r_comparison.py`,
-`test_multicov_r_parity.py`, `test_coefbootstrap_r_parity.py`) carry
-the `r_parity` marker and are deselected in CI by default.
+`test_multicov_r_parity.py`, `test_coefbootstrap_r_parity.py`,
+`test_sim_es_r_parity.py`, `test_sim_ssarima_r_parity.py`,
+`test_sim_sma_r_parity.py`, `test_sim_oes_r_parity.py`,
+`test_sim_ces_r_parity.py`, `test_sim_gum_r_parity.py`,
+`test_om_simulate_r_parity.py`) carry the `r_parity` marker and
+are deselected in CI by default.
 
 | Quantity                                              | rtol | atol  |
 |--------------------------------------------------------|------|-------|
@@ -123,3 +243,6 @@ the `r_parity` marker and are deselected in CI by default.
 | `multicov(type="analytical")`                         | 5e-2 | 1e-3  |
 | `multicov(type="empirical")`                          | 5e-2 | 1e-3  |
 | `coefbootstrap` (stochastic — distributional only)    | structural |
+| `sim_*` (plug-in-numbers trick)                       | — | `1e-9` to `1e-10` |
+| `OMG.simulate` (plug-in-numbers trick)                | — | `1e-9` |
+| `OM.simulate` (plug-in-numbers trick)                 | xfail (3 cases — see Simulation section above) |
