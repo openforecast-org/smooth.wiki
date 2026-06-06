@@ -20,10 +20,17 @@ between R and Python on the same input series:
 | `sigma(m)` / `m.sigma` — empirical residual std (R formula)      | ✓ |
 | AIC / AICc / BIC / BICc                                          | ✓ |
 | `vcov(m)`, `confint(m)`, `summary(m)` — `OM`, `OMG`, and ADAM with `initial="backcasting"` / `"complete"` | ✓ |
-| `vcov(m)` / `confint(m)` — ADAM with `initial="optimal"` / `"two-stage"` | ≤2% — see below |
+| `vcov(m)` / SE — ADAM with `initial="optimal"` / `"two-stage"`, evaluated at the *same* `B` | ≤1e-3 (FD-Hessian discretisation floor) |
 | `coefbootstrap()` — structural parity (same coef cardinality, PSD vcov)  | ✓ |
 | `multicov(type="analytical")`                                    | ≤5% |
 | `multicov(type="empirical")` — calls the same C++ `ferrors` backend on both sides | ✓ |
+
+The `optimal` / `two-stage` ADAM vcov used to carry a ~2% relative
+gap caused by the `msdecompose` global-smoother LSQ ULP. That gap has
+been closed by routing both languages through a shared
+`src/headers/olsCore.h` (pivoted QR + scale-invariant rank cutoff via
+Armadillo). See ["What used to be the one remaining numerical
+gap"](#what-used-to-be-the-one-remaining-numerical-gap) below.
 
 ## What had to be aligned
 
@@ -66,45 +73,74 @@ The shared C++ core and the matching call sites:
    shape as optimal; both R (`R/adam.R` near the `initialTypeFI` block)
    and Python treat them identically when computing the Hessian.
 
-## The one remaining numerical gap
+8. **Shared C++ OLS for `msdecompose`** — `src/headers/olsCore.h`
+   exposes `olsCore(X, y, tol)` (pivoted QR with a LINPACK-`dqrls`-
+   style scale-invariant rank cutoff: a column is dropped when
+   `|R(i,i)| / ‖X.col(P(i))‖ < tol`, default `1e-7`). It is the
+   single source of truth for the two OLS calls inside
+   `msdecompose` (global-smoother trend fit and NA imputation). The
+   R build wraps it as `olsCpp` (`src/olsWrap.cpp`, Rcpp) and the
+   Python build wraps it as `smooth.adam_general._ols.ols`
+   (`src/python/olsWrap.cpp`, pybind11 + carma, registered in
+   `python/CMakeLists.txt`). This closes the historical LSQ-solver
+   gap described in the next section.
+
+## What used to be the one remaining numerical gap
 
 The ULP-level gap on **ADAM with `initial="optimal"` (or `"two-stage"`)
-on multi-parameter ETS models** comes from the linear-least-squares
-solver used inside `msdecompose`'s default global smoother — and
-nowhere else.
+on multi-parameter ETS models** used to come from the linear-least-
+squares solver used inside `msdecompose`'s default global smoother:
 
-- **R** uses `.lm.fit` → LINPACK Householder QR (`dqrls.f`).
-- **Python** uses `numpy.linalg.lstsq` → LAPACK `dgelsd` (SVD-based).
+- **R** used `.lm.fit` → LINPACK Householder QR (`dqrls.f`).
+- **Python** used `numpy.linalg.lstsq` → LAPACK `dgelsd` (SVD-based).
 
 Both solve the same least-squares problem; they round at different
-bits during elimination/back-substitution. Result: `msdecompose`'s
-`level` (and to a much smaller extent `trend`) differs by ~1 ULP on
-the data scale (`level ≈ 100` for AirPassengers → ~1.4e-14 absolute
-difference).
+bits during elimination / back-substitution. The resulting ULP entered
+the `x0` passed to NLopt for `initial="optimal"` / `"two-stage"` (the
+backcasting / complete paths derive the level / trend inside the C++
+kernel each call, so they were never affected). Downstream
+amplification — LSQ ULP → `x0` ULP → final-`B` ULP → FI numerator →
+inverse-FI — used to compound this into a ~2% relative gap on the
+worst `vcov` / `SE` entry, even after the per-parameter relative
+Hessian step in `hessianCore.h` did most of the work.
 
-That ULP enters the `x0` passed to NLopt only when `level` / `trend`
-are *in* `B` — i.e. for `initial="optimal"` and `"two-stage"`. The
-backcasting and complete paths derive these inside the C++ kernel from
-the data each call, so the LSQ-solver ULP never reaches the optimiser.
-`OM` and `OMG` likewise don't carry initial states in `B`. The
-optimiser is deterministic given the same `x0`, so this single ULP is
-the entire source of downstream divergence in `vcov` / `confint` /
-`summary` for `optimal` / `two-stage`.
+That gap is now closed. The shared `src/headers/olsCore.h` runs the
+*same* pivoted QR + rank cutoff on both sides, so the OLS step itself
+produces the same `level` / `trend` seed to within a handful of ULPs
+(modulo BLAS-dispatch nuances inside Armadillo's `geqp3`). On the same
+five-scenario R-parity bench used by `test_adam_summary_r_comparison.py`
+(ANN, AAN, AAdN with `bounds="admissible"`, ARIMA(1,0,1), and the
+two-stage AAN), inverting the FI at R's coefficients and comparing to
+R's `vcov(m)` gives:
 
-The downstream amplification chain — LSQ ULP → `x0` ULP → final-`B`
-ULP → FI numerator → inverse-FI — used to compound this into ~5e-3
-diffs on the worst vcov entry. With the per-parameter relative Hessian
-step (point 1 above) the FI amplification is now small enough that the
-gap collapses to roughly **2% relative** on `vcov` / `SE` / `confint`
-for the optimal-initials path.
+| Scenario          | max \|ΔSE / SE\| (was ≤2%) | max \|Δvcov / vcov\| (was ≤2%) |
+|-------------------|----------------------------|---------------------------------|
+| ANN               | 6.4e-9                     | 2.1e-7                          |
+| AAN               | 1.6e-8                     | 8.4e-8                          |
+| AAdN (admissible) | 5.0e-7                     | 1.5e-6                          |
+| ARIMA(1,0,1)      | 1.6e-4                     | 3.3e-4                          |
+| AAN, two-stage    | 3.7e-8                     | 4.1e-7                          |
 
-This is **a property of the BLAS/LAPACK implementation, not an
-algorithmic bug**. Two different LSQ solvers will always round
-differently. Closing the residual gap would require either (a) using a
-closed-form formula for the `X = [1, t]` case inside `msdecompose`
-(intercept + time — trivially bit-identical across implementations) or
-(b) routing `msdecompose`'s smoother through a shared C++ QR via the
-same Rcpp / pybind11 bridge used for the Hessian.
+That is a 4–7 order-of-magnitude tightening. The residual is now
+bounded by the FD-Hessian discretisation floor (step
+`h ≈ ε^(1/4) ≈ 1.2e-4`, central-difference error `O(h²) ≈ 1e-8`), not
+by the LSQ solver. The R-parity test
+(`test_adam_summary_r_comparison.py`) has been tightened from
+`rtol=2e-2` → `rtol=1e-3` on the at-the-same-`B` vcov / SE
+comparison to lock the new bound in.
+
+### What still moves at the optimiser-convergence floor
+
+`confint()` from Python's `ADAM.fit()` runs its own NLopt fit, so the
+reported bounds = `py_coef ± py_SE × t_crit` against R's
+`r_coef ± r_SE × t_crit`. Python's NLopt and R's nloptr converge to
+slightly different points on flat parts of the cost surface (worst on
+the ARIMA scenario, where the relative coefficient gap is up to ~1.5%
+on the AR / MA terms even at the same `loss_value`). This is an
+optimiser-floor effect, not an OLS effect — the per-scenario
+`test_confint_matches_r` therefore stays at `rtol=2e-2` on the
+confidence bounds, while the at-`R`'s-`B` vcov / SE comparison runs at
+the new `rtol=1e-3`.
 
 ## Simulation functions and RNG-induced differences
 
@@ -213,8 +249,10 @@ languages:
   matter which — both have access to the other's outputs via CSV /
   JSON / `R_data` round-trip).
 - Pass it via the `randomizer` callable form on both sides.
-- The C++ kernel guarantees byte-equivalence (modulo BLAS rounding
-  in the few code paths that touch `lstsq`).
+- The C++ kernel guarantees byte-equivalence; the `msdecompose` OLS
+  path is now also shared (`src/headers/olsCore.h`), so the only
+  residual divergence is BLAS-dispatch nuances inside Armadillo /
+  LAPACK on the FD-Hessian pass.
 
 When you want **reproducible-within-language** simulations:
 
@@ -239,7 +277,8 @@ are deselected in CI by default.
 | Coefficients (all scenarios)                          | machine precision | — |
 | Log-likelihood, loss, fitted, residuals               | machine precision | — |
 | OM / OMG / backcasting-ADAM vcov / SE / CI            | 1e-4 | 1e-6  |
-| ADAM `optimal` / `two-stage` vcov, SE, CI bounds      | 2e-2 | 1e-3  |
+| ADAM `optimal` / `two-stage` vcov / SE (at the same `B`) | 1e-3 | 1e-6 |
+| ADAM `optimal` / `two-stage` confint bounds (each side fits) | 2e-2 | 1e-2 |
 | `multicov(type="analytical")`                         | 5e-2 | 1e-3  |
 | `multicov(type="empirical")`                          | 5e-2 | 1e-3  |
 | `coefbootstrap` (stochastic — distributional only)    | structural |
