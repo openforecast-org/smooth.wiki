@@ -22,7 +22,7 @@ between R and Python on the same input series:
 | `vcov(m)`, `confint(m)`, `summary(m)` — `OM`, `OMG`, and ADAM with `initial="backcasting"` / `"complete"` | ✓ |
 | `vcov(m)` / SE — ADAM with `initial="optimal"` / `"two-stage"`, evaluated at the *same* `B` | ≤1e-3 (FD-Hessian discretisation floor) |
 | `coefbootstrap()` — structural parity (same coef cardinality, PSD vcov)  | ✓ |
-| `multicov(type="analytical")`                                    | ≤5% |
+| `multicov(type="analytical")`                                    | ≤1e-10 (was ≤5% — shared `olsCore.h` closed the optimiser-drift cascade) |
 | `multicov(type="empirical")` — calls the same C++ `ferrors` backend on both sides | ✓ |
 
 The `optimal` / `two-stage` ADAM vcov used to carry a ~2% relative
@@ -279,8 +279,8 @@ are deselected in CI by default.
 | OM / OMG / backcasting-ADAM vcov / SE / CI            | 1e-4 | 1e-6  |
 | ADAM `optimal` / `two-stage` vcov / SE (at the same `B`) | 1e-3 | 1e-6 |
 | ADAM `optimal` / `two-stage` confint bounds (each side fits) | 2e-2 | 1e-2 |
-| `multicov(type="analytical")`                         | 5e-2 | 1e-3  |
-| `multicov(type="empirical")`                          | 5e-2 | 1e-3  |
+| `multicov(type="analytical")`                         | 1e-10 | 1e-12 |
+| `multicov(type="empirical")`                          | 1e-10 | 1e-12 |
 | `coefbootstrap` (stochastic — distributional only)    | structural |
 | `sim_*` (plug-in-numbers trick)                       | — | `1e-9` to `1e-10` |
 | `OMG.simulate` (plug-in-numbers trick)                | — | `1e-9` |
