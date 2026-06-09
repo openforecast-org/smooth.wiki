@@ -16,7 +16,7 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 | [[ADAM]] | Augmented Dynamic Adaptive Model - unified ETS/ARIMA/regression framework | Yes | Yes |
 | [[AutoADAM]] | Automatic ADAM with distribution and ARIMA order selection | Yes | Yes |
 | [[ES]] | Exponential Smoothing (ETS) wrapper for ADAM | Yes | Yes |
-| [[CES]] | Complex Exponential Smoothing | TBA | Yes |
+| [[CES]] | Complex Exponential Smoothing (CES, AutoCES) | Yes | Yes |
 | [[SSARIMA]] | State Space ARIMA | TBA | Yes |
 | [[MSARIMA]] | Multiple Seasonal ARIMA (fixed orders) and automatic selection (AutoMSARIMA) | Yes | Yes |
 | [[GUM]] | Generalised Univariate Model | TBA | Yes |
@@ -131,7 +131,8 @@ These pages document parameters shared across multiple functions:
 | [[ADAM]] | adam() | ADAM |
 | [[AutoADAM]] | auto.adam() | AutoADAM |
 | [[ES]] | es() | ES |
-| [[CES]] | ces() | TBA |
+| [[CES]] | ces() | CES |
+| [[CES]] | auto.ces() | AutoCES |
 | [[GUM]] | gum() | TBA |
 | [[SSARIMA]] | ssarima() | TBA |
 | [[MSARIMA]] | msarima() | MSARIMA |
