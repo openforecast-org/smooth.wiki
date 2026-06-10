@@ -14,7 +14,7 @@ Smooth models support explanatory variables (exogenous regressors) that can impr
 |-----------|---|--------|-------------|
 | `formula` | Yes | — (use `formula()` from `greybox`) | Formula for variable relationships |
 | `xreg` / `X` | Yes | Yes (`X` arg to `fit()`) | External regressors matrix |
-| `regressors` | Yes | Yes | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
+| `regressors` | Yes | Partial (`"use"` / `"select"`; **`"adapt"` not yet enforced** — see note below) | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
 
 **Note**: In R, `formula` is not a compulsory argument and can be skipped if no variables transformation is required and the response variable is in the first column.
 
@@ -198,6 +198,16 @@ print(model._explanatory["xreg_number"])
 
 Regressor coefficients are updated over time using a smoothing mechanism similar to ETS states. Useful when the effect of a regressor changes (e.g., promotional effect changes over time).
 
+> **Python: not yet wired up.** The `regressors="adapt"` path is on the
+> Python `ADAM` API surface, but the cost-function bounds check that
+> R applies to the regressor persistence (`vec_g[components_ets + components_arima + 1:xreg_number]` must lie in `[0, 1]`) is **not yet implemented** in
+> `python/src/smooth/adam_general/core/utils/cost_functions.py` (the
+> equivalent branch is commented out around lines 498–515). Until that
+> guard is added, fitting an ADAMX model in Python with `regressors="adapt"` can let the regressor persistence drift outside `[0, 1]` without penalty,
+> giving silently-wrong fits relative to the R implementation. Track
+> for fix; use `regressors="use"` or `regressors="select"` in the
+> meantime.
+
 #### R
 
 ```r
@@ -207,10 +217,10 @@ model <- adam(data, model="AAN", formula=y ~ x1 + x2, regressors="adapt")
 #### Python
 
 ```python
-model = ADAM(model="AAN", regressors="adapt")
+# regressors="adapt" is not yet enforced in Python — see note above.
+# Until the bounds check lands, prefer "use" or "select".
+model = ADAM(model="AAN", regressors="use")
 model.fit(y, X)
-# The state matrix includes one trajectory per regressor
-print(model.states.shape)   # (n_ets + n_xreg, T+1)
 ```
 
 ## Initial Values

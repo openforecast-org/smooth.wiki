@@ -151,6 +151,22 @@ A second `msdecompose` gap — unrelated to the OLS one above — caused Python'
 
 Damped multiplicative trend (`MMdM`) and additive-trend-free (`MNM`) configurations were never sensitive enough to the ULP differences to diverge in the first place — only undamped `MMM` (φ = 1) amplifies the chaos at this scale. The `_r_filter_mean` helper runs in a Python loop but msdecompose only executes once at init time and each seasonal slice has ≤ ⌈n/lag⌉ elements, so the per-fit cost is negligible.
 
+### `OM` Bernoulli likelihood + FI Hessian (intermittent demand)
+
+Two OM-side discrepancies caused the cross-language tests to disagree on intermittent demand fits where the Bernoulli log-likelihood is flat near the optimum. (1) `om_cost.om_cf` aggregated `log(p)` and `log(1-p)` via `np.sum` while R's `om()` uses an `LDOUBLE`-accumulator `sum()` — the 1-ULP CF difference at iter 0 steered NLopt into a different basin (e.g. on the seasonal `MNM` odds-ratio case R landed at `alpha = 5.87e-5` while Py converged to the corner `alpha = 0`, producing 3 % relative differences in fitted probabilities). Fixed by routing both terms through `math.fsum`. (2) `OM._fisher_information_matrix` was running its central-difference Hessian off `self._adam_created["mat_vt"]` and `self._profile["profiles_recent_table"]` — both of which the C++ kernel's head-fill / backcasting passes mutate in place on every CF evaluation, so by the time `vcov()` runs both buffers reflect the *post-fit* state. R re-creates fresh matrices for FI via `adam_creator + om_initial_transform` on every Hessian probe (`R/om.R:830-870`). Python now snapshots the buffers **before** NLopt starts and restores those bytes inside the FI `_cost` closure on every probe; after the fix every OM r-parity test in `test_om_r_comparison.py` and `test_om_summary_r_comparison.py` passes at the existing `rtol=1e-4` / `atol=1e-6` tolerances.
+
+### CES "partial" / "full" seasonality (`stats::lowess` ULP gap)
+
+CES with `seasonality="none"` and `"simple"` is bit-perfect against R. `"partial"` and `"full"` diverge — on `taylor`-style data this manifests as a small ARMA-style coefficient gap; on the `ces_quarterly` benchmark `full_quarterly` was 2 logLik units off and the BOBYQA trajectory split visibly around the 25th evaluation. Traced step-by-step:
+
+1. The first ~24 BOBYQA evaluations are bit-identical between R and Python.
+2. At a degenerate `B = [1.3, 0, 1.3, 1]` the CF values diverge by **4 ULPs** (`1003.8731415564403` vs `1003.8731415564408`). Every Python summation method (`np.sum`, `math.fsum`, `np.longdouble`) gives the same Py value, so the aggregator is innocent.
+3. Byte-comparing the kernel inputs at that B: `matWt`, `matF`, `vecG`, `vectorYt`, `vectorOt` are bit-identical. `matVt` and `profilesRecent` differ in the **seasonal-component initial state rows** by ~3.5e-14 (~25 ULPs).
+4. The seasonal-component seed in CES is `msdecompose(y, lags=…, type="additive")$seasonal` with `smoother="lowess"`. R uses `stats::lowess` (the original Fortran routine wrapped through C). Python uses `greybox.lowess` (a C++ port via pybind11). The two implementations agree at the algorithm level but diverge by **~3e-13** in their outputs on real-world data, with 46 of 80 cells differing on the `ces_quarterly` series.
+5. Patching Python's `msdecompose` to delegate to R's `stats::lowess` via subprocess for verification: `partial_airpassengers` then matches R's logLik bit-perfect (diff = `0.000e+00`); `full_quarterly`'s residual gap drops from 2.05 to 0.13 logLik units (the remaining 0.13 comes from later ULP cascades inside the more complex full-seasonal recursion).
+
+The fix path is to make Python's lowess implementation byte-identical to R's `stats::lowess`. `greybox.lowess` already advertises itself as adapted from R's source but does not preserve the exact FP ordering. Pinning this down (likely a faithful port of `clowess.f` rather than the current C++ rewrite) is tracked as a CES follow-up; until then the partial / full r-parity tests carry a documented divergence at the optimiser floor.
+
 ### What still moves at the optimiser-convergence floor
 
 `confint()` from Python's `ADAM.fit()` runs its own NLopt fit, so the
