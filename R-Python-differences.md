@@ -129,6 +129,28 @@ by the LSQ solver. The R-parity test
 `rtol=2e-2` → `rtol=1e-3` on the at-the-same-`B` vcov / SE
 comparison to lock the new bound in.
 
+### `msdecompose` summation-order parity (ETS(M,M,M) on high-frequency seasonals)
+
+A second `msdecompose` gap — unrelated to the OLS one above — caused Python's ETS(M,M,M) fit on `taylor` (n = 4032) to land in different NLopt basins from R on chaotic configurations (single seasonal lag in {48, 49, 50, 96}, and the combined `lags=c(48, 336)`). The root cause was that three reductions inside `msdecompose` did their summations in a different IEEE-754 order from R: the seasonal-centring mean and the trend-from-`diff` mean used NumPy's pairwise sum while R's `mean()` uses an 80-bit `LDOUBLE` accumulator; and — most importantly — the inner seasonal-mean was Python's `np.mean`, whereas R goes through `stats::filter(weights = rep(1,N)/N)` whose C-level `cfilter` walks the input from the **last** element down to the first, accumulating `value · (1/N)` in plain IEEE doubles. Those sub-ULP rounding-direction differences in the seasonal initials were amplified by the undamped multiplicative-trend recursion (4032 chained multiplicative steps) into NaN states on the Python side, tripping `cost_functions.py`'s `NaN → 1e+300` cap at the very first NLopt eval and blocking the optimiser from descending; with R's exact `msdecompose` bytes forced in, the same Python pipeline reached R's logLik byte-for-byte, proving msdecompose was the sole differentiator. The fix: two new helpers in `python/src/smooth/adam_general/core/utils/utils.py` — `_fsum_nanmean` (Shewchuk exact, matches R's `LDOUBLE mean()`) at the two centring sites, and `_r_filter_mean` (the backward `value · inv_n` accumulator) at the inner seasonal-mean site that mirrors R's `cfilter` byte-for-byte. After the fix every msdecompose output (level, trend, all seasonal patterns) is byte-identical to R on `taylor` and every ETS configuration previously affected now converges to R's logLik to 4 decimal places.
+
+| Configuration              | R native logLik | Py before (`np.mean`) | Py after (`_r_filter_mean`) |
+|----------------------------|-----------------|------------------------|------------------------------|
+| `MMM`, `lags=[48]`         | −29 096.16      | −28 394.25 (stuck at x0) | **−29 096.16** ✓             |
+| `MMM`, `lags=[49]`         | −30 774.02      | −33 478.48             | **−30 774.02** ✓             |
+| `MMM`, `lags=[50]`         | −30 748.68      | −33 494.79             | **−30 748.68** ✓             |
+| `MMM`, `lags=[96]`         | −28 390.19      | −28 387.40             | **−28 390.19** ✓             |
+| `MMM`, `lags=[48, 336]`    | −27 634.01      | −73 254.19 (stuck at x0) | **−27 634.01** ✓             |
+| `MMdM`, `lags=[48, 336]`   | −27 633.876     | −27 633.868            | **−27 633.876** ✓            |
+| `MNM`, `lags=[48, 336]`    | −27 634.44      | −27 634.44             | **−27 634.44** ✓             |
+
+| Per-site fix              | R operation                                      | Python before        | Python after        |
+|---------------------------|--------------------------------------------------|----------------------|---------------------|
+| Seasonal-centring (`:402`)| `mean(patterns[[i]][1:N], na.rm=T)` (LDOUBLE)    | `np.nanmean`         | `_fsum_nanmean`     |
+| Initial-trend (`:418`)    | `mean(diff(ySmooth), na.rm=T)` (LDOUBLE)         | `np.nanmean`         | `_fsum_nanmean`     |
+| Inner seasonal-mean (`:387`) | `stats::filter(weights = rep(1,N)/N)` (IEEE, **backward** scalar `· 1/N`) | `np.mean` (pairwise) | `_r_filter_mean`    |
+
+Damped multiplicative trend (`MMdM`) and additive-trend-free (`MNM`) configurations were never sensitive enough to the ULP differences to diverge in the first place — only undamped `MMM` (φ = 1) amplifies the chaos at this scale. The `_r_filter_mean` helper runs in a Python loop but msdecompose only executes once at init time and each seasonal slice has ≤ ⌈n/lag⌉ elements, so the per-fit cost is negligible.
+
 ### What still moves at the optimiser-convergence floor
 
 `confint()` from Python's `ADAM.fit()` runs its own NLopt fit, so the
