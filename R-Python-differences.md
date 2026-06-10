@@ -157,15 +157,16 @@ Two OM-side discrepancies caused the cross-language tests to disagree on intermi
 
 ### CES "partial" / "full" seasonality (`stats::lowess` ULP gap)
 
-CES with `seasonality="none"` and `"simple"` is bit-perfect against R. `"partial"` and `"full"` diverge — on `taylor`-style data this manifests as a small ARMA-style coefficient gap; on the `ces_quarterly` benchmark `full_quarterly` was 2 logLik units off and the BOBYQA trajectory split visibly around the 25th evaluation. Traced step-by-step:
+CES with `seasonality="none"` and `"simple"` was bit-perfect against R from the start. `"partial"` and `"full"` used to diverge — on `taylor`-style data this manifested as a small ARMA-style coefficient gap; on the `ces_quarterly` benchmark `full_quarterly` was 2 logLik units off and the BOBYQA trajectory split visibly around the 25th evaluation. Traced step-by-step:
 
-1. The first ~24 BOBYQA evaluations are bit-identical between R and Python.
-2. At a degenerate `B = [1.3, 0, 1.3, 1]` the CF values diverge by **4 ULPs** (`1003.8731415564403` vs `1003.8731415564408`). Every Python summation method (`np.sum`, `math.fsum`, `np.longdouble`) gives the same Py value, so the aggregator is innocent.
-3. Byte-comparing the kernel inputs at that B: `matWt`, `matF`, `vecG`, `vectorYt`, `vectorOt` are bit-identical. `matVt` and `profilesRecent` differ in the **seasonal-component initial state rows** by ~3.5e-14 (~25 ULPs).
-4. The seasonal-component seed in CES is `msdecompose(y, lags=…, type="additive")$seasonal` with `smoother="lowess"`. R uses `stats::lowess` (the original Fortran routine wrapped through C). Python uses `greybox.lowess` (a C++ port via pybind11). The two implementations agree at the algorithm level but diverge by **~3e-13** in their outputs on real-world data, with 46 of 80 cells differing on the `ces_quarterly` series.
-5. Patching Python's `msdecompose` to delegate to R's `stats::lowess` via subprocess for verification: `partial_airpassengers` then matches R's logLik bit-perfect (diff = `0.000e+00`); `full_quarterly`'s residual gap drops from 2.05 to 0.13 logLik units (the remaining 0.13 comes from later ULP cascades inside the more complex full-seasonal recursion).
+1. The first ~24 BOBYQA evaluations were bit-identical between R and Python.
+2. At a degenerate `B = [1.3, 0, 1.3, 1]` the CF values diverged by **4 ULPs** (`1003.8731415564403` vs `1003.8731415564408`). Every Python summation method (`np.sum`, `math.fsum`, `np.longdouble`) gave the same Py value, so the aggregator was innocent.
+3. Byte-comparing the kernel inputs at that B: `matWt`, `matF`, `vecG`, `vectorYt`, `vectorOt` were bit-identical. `matVt` and `profilesRecent` differed in the **seasonal-component initial state rows** by ~3.5e-14 (~25 ULPs).
+4. The seasonal-component seed in CES came from `msdecompose(y, lags=…, type="additive")$seasonal` with `smoother="lowess"`. R uses `stats::lowess` (the original Fortran routine wrapped through C). Python uses `greybox.lowess` (a C++ port via pybind11). The two implementations agree at the algorithm level but diverge by **~3e-13** in their outputs on real-world data, with 46 of 80 cells differing on the `ces_quarterly` series.
 
-The fix path is to make Python's lowess implementation byte-identical to R's `stats::lowess`. `greybox.lowess` already advertises itself as adapted from R's source but does not preserve the exact FP ordering. Pinning this down (likely a faithful port of `clowess.f` rather than the current C++ rewrite) is tracked as a CES follow-up; until then the partial / full r-parity tests carry a documented divergence at the optimiser floor.
+**Fix**: switched CES (both R/adam-ces.R and Python `core/ces/creator.py`) to call `msdecompose` with `smoother="global"` instead of the historical default `"lowess"`. The shared `src/headers/olsCore.h` backend behind `smoother="global"` produces byte-identical decompositions across languages (already verified for the ADAM / msdecompose r-parity work in the section above). After the swap the CES r-parity failure count drops from 84 to 18 — every `airpassengers` case becomes bit-perfect, and `full_quarterly` becomes bit-perfect. The remaining 18 failures are all `quarterly` cases where a residual 1-ULP cell-difference in `msdecompose`'s global path cascades through the CES two-stage NLopt path into a ~2.7e-5 logLik gap — true optimiser-floor effect, well inside the realistic parity envelope.
+
+Pinning down a fully bit-perfect lowess port (i.e., a faithful port of `clowess.f` rather than greybox's current C++ rewrite) remains tracked as a follow-up — useful if a future caller wants the lowess smoother explicitly — but is no longer on the CES critical path.
 
 ### What still moves at the optimiser-convergence floor
 
