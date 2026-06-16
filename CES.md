@@ -1,3 +1,4 @@
+<!--
 ---
 title: CES — Complex Exponential Smoothing
 slug: CES
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [ADAM, Persistence]
 ---
+-->
 # CES - Complex Exponential Smoothing
 
 CES (Complex Exponential Smoothing) is an alternative to ETS that uses complex-valued smoothing parameters. It captures both the level and the "potential" of the time series, making it particularly useful for series with complex seasonal patterns or smooth trends without abrupt changes.

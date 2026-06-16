@@ -1,3 +1,4 @@
+<!--
 ---
 title: Visualisation and Output Methods
 slug: Visualisation-and-Output
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, Residuals-and-Errors]
 ---
+-->
 # Visualisation and Output Methods
 
 This page documents the methods for visualising and printing smooth models. These methods work with objects returned by [ADAM](ADAM.md), [ES](ES.md), [CES](CES.md), [SSARIMA](SSARIMA.md), [MSARIMA](MSARIMA.md), [GUM](GUM.md), [SMA](SMA.md), and [OES](OES.md).

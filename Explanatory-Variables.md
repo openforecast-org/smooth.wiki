@@ -1,3 +1,4 @@
+<!--
 ---
 title: Explanatory Variables
 slug: Explanatory-Variables
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, es, ssarima, msarima, ces, gum]
 related: [ADAM, Persistence, Initialisation]
 ---
+-->
 # Explanatory Variables
 
 This page documents how to include external regressors (explanatory variables) in smooth models.

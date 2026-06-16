@@ -1,3 +1,4 @@
+<!--
 ---
 title: ADAM — Augmented Dynamic Adaptive Model
 slug: ADAM
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [AutoADAM, ES, MSARIMA, Model-Specification, Orders-and-Lags, Loss-Functions, Initialisation]
 ---
+-->
 # ADAM - Augmented Dynamic Adaptive Model
 
 ADAM is the primary unified framework in the smooth package, combining ETS (Error-Trend-Seasonal), ARIMA, and regression components into a single state-space model using the Single Source of Error (SSOE) approach.

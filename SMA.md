@@ -1,3 +1,4 @@
+<!--
 ---
 title: SMA — Simple Moving Average
 slug: SMA
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [ADAM]
 ---
+-->
 # SMA - Simple Moving Average
 
 SMA (Simple Moving Average) implements simple moving average in state-space form with automatic order selection. This provides a statistically rigorous foundation for the classic moving average method.

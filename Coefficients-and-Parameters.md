@@ -1,3 +1,4 @@
+<!--
 ---
 title: Coefficients and Parameters
 slug: Coefficients-and-Parameters
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, Model-Estimation, Refitting-and-Reforecasting]
 ---
+-->
 # Coefficients and Parameters
 
 This page documents methods for extracting and analysing model parameters from smooth models.

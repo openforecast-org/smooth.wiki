@@ -1,3 +1,4 @@
+<!--
 ---
 title: AutoADAM — Automatic ADAM Model Selection
 slug: AutoADAM
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [ADAM, Model-Specification, Loss-Functions]
 ---
+-->
 # AutoADAM - Automatic ADAM Model Selection
 
 `AutoADAM` (Python) / `auto.adam()` (R) is the automatic model selection extension of [ADAM](ADAM.md). It estimates models with different configurations and returns the best one based on the selected information criterion.

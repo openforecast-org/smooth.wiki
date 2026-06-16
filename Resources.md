@@ -1,3 +1,4 @@
+<!--
 ---
 title: Academic References and Publications
 slug: Resources
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [Home]
 ---
+-->
 # Academic References and Publications
 
 This page maps each primary function in the smooth package to its underlying published research and reference materials.

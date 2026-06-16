@@ -1,3 +1,4 @@
+<!--
 ---
 title: SSARIMA — State Space ARIMA
 slug: SSARIMA
@@ -6,6 +7,7 @@ status: R-only
 applies_to: [r]
 related: [MSARIMA, ADAM, Orders-and-Lags, Roadmap]
 ---
+-->
 # SSARIMA - State Space ARIMA
 
 SSARIMA (State Space ARIMA) implements ARIMA models using the Single Source of Error (SSOE) state-space framework. This allows for consistent treatment with other smooth package models and proper handling of prediction intervals.

@@ -1,3 +1,4 @@
+<!--
 ---
 title: R vs Python differences
 slug: R-Python-differences
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [Home, Roadmap, ADAM, OM]
 ---
+-->
 # R vs Python differences
 
 This page documents where the R `smooth` package and the Python port

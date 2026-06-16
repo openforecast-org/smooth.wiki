@@ -1,3 +1,4 @@
+<!--
 ---
 title: Initialisation
 slug: Initialisation
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, es]
 related: [ADAM, msdecompose, Persistence]
 ---
+-->
 # Initialisation
 
 This page documents the `initial` parameter and initialisation methods used across smooth models.

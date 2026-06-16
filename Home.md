@@ -1,3 +1,4 @@
+<!--
 ---
 title: smooth Wiki
 slug: Home
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [Glossary, Roadmap, Installation, Resources, R-Python-differences]
 ---
+-->
 
 # smooth Wiki
 

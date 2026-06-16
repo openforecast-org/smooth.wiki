@@ -1,3 +1,4 @@
+<!--
 ---
 title: Model Information Methods
 slug: Model-Information
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, Coefficients-and-Parameters]
 ---
+-->
 # Model Information Methods
 
 This page documents methods for extracting dimensional and scale information from fitted smooth models.

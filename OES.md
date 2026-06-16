@@ -1,3 +1,4 @@
+<!--
 ---
 title: oETS — Occurrence ETS
 slug: OES
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [OM, ADAM]
 ---
+-->
 # oETS - Occurrence ETS
 
 oETS (occurrence ETS) models the probability of demand occurrence for intermittent time series data. It implements the occurrence part of the iETS (intermittent ETS) framework.

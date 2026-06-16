@@ -1,3 +1,4 @@
+<!--
 ---
 title: Fitted Values and Forecasts
 slug: Fitted-Values-and-Forecasts
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, Refitting-and-Reforecasting]
 ---
+-->
 # Fitted Values and Forecasts
 
 This page documents methods for extracting fitted values and generating forecasts from smooth models.

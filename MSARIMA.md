@@ -1,3 +1,4 @@
+<!--
 ---
 title: MSARIMA — Multiple Seasonal ARIMA
 slug: MSARIMA
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [ADAM, SSARIMA, Orders-and-Lags]
 ---
+-->
 # MSARIMA - Multiple Seasonal ARIMA
 
 MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for handling multiple seasonal patterns. It is a wrapper of [ADAM](ADAM.md) that skips zero polynomials, making it substantially faster and more accurate than [SSARIMA](SSARIMA.md) for high-frequency data.

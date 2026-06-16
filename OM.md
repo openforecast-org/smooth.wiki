@@ -1,3 +1,4 @@
+<!--
 ---
 title: OM — Occurrence Model
 slug: OM
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [OES, ADAM, Loss-Functions]
 ---
+-->
 # OM - Occurrence Model
 
 OM models the probability of demand occurrence for intermittent time series. It implements the occurrence part of the iETS framework as a state-space model with a Bernoulli likelihood and one of several link functions. Available in both R (`om()`, `omg()`, `auto.om()`) and Python (`OM`, `OMG`, `AutoOM`).

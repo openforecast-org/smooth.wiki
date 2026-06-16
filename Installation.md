@@ -1,3 +1,4 @@
+<!--
 ---
 title: Installation
 slug: Installation
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [Home, R-Python-differences]
 ---
+-->
 # Installation
 
 ## R

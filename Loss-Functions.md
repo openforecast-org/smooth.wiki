@@ -1,3 +1,4 @@
+<!--
 ---
 title: Loss Functions
 slug: Loss-Functions
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, es, om]
 related: [ADAM, Model-Estimation]
 ---
+-->
 # Loss Functions
 
 This page documents the `loss` parameter used across smooth functions for model estimation.

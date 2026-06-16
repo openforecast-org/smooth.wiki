@@ -1,3 +1,4 @@
+<!--
 ---
 title: Simulation Functions
 slug: Simulation-Functions
@@ -6,6 +7,7 @@ status: R-only
 applies_to: [r]
 related: [ADAM, Roadmap]
 ---
+-->
 # Simulation Functions
 
 The smooth package provides simulation functions for generating synthetic time series data from various state-space models. These are useful for Monte Carlo experiments, model validation, and understanding model behaviour.

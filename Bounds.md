@@ -1,3 +1,4 @@
+<!--
 ---
 title: Bounds
 slug: Bounds
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, es]
 related: [Persistence, ADAM]
 ---
+-->
 # Bounds
 
 This page documents the `bounds` parameter used across smooth functions to control parameter restrictions during estimation.

@@ -1,3 +1,4 @@
+<!--
 ---
 title: ES — Exponential Smoothing
 slug: ES
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [ADAM, Model-Specification, Persistence]
 ---
+-->
 # ES - Exponential Smoothing
 
 ES (Exponential Smoothing) is a wrapper around [ADAM](ADAM.md) that provides a simplified interface for pure ETS (Error-Trend-Seasonal) models without ARIMA components.

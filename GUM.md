@@ -1,3 +1,4 @@
+<!--
 ---
 title: GUM — Generalised Univariate Model
 slug: GUM
@@ -6,6 +7,7 @@ status: R-only
 applies_to: [r]
 related: [ADAM, Orders-and-Lags, Roadmap]
 ---
+-->
 # GUM - Generalised Univariate Model
 
 GUM (Generalised Univariate Model) is a flexible state-space model that allows custom specification of the transition matrix F, measurement vector w, and persistence vector g.

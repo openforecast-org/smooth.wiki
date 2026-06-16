@@ -1,3 +1,4 @@
+<!--
 ---
 title: Persistence (Smoothing Parameters) and phi
 slug: Persistence
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, es, ces, gum]
 related: [ADAM, Bounds, Initialisation]
 ---
+-->
 # Persistence (Smoothing Parameters) and phi
 
 This page documents the `persistence` parameter used in smooth models to control how quickly the model adapts to new observations. This parameter includes smoothing parameters for ETS, AR/MA elements for ARIMA and other parameters for CES/GUM.

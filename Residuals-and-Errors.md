@@ -1,3 +1,4 @@
+<!--
 ---
 title: Residuals, Forecast Errors, and Outliers
 slug: Residuals-and-Errors
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, Coefficients-and-Parameters]
 ---
+-->
 # Residuals, Forecast Errors, and Outliers
 
 This page documents methods for extracting residuals, analysing forecast errors, and handling outliers in smooth models.

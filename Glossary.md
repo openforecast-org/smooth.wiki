@@ -1,3 +1,4 @@
+<!--
 ---
 title: Glossary
 slug: Glossary
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [Home, Model-Specification, Orders-and-Lags, Persistence, Initialisation]
 ---
+-->
 
 # Glossary
 

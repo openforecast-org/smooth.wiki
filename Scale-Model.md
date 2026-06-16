@@ -1,3 +1,4 @@
+<!--
 ---
 title: Scale Model (sm)
 slug: Scale-Model
@@ -6,6 +7,7 @@ status: R-only
 applies_to: [adam]
 related: [ADAM, Roadmap]
 ---
+-->
 # Scale Model (sm)
 
 The `sm()` function creates a model for the scale (variance) of the error term based on a fitted [ADAM](ADAM.md) model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.

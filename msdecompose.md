@@ -1,3 +1,4 @@
+<!--
 ---
 title: msdecompose — Multiple Seasonal Decomposition
 slug: msdecompose
@@ -6,6 +7,7 @@ status: stable
 applies_to: [r, python]
 related: [ADAM, Initialisation]
 ---
+-->
 # msdecompose - Multiple Seasonal Decomposition
 
 `msdecompose` performs classical seasonal decomposition for time series with multiple seasonal patterns. It extends the standard decomposition method to handle multiple seasonal periods simultaneously.

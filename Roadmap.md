@@ -1,3 +1,4 @@
+<!--
 ---
 title: Roadmap
 slug: Roadmap
@@ -6,6 +7,7 @@ status: stable
 applies_to: [python]
 related: [Home, R-Python-differences]
 ---
+-->
 
 # Roadmap
 

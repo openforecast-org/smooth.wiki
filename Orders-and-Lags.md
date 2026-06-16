@@ -1,3 +1,4 @@
+<!--
 ---
 title: Orders and Lags
 slug: Orders-and-Lags
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, ssarima, msarima, gum]
 related: [ADAM, AutoADAM, MSARIMA, SSARIMA, Glossary]
 ---
+-->
 # Orders and Lags
 
 This page documents the `orders` and `lags` parameters used for specifying ARIMA components and seasonal periods in smooth models. This applies to [ADAM](ADAM.md), [SSARIMA](SSARIMA.md), [MSARIMA](MSARIMA.md), and [GUM](GUM.md) models.

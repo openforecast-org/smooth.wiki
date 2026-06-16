@@ -1,3 +1,4 @@
+<!--
 ---
 title: Likelihood, Information Criteria et al.
 slug: Likelihood-and-Information-Criteria
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, AutoADAM, Model-Estimation]
 ---
+-->
 # Likelihood, Information Criteria et al.
 
 This page documents methods for evaluating model fit, comparing models, and assessing forecast accuracy in smooth models.

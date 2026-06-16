@@ -1,3 +1,4 @@
+<!--
 ---
 title: Model Specification
 slug: Model-Specification
@@ -6,6 +7,7 @@ status: stable
 applies_to: [adam, es]
 related: [ADAM, ES, Glossary]
 ---
+-->
 # Model Specification
 
 This page documents the `model` parameter used across smooth functions, along with methods for extracting model type information. This applies to [ADAM](ADAM.md) and [ES](ES.md) models.

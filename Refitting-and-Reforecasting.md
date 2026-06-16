@@ -1,3 +1,4 @@
+<!--
 ---
 title: Refitting and Reforecasting Methods
 slug: Refitting-and-Reforecasting
@@ -6,6 +7,7 @@ status: stable
 applies_to: [all]
 related: [ADAM, Coefficients-and-Parameters, Fitted-Values-and-Forecasts]
 ---
+-->
 # Refitting and Reforecasting Methods
 
 This page documents the methods that propagate **parameter uncertainty**
