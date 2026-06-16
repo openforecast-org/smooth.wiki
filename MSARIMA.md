@@ -10,7 +10,7 @@ related: [ADAM, SSARIMA, Orders-and-Lags]
 -->
 # MSARIMA - Multiple Seasonal ARIMA
 
-MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for handling multiple seasonal patterns. It is a wrapper of [ADAM](ADAM.md) that skips zero polynomials, making it substantially faster and more accurate than [SSARIMA](SSARIMA.md) for high-frequency data.
+MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for handling multiple seasonal patterns. It is a wrapper of [[ADAM]] that skips zero polynomials, making it substantially faster and more accurate than [[SSARIMA]] for high-frequency data.
 
 ## Function signatures
 
@@ -201,7 +201,7 @@ auto.msarima(y, constant=NULL)
 ## AutoMSARIMA — Automatic Order Selection
 
 `AutoMSARIMA` (Python) / `auto.msarima()` (R) automatically selects the best
-ARIMA orders using information criteria. It is a wrapper around [AutoADAM](AutoADAM.md) with
+ARIMA orders using information criteria. It is a wrapper around [[AutoADAM]] with
 `model="NNN"` and `distribution="dnorm"` fixed.
 
 ### Python Usage
@@ -316,7 +316,7 @@ model = MSARIMA(
 )
 ```
 
-See [Orders-and-Lags](Orders-and-Lags.md) for full details.
+See [[Orders-and-Lags]] for full details.
 
 ### Fixed ARMA Parameters (`arma`)
 
@@ -410,14 +410,14 @@ Use MSARIMA (or ADAM) for:
 ## See Also
 
 ### Related Functions
-- [ADAM](ADAM.md) - Unified framework (Python/R)
-- [AutoADAM](AutoADAM.md) - Automatic distribution and ARIMA selection
-- [SSARIMA](SSARIMA.md) - Original State Space ARIMA
-- [ES](ES.md) - Exponential Smoothing
+- [[ADAM]] - Unified framework (Python/R)
+- [[AutoADAM]] - Automatic distribution and ARIMA selection
+- [[SSARIMA]] - Original State Space ARIMA
+- [[ES]] - Exponential Smoothing
 
 ### Parameter Documentation
-- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and lags specification
-- [Loss-Functions](Loss-Functions.md) - Loss function options
-- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
-- [Initialisation](Initialisation.md) - State initialization methods
-- [Bounds](Bounds.md) - Parameter restrictions
+- [[Orders-and-Lags]] - ARIMA orders and lags specification
+- [[Loss-Functions]] - Loss function options
+- [[Explanatory-Variables]] - Using external regressors
+- [[Initialisation]] - State initialization methods
+- [[Bounds]] - Parameter restrictions

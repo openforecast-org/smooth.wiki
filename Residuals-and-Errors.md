@@ -429,7 +429,7 @@ if(length(outliers$id) > 0) {
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [AutoADAM](AutoADAM.md) - Automatic model selection with outlier handling
-- [Visualisation-and-Output](Visualisation-and-Output.md) - Residual plots
-- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Model comparison after outlier treatment
+- [[ADAM]] - Main ADAM function
+- [[AutoADAM]] - Automatic model selection with outlier handling
+- [[Visualisation-and-Output]] - Residual plots
+- [[Likelihood-and-Information-Criteria]] - Model comparison after outlier treatment

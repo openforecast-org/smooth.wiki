@@ -12,7 +12,7 @@ related: [MSARIMA, ADAM, Orders-and-Lags, Roadmap]
 
 SSARIMA (State Space ARIMA) implements ARIMA models using the Single Source of Error (SSOE) state-space framework. This allows for consistent treatment with other smooth package models and proper handling of prediction intervals.
 
-> **R-only.** SSARIMA is not yet ported to Python — see [Roadmap](Roadmap.md). Use [MSARIMA](MSARIMA.md) in Python for a faster, more general ARIMA implementation.
+> **R-only.** SSARIMA is not yet ported to Python — see [[Roadmap]]. Use [[MSARIMA]] in Python for a faster, more general ARIMA implementation.
 
 ## Function signature (R)
 
@@ -40,7 +40,7 @@ The function constructs ARIMA(p,d,q) models and their seasonal extensions SARIMA
 
 ## Mathematical Form
 
-The formulation was first introduced by Hyndman et al. (2008) and extended in Svetunkov (2023); see [References](#references).
+The formulation was first introduced by Hyndman et al. (2008) and extended in Svetunkov (2023); see [[#references|References]].
 
 ## R Usage
 
@@ -82,7 +82,7 @@ auto.ssarima(y, h=12, holdout=TRUE, fast=FALSE)
 
 ## Parameters of SSARIMA
 
-> **R-only.** SSARIMA is not yet ported to Python — see [Roadmap](Roadmap.md). All parameters below are R-side only.
+> **R-only.** SSARIMA is not yet ported to Python — see [[Roadmap]]. All parameters below are R-side only.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -165,7 +165,7 @@ Returns an object of class "adam" containing (R only):
 
 ## Performance Note
 
-For multiple seasonal frequencies, [MSARIMA](MSARIMA.md) is more computationally efficient than SSARIMA. Consider using MSARIMA or [ADAM](ADAM.md) directly for complex seasonal structures.
+For multiple seasonal frequencies, [[MSARIMA]] is more computationally efficient than SSARIMA. Consider using MSARIMA or [[ADAM]] directly for complex seasonal structures.
 
 ## References
 
@@ -179,13 +179,13 @@ For multiple seasonal frequencies, [MSARIMA](MSARIMA.md) is more computationally
 ## See Also
 
 ### Related Functions
-- [ADAM](ADAM.md) - Unified framework (recommended)
-- [MSARIMA](MSARIMA.md) - More efficient for multiple seasonalities
-- [ES](ES.md) - Exponential Smoothing
+- [[ADAM]] - Unified framework (recommended)
+- [[MSARIMA]] - More efficient for multiple seasonalities
+- [[ES]] - Exponential Smoothing
 
 ### Parameter Documentation
-- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and lags specification
-- [Loss-Functions](Loss-Functions.md) - Loss function options
-- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
-- [Initialisation](Initialisation.md) - State initialization methods
-- [Bounds](Bounds.md) - Parameter restrictions
+- [[Orders-and-Lags]] - ARIMA orders and lags specification
+- [[Loss-Functions]] - Loss function options
+- [[Explanatory-Variables]] - Using external regressors
+- [[Initialisation]] - State initialization methods
+- [[Bounds]] - Parameter restrictions

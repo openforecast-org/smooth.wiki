@@ -10,7 +10,7 @@ related: [ADAM, AutoADAM, MSARIMA, SSARIMA, Glossary]
 -->
 # Orders and Lags
 
-This page documents the `orders` and `lags` parameters used for specifying ARIMA components and seasonal periods in smooth models. This applies to [ADAM](ADAM.md), [SSARIMA](SSARIMA.md), [MSARIMA](MSARIMA.md), and [GUM](GUM.md) models.
+This page documents the `orders` and `lags` parameters used for specifying ARIMA components and seasonal periods in smooth models. This applies to [[ADAM]], [[SSARIMA]], [[MSARIMA]], and [[GUM]] models.
 
 ## At a glance
 
@@ -21,7 +21,7 @@ This page documents the `orders` and `lags` parameters used for specifying ARIMA
 | `ar_order` / `i_order` / `ma_order` | Python only; int or list of ints | `0` | Same as the corresponding element inside `orders`. | Python `ADAM`, `AutoADAM`, `MSARIMA`. |
 | `arima_select` | Python only; bool | `False` | Mirrors `orders["select"]` in R. | Python `ADAM`, `AutoADAM`. |
 
-**Precedence in Python**: if both `orders` and any of `ar_order`/`i_order`/`ma_order` are supplied, `orders` wins and the scalars are ignored with a `UserWarning`. See [Glossary](Glossary.md#arima-ar-ma-i-family) for the disambiguation between the lookalike names.
+**Precedence in Python**: if both `orders` and any of `ar_order`/`i_order`/`ma_order` are supplied, `orders` wins and the scalars are ignored with a `UserWarning`. See [[Glossary#arima-ar-ma-i-family]] for the disambiguation between the lookalike names.
 
 
 ## The `lags` Parameter
@@ -46,7 +46,7 @@ model = ADAM(model="AAA", lags=12)
 model = ADAM(model="AAA", lags=[24, 168])
 ```
 
-Both [ADAM](ADAM.md) and [AutoADAM](AutoADAM.md) accept `lags` as either a scalar (`lags=12`) or a list (`lags=[12]`); the scalar form is normalised to a single-element list internally.
+Both [[ADAM]] and [[AutoADAM]] accept `lags` as either a scalar (`lags=12`) or a list (`lags=[12]`); the scalar form is normalised to a single-element list internally.
 
 ### Interpretation
 
@@ -168,7 +168,7 @@ model = ADAM(model="NNN",
 model.fit(y)
 ```
 
-When `orders` is supplied, it takes precedence and the scalar `ar_order` / `i_order` / `ma_order` arguments are **ignored** (a `UserWarning` is emitted). Use `orders` for the full dict-style spec or use the three scalar arguments alone — never both. See [ADAM](ADAM.md) § *ARIMA Components* and [AutoADAM](AutoADAM.md) § *ARIMA orders precedence* for the full rule.
+When `orders` is supplied, it takes precedence and the scalar `ar_order` / `i_order` / `ma_order` arguments are **ignored** (a `UserWarning` is emitted). Use `orders` for the full dict-style spec or use the three scalar arguments alone — never both. See [[ADAM]] § *ARIMA Components* and [[AutoADAM]] § *ARIMA orders precedence* for the full rule.
 
 ### R
 
@@ -299,8 +299,8 @@ For pure ETS models, `orders()` returns zero orders.
 | ES | ETS only | Only `lags` | Only `lags` |
 | MSARIMA | ARIMA | Full `orders` list | `orders` dict |
 | CES | CES | Only `lags` | Only `lags` |
-| SSARIMA | ARIMA | Full `orders` list | — (R-only; see [Roadmap](Roadmap.md)) |
-| GUM | GUM | `orders` = states per lag | — (R-only; see [Roadmap](Roadmap.md)) |
+| SSARIMA | ARIMA | Full `orders` list | — (R-only; see [[Roadmap]]) |
+| GUM | GUM | `orders` = states per lag | — (R-only; see [[Roadmap]]) |
 
 
 ## References
@@ -310,7 +310,7 @@ For pure ETS models, `orders()` returns zero orders.
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [SSARIMA](SSARIMA.md) - State Space ARIMA
-- [MSARIMA](MSARIMA.md) - Multiple Seasonal ARIMA
-- [Model-Specification](Model-Specification.md) - ETS model specification
+- [[ADAM]] - Main ADAM function
+- [[SSARIMA]] - State Space ARIMA
+- [[MSARIMA]] - Multiple Seasonal ARIMA
+- [[Model-Specification]] - ETS model specification

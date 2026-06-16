@@ -12,7 +12,7 @@ related: [ADAM, Orders-and-Lags, Roadmap]
 
 GUM (Generalised Univariate Model) is a flexible state-space model that allows custom specification of the transition matrix F, measurement vector w, and persistence vector g.
 
-> **R-only.** GUM is not yet ported to Python — see [Roadmap](Roadmap.md).
+> **R-only.** GUM is not yet ported to Python — see [[Roadmap]].
 
 ## Function signature (R)
 
@@ -96,7 +96,7 @@ auto.gum(y, type="select")
 
 ## Parameters
 
-> **R-only.** GUM is not yet ported to Python — see [Roadmap](Roadmap.md). All parameters below are R-side only.
+> **R-only.** GUM is not yet ported to Python — see [[Roadmap]]. All parameters below are R-side only.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -220,13 +220,13 @@ Use GUM when:
 ## See Also
 
 ### Related Functions
-- [ADAM](ADAM.md) - Unified framework
-- [CES](CES.md) - Complex Exponential Smoothing
-- [ES](ES.md) - Standard Exponential Smoothing
+- [[ADAM]] - Unified framework
+- [[CES]] - Complex Exponential Smoothing
+- [[ES]] - Standard Exponential Smoothing
 
 ### Parameter Documentation
-- [Orders-and-Lags](Orders-and-Lags.md) - Orders and lags specification
-- [Loss-Functions](Loss-Functions.md) - Loss function options
-- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
-- [Initialisation](Initialisation.md) - State initialization methods
-- [Bounds](Bounds.md) - Parameter restrictions
+- [[Orders-and-Lags]] - Orders and lags specification
+- [[Loss-Functions]] - Loss function options
+- [[Explanatory-Variables]] - Using external regressors
+- [[Initialisation]] - State initialization methods
+- [[Bounds]] - Parameter restrictions

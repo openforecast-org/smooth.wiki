@@ -20,7 +20,7 @@ This page documents the `bounds` parameter used across smooth functions to contr
 | Type | string |
 | Valid values | `"usual"`, `"admissible"`, `"none"` |
 | Default (most functions) | `"usual"` |
-| Default ([CES](CES.md), [SSARIMA](SSARIMA.md), [OM](OM.md) for some occurrences) | `"admissible"` |
+| Default ([[CES]], [[SSARIMA]], [[OM]] for some occurrences) | `"admissible"` |
 | Applies to | R: all forecasting functions. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`. |
 
 ## The bounds Parameter
@@ -217,7 +217,7 @@ The order of parameters in `lb` and `ub` follows:
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [Persistence](Persistence.md) - Smoothing parameters
-- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA order specification
-- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [[ADAM]] - Main ADAM function
+- [[Persistence]] - Smoothing parameters
+- [[Orders-and-Lags]] - ARIMA order specification
+- [[Loss-Functions]] - Loss function options

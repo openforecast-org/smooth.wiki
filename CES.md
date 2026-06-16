@@ -253,7 +253,7 @@ For `AutoCES`, the best fitted CES instance is exposed as `.best_model_` (and `.
 
 ## Relationship to ADAM
 
-CES is mathematically distinct from the ETS family covered by [ADAM](ADAM.md) and [ES](ES.md): the smoothing parameters are complex-valued and the state evolves through a companion-form transition matrix rather than the additive/multiplicative ETS recursion. It still uses the same C++ `adamCore` engine for state-space filtering and forecasting in the Python port (the `_adamCore` pybind module), which is why fitted attributes such as `states` / `transition` line up with the rest of the package.
+CES is mathematically distinct from the ETS family covered by [[ADAM]] and [[ES]]: the smoothing parameters are complex-valued and the state evolves through a companion-form transition matrix rather than the additive/multiplicative ETS recursion. It still uses the same C++ `adamCore` engine for state-space filtering and forecasting in the Python port (the `_adamCore` pybind module), which is why fitted attributes such as `states` / `transition` line up with the rest of the package.
 
 ## References
 
@@ -262,12 +262,12 @@ CES is mathematically distinct from the ETS family covered by [ADAM](ADAM.md) an
 ## See Also
 
 ### Related Functions
-- [ADAM](ADAM.md) - Main unified framework
-- [ES](ES.md) - Traditional Exponential Smoothing
-- [GUM](GUM.md) - Generalised Univariate Model
+- [[ADAM]] - Main unified framework
+- [[ES]] - Traditional Exponential Smoothing
+- [[GUM]] - Generalised Univariate Model
 
 ### Parameter Documentation
-- [Loss-Functions](Loss-Functions.md) - Loss function options
-- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
-- [Initialisation](Initialisation.md) - State initialisation methods
-- [Bounds](Bounds.md) - Parameter restrictions
+- [[Loss-Functions]] - Loss function options
+- [[Explanatory-Variables]] - Using external regressors
+- [[Initialisation]] - State initialisation methods
+- [[Bounds]] - Parameter restrictions

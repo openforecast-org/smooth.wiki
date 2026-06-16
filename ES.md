@@ -10,7 +10,7 @@ related: [ADAM, Model-Specification, Persistence]
 -->
 # ES - Exponential Smoothing
 
-ES (Exponential Smoothing) is a wrapper around [ADAM](ADAM.md) that provides a simplified interface for pure ETS (Error-Trend-Seasonal) models without ARIMA components.
+ES (Exponential Smoothing) is a wrapper around [[ADAM]] that provides a simplified interface for pure ETS (Error-Trend-Seasonal) models without ARIMA components.
 
 ## Function signatures
 
@@ -55,7 +55,7 @@ class ES(ADAM):
     ) -> None: ...
 ```
 
-ES rejects ADAM-only kwargs (`ar_order`, `i_order`, `ma_order`, `orders`, `arima_select`, `constant`, `ets`) with a `ValueError`. Use [ADAM](ADAM.md) for models with ARIMA components or a constant term.
+ES rejects ADAM-only kwargs (`ar_order`, `i_order`, `ma_order`, `orders`, `arima_select`, `constant`, `ets`) with a `ValueError`. Use [[ADAM]] for models with ARIMA components or a constant term.
 
 ## Overview
 
@@ -64,7 +64,7 @@ The ES class implements the classical taxonomy of 30 ETS models in Single Source
 ES always uses the conventional ETS formulation (Hyndman et al. 2008) — the `ets` parameter is not exposed. If you need the `"adam"` ETS reformulation, use `ADAM(ets="adam")` directly.
 
 ## Mathematical Form
-See [ADAM](ADAM.md) for more details.
+See [[ADAM]] for more details.
 
 ## Model Taxonomy
 
@@ -80,7 +80,7 @@ All 30 ETS models are supported:
 
 ## Model Specification
 
-See [ADAM](ADAM.md) for more details.
+See [[ADAM]] for more details.
 
 
 ## Python Usage
@@ -184,7 +184,7 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 | `loss` | `loss_` | character | str | Loss function used |
 | `scale` | `scale` or `sigma` | numeric | float | Scale parameter |
 
-See [ADAM](ADAM.md) for complete list of fitted attributes.
+See [[ADAM]] for complete list of fitted attributes.
 
 ## Relationship to ADAM
 
@@ -193,7 +193,7 @@ ES is a simplified interface to ADAM with:
 - Normal distribution for errors (`distribution="dnorm"`)
 - Focus on pure ETS models
 
-For models combining ETS and ARIMA, use [ADAM](ADAM.md) directly.
+For models combining ETS and ARIMA, use [[ADAM]] directly.
 
 ## References
 
@@ -204,13 +204,13 @@ For models combining ETS and ARIMA, use [ADAM](ADAM.md) directly.
 ## See Also
 
 ### Related Functions
-- [ADAM](ADAM.md) - Full ADAM model with ARIMA support
-- [CES](CES.md) - Complex Exponential Smoothing
-- [SMA](SMA.md) - Simple Moving Average
+- [[ADAM]] - Full ADAM model with ARIMA support
+- [[CES]] - Complex Exponential Smoothing
+- [[SMA]] - Simple Moving Average
 
 ### Parameter Documentation
-- [Model-Specification](Model-Specification.md) - Model string notation and selection
-- [Loss-Functions](Loss-Functions.md) - Loss function options
-- [Initialisation](Initialisation.md) - State initialization methods
-- [Persistence](Persistence.md) - Smoothing parameters
-- [Bounds](Bounds.md) - Parameter restrictions
+- [[Model-Specification]] - Model string notation and selection
+- [[Loss-Functions]] - Loss function options
+- [[Initialisation]] - State initialization methods
+- [[Persistence]] - Smoothing parameters
+- [[Bounds]] - Parameter restrictions

@@ -125,7 +125,7 @@ Where:
 - **Multiple Seasonality**: Supports multiple seasonal periods (e.g., daily + weekly)
 - **Automatic Selection**: Branch & Bound algorithm for efficient model selection
 - **Flexible Distributions**: Normal, Laplace, Gamma, Log-Normal, Inverse Gaussian, S, Generalized Normal
-- **Intermittent Demand**: Built-in occurrence models for sparse data (see [OM](OM.md))
+- **Intermittent Demand**: Built-in occurrence models for sparse data (see [[OM]])
 - **External Regressors**: Include covariates with adaptive or fixed coefficients
 
 ## Model Specification
@@ -174,7 +174,7 @@ model.fit(y)
 
 #### Precedence between `orders` and `ar_order` / `i_order` / `ma_order`
 
-`ADAM` (and [AutoADAM](AutoADAM.md)) resolves the ARIMA-order arguments with a single precedence rule:
+`ADAM` (and [[AutoADAM]]) resolves the ARIMA-order arguments with a single precedence rule:
 
 1. **`orders` (dict) wins.** When supplied, the scalar `ar_order` / `i_order` / `ma_order` parameters are **ignored** and a `UserWarning` is emitted to flag the conflict.
 2. **Otherwise, the scalar triplet is used** when any of `ar_order` / `i_order` / `ma_order` has a non-zero value. In `ADAM` these are treated as fixed orders.
@@ -384,7 +384,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 |-----------|----------|---------------|---------|-------------|
 | `model` | character/vector | str/List[str] | "ZXZ" | Model specification string or list |
 | `lags` | numeric vector | int/List[int]/None | `frequency(y)` | Seasonal period(s) |
-| `orders` | list | Dict[str, Any]/None | NULL/None | ARIMA orders; Python also accepts dict (see [Orders-and-Lags](Orders-and-Lags.md)) |
+| `orders` | list | Dict[str, Any]/None | NULL/None | ARIMA orders; Python also accepts dict (see [[Orders-and-Lags]]) |
 | `ar_order` | - | int/List[int] | 0 | AR order(s); Python-preferred alternative to `orders` |
 | `i_order` | - | int/List[int] | 0 | Integration order(s); Python-preferred alternative to `orders` |
 | `ma_order` | - | int/List[int] | 0 | MA order(s); Python-preferred alternative to `orders` |
@@ -440,7 +440,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | - | `fit()` result | - | NDArray | Fits the model to the provided data |
 | `forecast` | `predict()` result | vector | NDArray | Point forecast for h steps ahead |
 
-Read more in [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md).
+Read more in [[Fitted-Values-and-Forecasts]].
 
 ## Fitted Attributes
 
@@ -508,7 +508,7 @@ Read more in [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md).
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `B` | `coef` or `b_value` | vector | NDArray | Vector of all estimated parameters |
-| `occurrence` | - | OM/OMG object | - | Fitted occurrence model for intermittent demand; see [OM](OM.md) |
+| `occurrence` | - | OM/OMG object | - | Fitted occurrence model for intermittent demand; see [[OM]] |
 | `formula` | - | formula | - | Formula for explanatory variables |
 | `profile` | `profile` | matrix | Any | Profile matrix used in construction |
 | `profileInitial` | - | matrix | - | Initial profile matrix |
@@ -613,17 +613,17 @@ model.scale  # or model.sigma
 ## See Also
 
 ### Related Functions
-- [ES](ES.md) - ETS wrapper of ADAM
-- [CES](CES.md) - Complex Exponential Smoothing
-- [SSARIMA](SSARIMA.md) - State Space ARIMA
-- [MSARIMA](MSARIMA.md) - Multiple Seasonal ARIMA
+- [[ES]] - ETS wrapper of ADAM
+- [[CES]] - Complex Exponential Smoothing
+- [[SSARIMA]] - State Space ARIMA
+- [[MSARIMA]] - Multiple Seasonal ARIMA
 
 ### Parameter Documentation
-- [Model-Specification](Model-Specification.md) - Model string notation and selection
-- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and seasonal lags
-- [Loss-Functions](Loss-Functions.md) - Loss function options
-- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
-- [Initialisation](Initialisation.md) - State initialization methods
-- [Persistence](Persistence.md) - Smoothing parameters
-- [Bounds](Bounds.md) - Parameter restrictions
-- [OM](OM.md) - Occurrence Model for intermittent demand
+- [[Model-Specification]] - Model string notation and selection
+- [[Orders-and-Lags]] - ARIMA orders and seasonal lags
+- [[Loss-Functions]] - Loss function options
+- [[Explanatory-Variables]] - Using external regressors
+- [[Initialisation]] - State initialization methods
+- [[Persistence]] - Smoothing parameters
+- [[Bounds]] - Parameter restrictions
+- [[OM]] - Occurrence Model for intermittent demand

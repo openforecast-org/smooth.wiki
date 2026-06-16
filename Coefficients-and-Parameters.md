@@ -127,7 +127,7 @@ model.confint(parm=["alpha", "beta"])
 
 > **Python occurrence models**: `confint()` is **not yet available** for `OM` / `OMG`
 > (the cumulative-logistic occurrence distribution is unsupported in the Fisher
-> Information path) — see [OM](OM.md).
+> Information path) — see [[OM]].
 
 ## vcov()
 
@@ -230,7 +230,7 @@ isnan(FI)` in a row), but fires rarely with the relative-step rule.
 
 When the analytical FI is undeterminable (e.g. a non-PSD Hessian),
 `vcov(bootstrap=True)` provides the alternative — see
-[coefbootstrap()](#coefbootstrap) below.
+[[#coefbootstrap|coefbootstrap()]] below.
 
 ## coefbootstrap()
 
@@ -331,7 +331,7 @@ R returns an object of class `"bootstrap"`; Python returns a `BootstrapResult` d
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) - Fitted values, forecasts and simulation
-- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - Parameter uncertainty analysis
-- [Visualisation-and-Output](Visualisation-and-Output.md) - Plotting forecasts
+- [[ADAM]] - Main ADAM function
+- [[Fitted-Values-and-Forecasts]] - Fitted values, forecasts and simulation
+- [[Refitting-and-Reforecasting]] - Parameter uncertainty analysis
+- [[Visualisation-and-Output]] - Plotting forecasts

@@ -10,7 +10,7 @@ related: [ADAM, ES, Glossary]
 -->
 # Model Specification
 
-This page documents the `model` parameter used across smooth functions, along with methods for extracting model type information. This applies to [ADAM](ADAM.md) and [ES](ES.md) models.
+This page documents the `model` parameter used across smooth functions, along with methods for extracting model type information. This applies to [[ADAM]] and [[ES]] models.
 
 ## At a glance
 
@@ -106,7 +106,7 @@ model2 <- adam(y2, model=model1)  # Same structure, re-estimated on new data
 | Model string | Yes | Yes |
 | Selection codes (Z, X, Y, F, P, S, C) | Yes | Yes |
 | Model vector | Yes | Yes (as list) |
-| Reuse previous model | Yes | Not supported (see [Roadmap](Roadmap.md)) |
+| Reuse previous model | Yes | Not supported (see [[Roadmap]]) |
 
 
 ## Guidelines for Model Selection
@@ -271,7 +271,7 @@ m.fit(y)
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [ES](ES.md) - Exponential Smoothing wrapper
-- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and seasonal lags
-- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Model selection criteria
+- [[ADAM]] - Main ADAM function
+- [[ES]] - Exponential Smoothing wrapper
+- [[Orders-and-Lags]] - ARIMA orders and seasonal lags
+- [[Likelihood-and-Information-Criteria]] - Model selection criteria

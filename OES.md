@@ -12,9 +12,9 @@ related: [OM, ADAM]
 
 oETS (occurrence ETS) models the probability of demand occurrence for intermittent time series data. It implements the occurrence part of the iETS (intermittent ETS) framework.
 
-> **Note**: `oes()` is an **ETS-only wrapper** of `om()`. It disables ARIMA, formula, and some advanced options, providing a lightweight interface for pure ETS occurrence models. For the full feature set (ARIMA, regressors, auto-selection), use `om()` in R or the `OM` / `OMG` / `AutoOM` classes in Python — see [OM](OM.md).
+> **Note**: `oes()` is an **ETS-only wrapper** of `om()`. It disables ARIMA, formula, and some advanced options, providing a lightweight interface for pure ETS occurrence models. For the full feature set (ARIMA, regressors, auto-selection), use `om()` in R or the `OM` / `OMG` / `AutoOM` classes in Python — see [[OM]].
 
-> **Python**: Use `OM`, `OMG`, and `AutoOM` (see [OM](OM.md)).
+> **Python**: Use `OM`, `OMG`, and `AutoOM` (see [[OM]]).
 
 > **Note**: iETS refers to the full model for demand sizes and demand occurrence. oETS refers to the occurrence part only.
 
@@ -30,7 +30,7 @@ oETS models the probability of non-zero demand using ETS-style state-space model
 
 ## Mathematical Framework
 
-See [OM](OM.md#mathematical-framework) for the complete mathematical framework, including the full iETS decomposition (`y_t = o_t × z_t`), latent-variable state equations, per-subtype link formulas, and model variants (oETS, oARIMA, oETSX, oARIMAX).
+See [[OM#mathematical-framework]] for the complete mathematical framework, including the full iETS decomposition (`y_t = o_t × z_t`), latent-variable state equations, per-subtype link formulas, and model variants (oETS, oARIMA, oETSX, oARIMAX).
 
 ## R Usage
 
@@ -106,7 +106,7 @@ adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
 
 ## Parameters
 
-`oes()` accepts an ETS-only subset of `om()` parameters. For the full parameter list see [OM](OM.md).
+`oes()` accepts an ETS-only subset of `om()` parameters. For the full parameter list see [[OM]].
 
 | Parameter | Type (R) | Default | Description |
 |-----------|----------|---------|-------------|
@@ -125,11 +125,11 @@ Parameters **not** available in `oes()` (use `om()` instead): `orders`, `formula
 
 ## Model Notation
 
-See [OM](OM.md#iets-full-model-notation) for the full `iETS(E,T,S)_X(...)` notation and occurrence-only `oETS` / `oARIMA` naming.
+See [[OM#iets-full-model-notation]] for the full `iETS(E,T,S)_X(...)` notation and occurrence-only `oETS` / `oARIMA` naming.
 
 ## Output
 
-`oes()` returns an object of class `c("om","adam","smooth")` (R). Because `oes()` delegates to `om()`, the output structure is identical to that of `om()`. See [OM](OM.md) for the full attribute list.
+`oes()` returns an object of class `c("om","adam","smooth")` (R). Because `oes()` delegates to `om()`, the output structure is identical to that of `om()`. See [[OM]] for the full attribute list.
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|
@@ -152,6 +152,6 @@ See [OM](OM.md#iets-full-model-notation) for the full `iETS(E,T,S)_X(...)` notat
 
 ## See Also
 
-- [OM](OM.md) — full occurrence model documentation (OM, OMG, AutoOM; R and Python)
-- [ADAM](ADAM.md) — unified framework combining occurrence and demand sizes
-- [ES](ES.md) — standard Exponential Smoothing
+- [[OM]] — full occurrence model documentation (OM, OMG, AutoOM; R and Python)
+- [[ADAM]] — unified framework combining occurrence and demand sizes
+- [[ES]] — standard Exponential Smoothing

@@ -12,9 +12,9 @@ related: [ADAM, Coefficients-and-Parameters, Fitted-Values-and-Forecasts]
 
 This page documents the methods that propagate **parameter uncertainty**
 into the fitted values and forecasts. They sit on top of
-[ADAM](ADAM.md)'s state-space machinery and feed the
+[[ADAM]]'s state-space machinery and feed the
 `interval="complete"` / `interval="confidence"` branches of
-[Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md).
+[[Fitted-Values-and-Forecasts]].
 
 The same C++ kernel (`adamCore::reapply` and `adamCore::reforecast`)
 is called from both languages, so the per-replicate trajectories are
@@ -27,7 +27,7 @@ same limits.
 ## reapply()
 
 Resamples the model's parameter vector from the multivariate normal
-implied by [Coefficients-and-Parameters](Coefficients-and-Parameters.md)'s `vcov()`, clips each draw
+implied by [[Coefficients-and-Parameters]]'s `vcov()`, clips each draw
 to the admissible region, and re-runs the in-sample ADAM kernel once
 per draw. The result is a bundle of `nsim` refitted paths plus the
 per-draw state-space matrices used downstream by `reforecast()`.
@@ -72,7 +72,7 @@ refitted.profile           # np.ndarray    (c, L, nsim)
 |-----------|----------|---------------|----------------------|-------------|
 | `object` | adam | `ADAM` (`self`) | – | Fitted ADAM model |
 | `nsim` | integer | `int` | 1000 / 1000 | Number of parameter draws |
-| `bootstrap` | logical | `bool` | FALSE / False | Use [Coefficients-and-Parameters](Coefficients-and-Parameters.md)'s `coefbootstrap()` for the covariance matrix instead of the inverse Fisher information |
+| `bootstrap` | logical | `bool` | FALSE / False | Use [[Coefficients-and-Parameters]]'s `coefbootstrap()` for the covariance matrix instead of the inverse Fisher information |
 | `heuristics` | numeric | `float` | NULL / None | Heuristic proportion for diagonal-only covariance (`vcov = diag(|coef|*heuristics)`) |
 | `seed` | – | `int` | – / None | RNG seed for reproducible draws (Python only — R uses the global RNG) |
 | `...` | – | `**vcov_kwargs` | – | Other parameters forwarded to `vcov()` (`step_size`, bootstrap kwargs) |
@@ -235,7 +235,7 @@ The R object has S3 classes `c("adam.forecast", "smooth.forecast",
 "forecast")`; the Python object is a `ReforecastResult` dataclass with
 a `to_forecast_result()` helper that projects onto the standard
 `ForecastResult` shape used elsewhere in
-[Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md).
+[[Fitted-Values-and-Forecasts]].
 
 | Field | Type (R) | Type (Python) | Shape | Description |
 |-------|----------|---------------|-------|-------------|
@@ -365,11 +365,11 @@ Use `interval="complete"` (or `reforecast()` directly) when:
 
 ## See Also
 
-- [ADAM](ADAM.md) — Main ADAM function
-- [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) — Standard forecast methods and the
+- [[ADAM]] — Main ADAM function
+- [[Fitted-Values-and-Forecasts]] — Standard forecast methods and the
   full table of `interval=` options
-- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) — `vcov()`, `coefbootstrap()` (the
+- [[Coefficients-and-Parameters]] — `vcov()`, `coefbootstrap()` (the
   covariance sources sampled by `reapply()`)
-- [Simulation-Functions](Simulation-Functions.md) — Pure simulation (no parameter resampling)
-- [Scale-Model](Scale-Model.md) — Heteroscedasticity (separate from parameter
+- [[Simulation-Functions]] — Pure simulation (no parameter resampling)
+- [[Scale-Model]] — Heteroscedasticity (separate from parameter
   uncertainty)

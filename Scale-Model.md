@@ -10,7 +10,7 @@ related: [ADAM, Roadmap]
 -->
 # Scale Model (sm)
 
-The `sm()` function creates a model for the scale (variance) of the error term based on a fitted [ADAM](ADAM.md) model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.
+The `sm()` function creates a model for the scale (variance) of the error term based on a fitted [[ADAM]] model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.
 
 > **Note**: The scale model currently only works with models estimated via maximum likelihood (`loss="likelihood"`).
 
@@ -88,7 +88,7 @@ extractScale(mergedModel)
 
 ## Parameters
 
-> **R-only.** `sm()` is not yet ported to Python — see [Roadmap](Roadmap.md). All parameters below are R-side only.
+> **R-only.** `sm()` is not yet ported to Python — see [[Roadmap]]. All parameters below are R-side only.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -233,7 +233,7 @@ scaleModel
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - Uncertainty analysis
-- [Model-Information](Model-Information.md) - Extracting model components
-- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Model comparison
+- [[ADAM]] - Main ADAM function
+- [[Refitting-and-Reforecasting]] - Uncertainty analysis
+- [[Model-Information]] - Extracting model components
+- [[Likelihood-and-Information-Criteria]] - Model comparison

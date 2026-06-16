@@ -291,7 +291,7 @@ model.initial_states_  # Initial state values
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [ES](ES.md) - Exponential Smoothing
-- [Persistence](Persistence.md) - Smoothing parameters
-- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Extracting estimated parameters
+- [[ADAM]] - Main ADAM function
+- [[ES]] - Exponential Smoothing
+- [[Persistence]] - Smoothing parameters
+- [[Coefficients-and-Parameters]] - Extracting estimated parameters

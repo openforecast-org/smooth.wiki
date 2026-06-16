@@ -212,7 +212,7 @@ See `greybox::measured` for the full list.
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [AutoADAM](AutoADAM.md) - Automatic model selection
-- [Residuals-and-Errors](Residuals-and-Errors.md) - Forecast error analysis
-- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Parameter extraction
+- [[ADAM]] - Main ADAM function
+- [[AutoADAM]] - Automatic model selection
+- [[Residuals-and-Errors]] - Forecast error analysis
+- [[Coefficients-and-Parameters]] - Parameter extraction

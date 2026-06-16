@@ -53,7 +53,7 @@ This is equivalent to an AR(n) process, allowing proper parameter estimation and
 
 Note that the forecast from the SMA in the state space is not a straight line! It is a multistep conditional expectation from the respective AR(n) model with provided parameters. See Svetunkov & Petropoulos (2018) for more details.
 
-**How it works (both R and Python).** SMA(m) is implemented as a thin wrapper over [ADAM](ADAM.md) with `model="NNN"`, an AR(m) component, and every AR coefficient hard-fixed at `1/m`. Because of this it inherits the full ADAM machinery — recursive multi-step forecasts, proper forecast variance, prediction intervals, and residual diagnostics. When the order is left unspecified it is selected automatically by an information criterion (a fast modified ternary search by default, or an exhaustive scan). In Python this is the `SMA` class (`from smooth import SMA`), which subclasses `ADAM` and therefore exposes the same `fit()` / `predict()` / diagnostics surface.
+**How it works (both R and Python).** SMA(m) is implemented as a thin wrapper over [[ADAM]] with `model="NNN"`, an AR(m) component, and every AR coefficient hard-fixed at `1/m`. Because of this it inherits the full ADAM machinery — recursive multi-step forecasts, proper forecast variance, prediction intervals, and residual diagnostics. When the order is left unspecified it is selected automatically by an information criterion (a fast modified ternary search by default, or an exhaustive scan). In Python this is the `SMA` class (`from smooth import SMA`), which subclasses `ADAM` and therefore exposes the same `fit()` / `predict()` / diagnostics surface.
 
 ## R Usage
 
@@ -313,11 +313,11 @@ SMA is appropriate when:
 - You need proper uncertainty quantification
 - The series has no clear trend or seasonality
 
-For trend or seasonal data, consider [ES](ES.md) or [ADAM](ADAM.md).
+For trend or seasonal data, consider [[ES]] or [[ADAM]].
 
 ## Python
 
-SMA is available in Python via the `SMA` class — see [Python Usage](#python-usage) above.
+SMA is available in Python via the `SMA` class — see [[#python-usage|Python Usage]] above.
 It mirrors the R `sma()` function, including automatic order selection, multi-step
 forecasts, and prediction intervals. Unlike `pandas`' `y.rolling(window=n).mean()`
 (which only smooths in-sample), `SMA` produces proper recursive forecasts and
@@ -338,6 +338,6 @@ fc = model.predict(h=12)
 
 ## See Also
 
-- [ES](ES.md) - Exponential Smoothing
-- [ADAM](ADAM.md) - Unified framework
-- [MSARIMA](MSARIMA.md) - ARIMA models
+- [[ES]] - Exponential Smoothing
+- [[ADAM]] - Unified framework
+- [[MSARIMA]] - ARIMA models

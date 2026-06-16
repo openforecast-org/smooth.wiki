@@ -18,7 +18,7 @@ This page documents how to include external regressors (explanatory variables) i
 |---|---|---|---|---|
 | `formula` (R) | formula | `NULL` | Any R `y ~ x1 + x2 + …` (no intercept term — the level state acts as the intercept). | R `adam`, `auto.adam`, `om`, `omg`. |
 | `xreg` (R) | matrix or data.frame | `NULL` | Numeric columns aligned with `y`. | R `es`, `ces`, `msarima`, `ssarima`, `gum`. |
-| `X` (Python) | `np.ndarray` of shape `(n, p)`, or `pd.DataFrame` | `None` (pass at `.fit(y, X)` and again at `.predict(h, X)`) | Numeric features. Drop any intercept column (e.g. from `greybox.formula()`). | Python `ADAM` (other classes: see [Roadmap](Roadmap.md)). |
+| `X` (Python) | `np.ndarray` of shape `(n, p)`, or `pd.DataFrame` | `None` (pass at `.fit(y, X)` and again at `.predict(h, X)`) | Numeric features. Drop any intercept column (e.g. from `greybox.formula()`). | Python `ADAM` (other classes: see [[Roadmap]]). |
 | `regressors` | string | `"use"` | `"use"`, `"select"`, `"adapt"` (`"integrate"` is GUM-only). | All functions that accept regressors. |
 | `initialX` (R) / `initial_X` (Python) | numeric vector | `NULL` / `None` | Initial regressor coefficients. | R: `es`, `ces`, `msarima`, `ssarima`, `gum`. Python: `ES`, `MSARIMA`, `AutoMSARIMA`. |
 
@@ -318,7 +318,7 @@ If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to
 | SSARIMA (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"` |
 | GUM (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"`, `"integrate"` |
 
-Cells marked "Roadmap" reference [Roadmap](Roadmap.md): the function is implemented in Python but external regressors are not yet wired through. Cells marked "—" mean the surface does not exist on that function.
+Cells marked "Roadmap" reference [[Roadmap]]: the function is implemented in Python but external regressors are not yet wired through. Cells marked "—" mean the surface does not exist on that function.
 
 ### GUM Special Option
 
@@ -340,7 +340,7 @@ GUM supports an additional `regressors="integrate"` option, which applies integr
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [Loss-Functions](Loss-Functions.md) - Including LASSO/RIDGE regularization
-- [Initialisation](Initialisation.md) - Setting initial values for regressors
-- [Model-Information](Model-Information.md) - Extracting model components
+- [[ADAM]] - Main ADAM function
+- [[Loss-Functions]] - Including LASSO/RIDGE regularization
+- [[Initialisation]] - Setting initial values for regressors
+- [[Model-Information]] - Extracting model components

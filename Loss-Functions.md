@@ -19,7 +19,7 @@ This page documents the `loss` parameter used across smooth functions for model 
 | Argument name | `loss` |
 | Type | string, or user-supplied callable `(actual, fitted, B) -> scalar` |
 | Valid strings (R / Python ADAM) | `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"`, `"MSEh"`, `"TMSE"`, `"GTMSE"`, `"MSCE"`, `"GPL"` plus absolute / half-moment analogues (`"MAEh"`, `"HAMh"`, `"TMAE"`, `"THAM"`, `"GTMAE"`, `"GTHAM"`, `"MACE"`, `"CHAM"`) |
-| Valid strings ([OM](OM.md) / OMG) | Single-step subset only: `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"` + custom callable |
+| Valid strings ([[OM]] / OMG) | Single-step subset only: `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"` + custom callable |
 | Default | `"likelihood"` |
 | Companion arguments | R: `lambda` (LASSO/RIDGE weight), `h` (horizon for multi-step). Python: `reg_lambda` / `lambda_param` (LASSO/RIDGE), `loss_horizon` or `h` |
 | Applies to | R: `adam`, `auto.adam`, `es`, `ces`, `msarima`, `ssarima`, `gum`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
@@ -64,7 +64,7 @@ model = ADAM(model="AAA", lags=12, loss="MSE")
 | `"LASSO"` | L1 regularization | Shrink parameters toward zero, variable selection |
 | `"RIDGE"` | L2 regularization | Shrink parameters, prevent overfitting |
 
-See Pritularga et al. (2023) under [References](#references) for what LASSO/RIDGE mean in a dynamic-model context.
+See Pritularga et al. (2023) under [[#references|References]] for what LASSO/RIDGE mean in a dynamic-model context.
 
 When using LASSO/RIDGE, the `lambda` parameter controls regularization strength and can be passed via `...`:
 
@@ -141,7 +141,7 @@ model = ADAM(model="AAA", lags=12, loss=custom_loss)
 ```
 
 The same `(actual, fitted, B) → scalar` callable interface is accepted
-by [OM](OM.md) / [OMG](OM.md#omg-general-occurrence-model) / `om()` / `omg()`. In an occurrence model
+by [[OM]] / [[OM#omg-general-occurrence-model|OMG]] / `om()` / `omg()`. In an occurrence model
 context, `actual` is the binary 0/1 indicator and `fitted` is the
 predicted probability `p_t ∈ (0, 1)`.
 
@@ -223,6 +223,6 @@ others use the probability-scale residual `ot - p_combined`.
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Information criteria for model selection
-- [Explanatory-Variables](Explanatory-Variables.md) - Using regressors with regularization
+- [[ADAM]] - Main ADAM function
+- [[Likelihood-and-Information-Criteria]] - Information criteria for model selection
+- [[Explanatory-Variables]] - Using regressors with regularization

@@ -12,7 +12,7 @@ related: [ADAM, Roadmap]
 
 The smooth package provides simulation functions for generating synthetic time series data from various state-space models. These are useful for Monte Carlo experiments, model validation, and understanding model behaviour.
 
-> **R-only.** The entire `sim.*` family is not yet ported to Python — see [Roadmap](Roadmap.md).
+> **R-only.** The entire `sim.*` family is not yet ported to Python — see [[Roadmap]].
 
 ## Overview
 
@@ -542,11 +542,11 @@ For SSARIMA, bounds ensure stability and stationarity when set to "admissible".
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [ES](ES.md) - Exponential Smoothing
-- [CES](CES.md) - Complex Exponential Smoothing
-- [SSARIMA](SSARIMA.md) - State Space ARIMA
-- [GUM](GUM.md) - Generalised Univariate Model
-- [SMA](SMA.md) - Simple Moving Average
-- [OES](OES.md) - Occurrence ETS
-- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - reapply() and reforecast()
+- [[ADAM]] - Main ADAM function
+- [[ES]] - Exponential Smoothing
+- [[CES]] - Complex Exponential Smoothing
+- [[SSARIMA]] - State Space ARIMA
+- [[GUM]] - Generalised Univariate Model
+- [[SMA]] - Simple Moving Average
+- [[OES]] - Occurrence ETS
+- [[Refitting-and-Reforecasting]] - reapply() and reforecast()

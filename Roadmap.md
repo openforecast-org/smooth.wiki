@@ -21,15 +21,15 @@ Status legend:
 | Partial | Exists in Python but missing features compared to R. |
 | Not planned | No plan to port. |
 
-For the runtime-numerical comparison between R and Python on already-implemented functionality, see [R-Python-differences](R-Python-differences.md).
+For the runtime-numerical comparison between R and Python on already-implemented functionality, see [[R-Python-differences]].
 
 ## Functions not yet in Python
 
 | Function | R name | Python | Status | Notes |
 |---|---|---|---|---|
-| Generalised Univariate Model | `gum()` | — | Planned | Whole function. See [GUM](GUM.md). |
-| State Space ARIMA | `ssarima()` | — | Planned | Whole function. See [SSARIMA](SSARIMA.md). The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
-| Scale model | `sm()`, `implant()` | — | Planned | Heteroscedasticity modelling for ADAM. See [Scale-Model](Scale-Model.md). |
+| Generalised Univariate Model | `gum()` | — | Planned | Whole function. See [[GUM]]. |
+| State Space ARIMA | `ssarima()` | — | Planned | Whole function. See [[SSARIMA]]. The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
+| Scale model | `sm()`, `implant()` | — | Planned | Heteroscedasticity modelling for ADAM. See [[Scale-Model]]. |
 
 ## Simulation functions
 
@@ -45,7 +45,7 @@ The entire `sim.*` family is R-only at present.
 | Occurrence simulation | `sim.oes()` | — | Planned |
 | Generic simulation | `simulate()` method | — | Planned |
 
-See [Simulation-Functions](Simulation-Functions.md) for the R-side documentation.
+See [[Simulation-Functions]] for the R-side documentation.
 
 ## Methods missing in Python
 
@@ -76,6 +76,6 @@ A page in this wiki should describe what **is** implemented. If you find a `TBA`
 
 ## See also
 
-- [Home](Home.md)
-- [R-Python-differences](R-Python-differences.md) — numerical-parity status between the two implementations
-- [Glossary](Glossary.md) — terminology used across the wiki
+- [[Home]]
+- [[R-Python-differences]] — numerical-parity status between the two implementations
+- [[Glossary]] — terminology used across the wiki

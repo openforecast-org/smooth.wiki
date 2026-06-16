@@ -17,13 +17,13 @@ This page documents the estimation parameters shared across ADAM and related fun
 | Argument | Type | Default | Valid values | Applies to |
 |---|---|---|---|---|
 | `ic` | string | `"AICc"` | `"AIC"`, `"AICc"`, `"BIC"`, `"BICc"` | All forecasting functions. |
-| `bounds` | string | `"usual"` (CES/SSARIMA: `"admissible"`) | See [Bounds](Bounds.md). | All forecasting functions. |
+| `bounds` | string | `"usual"` (CES/SSARIMA: `"admissible"`) | See [[Bounds]]. | All forecasting functions. |
 | `silent` (R) / `verbose` (Python) | logical / int | R: `TRUE`. Python: `0`. | R: `TRUE`/`FALSE`. Python: 0–3. | All forecasting functions. |
 | `FI` (R only) | logical | `FALSE` | `TRUE`/`FALSE` | R `adam`, `om`, `omg`. Python computes the FD-Hessian inside `vcov()` automatically. |
 | `stepSize` (R) / `step_size` (Python) | numeric | `~1.22e-4` (= ε^(1/4)) | Positive float. | FI / vcov calculation. |
 | `nIterations` (R) / `n_iterations` (Python) | int | `2` | Positive int. | Backcasting refinement loops. |
 | `smoother` | string | `"global"` | `"global"`, `"lowess"`, `"ma"`, `"supsmu"` (R-only) | `adam` / `ADAM`, used by `msdecompose`. |
-| NLopt options | R: `...`. Python: `nlopt_kargs` dict. | Algorithm-specific. | See [NLopt Optimizer Parameters](#nlopt-optimizer-parameters) below. | All. |
+| NLopt options | R: `...`. Python: `nlopt_kargs` dict. | Algorithm-specific. | See [[#nlopt-optimizer-parameters|NLopt Optimizer Parameters]] below. | All. |
 
 ## NLopt Optimizer Parameters
 
@@ -137,7 +137,7 @@ model = ADAM(model="AAN",
 model.fit(y)
 ```
 
-See [Bounds](Bounds.md) for details on parameter boundaries and stability restrictions.
+See [[Bounds]] for details on parameter boundaries and stability restrictions.
 
 ## Smoother Parameter
 
@@ -167,11 +167,11 @@ model = ADAM(model="AAN", smoother="lowess")
 model.fit(y)
 ```
 
-See [msdecompose](msdecompose.md) for more details on the decomposition process.
+See [[msdecompose]] for more details on the decomposition process.
 
 ## Fisher Information
 
-The Fisher Information matrix can be computed for uncertainty quantification. R exposes it as a top-level argument to `adam()`; Python computes the FD-Hessian inside `vcov()` instead of as a separate argument (see [R-Python-differences](R-Python-differences.md) for the shared FD-Hessian implementation).
+The Fisher Information matrix can be computed for uncertainty quantification. R exposes it as a top-level argument to `adam()`; Python computes the FD-Hessian inside `vcov()` instead of as a separate argument (see [[R-Python-differences]] for the shared FD-Hessian implementation).
 
 | Parameter | R | Default | Description |
 |-----------|---|---------|-------------|
@@ -189,7 +189,7 @@ model <- adam(y, model="AAN",
 model$FI
 ```
 
-The Fisher Information is used for computing standard errors and confidence intervals of parameters. This is done automatically by the `vcov()` method in R, see [Coefficients-and-Parameters](Coefficients-and-Parameters.md).
+The Fisher Information is used for computing standard errors and confidence intervals of parameters. This is done automatically by the `vcov()` method in R, see [[Coefficients-and-Parameters]].
 
 ## Backcasting Iterations
 
@@ -217,11 +217,11 @@ Higher values may improve initial state estimates but increase computation time.
 
 ## Related Pages
 
-- [Initialisation](Initialisation.md) - State initialisation methods
-- [Loss-Functions](Loss-Functions.md) - Loss functions for estimation
-- [Bounds](Bounds.md) - Parameter bounds and stability
-- [ADAM](ADAM.md) - Main ADAM function documentation
-- [ES](ES.md) - Exponential Smoothing documentation
+- [[Initialisation]] - State initialisation methods
+- [[Loss-Functions]] - Loss functions for estimation
+- [[Bounds]] - Parameter bounds and stability
+- [[ADAM]] - Main ADAM function documentation
+- [[ES]] - Exponential Smoothing documentation
 
 ## References
 

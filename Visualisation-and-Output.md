@@ -10,7 +10,7 @@ related: [ADAM, Residuals-and-Errors]
 -->
 # Visualisation and Output Methods
 
-This page documents the methods for visualising and printing smooth models. These methods work with objects returned by [ADAM](ADAM.md), [ES](ES.md), [CES](CES.md), [SSARIMA](SSARIMA.md), [MSARIMA](MSARIMA.md), [GUM](GUM.md), [SMA](SMA.md), and [OES](OES.md).
+This page documents the methods for visualising and printing smooth models. These methods work with objects returned by [[ADAM]], [[ES]], [[CES]], [[SSARIMA]], [[MSARIMA]], [[GUM]], [[SMA]], and [[OES]].
 
 ## print()
 
@@ -51,7 +51,7 @@ The print method displays:
 
 > **`print()` vs `summary()` (Python)**: `print(model)` / `str(model)` give the
 > concise report shown below. The detailed coefficient table with standard errors
-> and confidence intervals is produced by `model.summary()` (see [summary](#summary) below),
+> and confidence intervals is produced by `model.summary()` (see [[#summary]] below),
 > mirroring R's separation between `print.adam` and `summary.adam`.
 
 ### Example Output
@@ -231,7 +231,7 @@ Available for `ADAM`, `AutoADAM` and `ES` (Gaussian-family models). The returned
 
 > **Python occurrence models**: `summary()` is **not yet available** for `OM` / `OMG`
 > (the cumulative-logistic occurrence distribution is unsupported in the Fisher
-> Information path) — see [OM](OM.md).
+> Information path) — see [[OM]].
 
 > **Standard-error precision**: the `Std. Error` column comes from the inverse
 > Fisher Information matrix computed by central finite differences on the
@@ -247,7 +247,7 @@ Available for `ADAM`, `AutoADAM` and `ES` (Gaussian-family models). The returned
 > (R-Python parity ≲ 2% on every row). `initial="backcasting"` / `OM` /
 > `OMG` aren't affected (all their parameters satisfy `|x_i| ≤ 1` so the
 > step degenerates to the original absolute scheme). See
-> [Coefficients-and-Parameters](Coefficients-and-Parameters.md#finite-difference-step-rule) for the
+> [[Coefficients-and-Parameters#finite-difference-step-rule]] for the
 > underlying mechanics and the bootstrap-based alternative when the
 > analytical FI is undeterminable.
 
@@ -390,6 +390,6 @@ plot(modelForecast)
 
 ## See Also
 
-- [ADAM](ADAM.md) - Main ADAM function
-- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Extracting model parameters
-- [Model-Information](Model-Information.md) - Model diagnostics and information
+- [[ADAM]] - Main ADAM function
+- [[Coefficients-and-Parameters]] - Extracting model parameters
+- [[Model-Information]] - Model diagnostics and information
