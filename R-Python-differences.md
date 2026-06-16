@@ -1,3 +1,11 @@
+---
+title: R vs Python differences
+slug: R-Python-differences
+summary: Numerical-parity status between the R and Python implementations: what is bit-identical, what diverges, and why.
+status: stable
+applies_to: [all]
+related: [Home, Roadmap, ADAM, OM]
+---
 # R vs Python differences
 
 This page documents where the R `smooth` package and the Python port

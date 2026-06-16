@@ -1,0 +1,57 @@
+# smooth wiki — machine-readable index
+
+# This file is a flat index of every wiki page intended for retrieval by LLMs
+# and other automated tooling. One row per page. Fields are comma-separated;
+# the "Status" column uses: stable, R-only, partial, deprecated.
+#
+# Format:
+#   <slug>; <category>; <status>; <r-symbols>; <py-symbols>; <summary>
+#
+# Cross-reference: https://github.com/config-i1/smooth (source repository).
+# Online book reference: Svetunkov, I. (2023), https://openforecast.org/adam/
+
+## Top-level navigation
+
+Home;                          navigation; stable;  -;                                                  -;                                                  Wiki home page with quick links, function list, R/Python parity matrix.
+Glossary;                      navigation; stable;  -;                                                  -;                                                  Definitions of overlapping terms (ar / ar_order / AR / "ar" etc.).
+Roadmap;                       navigation; stable;  -;                                                  -;                                                  Features that are R-only or not yet ported to Python.
+R-Python-differences;          reference;  stable;  -;                                                  -;                                                  Numerical-parity status between R and Python implementations.
+Resources;                     reference;  stable;  -;                                                  -;                                                  Academic references and DOIs per function.
+Installation;                  reference;  stable;  -;                                                  -;                                                  Installation instructions for R and Python.
+
+## Forecasting functions
+
+ADAM;                          function;   stable;  adam();                                             ADAM;                                               Unified state-space framework: ETS + ARIMA + regression in SSOE form.
+AutoADAM;                      function;   stable;  auto.adam();                                        AutoADAM;                                           Automatic ADAM with distribution and ARIMA order selection.
+ES;                            function;   stable;  es();                                               ES;                                                 Exponential Smoothing wrapper for ADAM (pure ETS).
+CES;                           function;   stable;  ces(), auto.ces();                                  CES, AutoCES;                                       Complex Exponential Smoothing.
+SSARIMA;                       function;   R-only;  ssarima();                                          -;                                                  State-Space ARIMA (R-only; see Roadmap).
+MSARIMA;                       function;   stable;  msarima(), auto.msarima();                          MSARIMA, AutoMSARIMA;                               Multiple Seasonal ARIMA, faster ARIMA implementation.
+GUM;                           function;   R-only;  gum();                                              -;                                                  Generalised Univariate Model (R-only; see Roadmap).
+SMA;                           function;   stable;  sma();                                              SMA;                                                Simple Moving Average in state-space form.
+OM;                            function;   stable;  om(), omg(), auto.om(), oes();                      OM, OMG, AutoOM;                                    Occurrence model for intermittent demand.
+OES;                           function;   stable;  oes();                                              OM (via OM page);                                   Older occurrence-ETS page; OM is the current entry point.
+msdecompose;                   function;   stable;  msdecompose();                                      msdecompose();                                      Multiple seasonal decomposition (used for initialisation).
+
+## Parameter / configuration pages (shared across functions)
+
+Model-Specification;           parameter;  stable;  model=;                                             model=;                                             The `model` parameter, ETS taxonomy, automatic selection codes.
+Orders-and-Lags;               parameter;  stable;  orders=, lags=;                                     orders=, lags=, ar_order=, i_order=, ma_order=;     ARIMA orders and seasonal lags.
+Loss-Functions;                parameter;  stable;  loss=;                                              loss=;                                              Loss functions (MSE, MAE, likelihood, GTMSE, HAM, LASSO, RIDGE, ...).
+Bounds;                        parameter;  stable;  bounds=;                                            bounds=;                                            Parameter bounds: "usual", "admissible", "none".
+Initialisation;                parameter;  stable;  initial=;                                           initial=;                                           Initial state values: backcasting, optimal, two-stage, complete, provided.
+Persistence;                   parameter;  stable;  persistence=, phi=;                                 persistence=, phi=;                                 Smoothing parameters alpha/beta/gamma/delta and damping phi.
+Explanatory-Variables;         parameter;  stable;  formula=, xreg=, regressors=;                       X=, regressors=;                                    External regressors and the `regressors` mode.
+Model-Estimation;              parameter;  stable;  optimizer, ic, FI, ...;                             optimizer, ic, FI, ...;                             Optimiser, information criterion, Hessian, advanced estimation.
+
+## Method / extractor pages
+
+Fitted-Values-and-Forecasts;   method;     stable;  fitted(), actuals(), forecast(), predict();         .fitted, .actuals, .predict();                      Fitted values and forecasts.
+Coefficients-and-Parameters;   method;     stable;  coef(), confint(), vcov(), coefbootstrap();         .coef, .confint(), .vcov(), .coefbootstrap();       Coefficient extraction, intervals, bootstrap.
+Residuals-and-Errors;          method;     stable;  residuals(), rstandard(), rmultistep(), ...;        .residuals, .rstandard(), .rmultistep(), ...;       Residuals, standardisation, multi-step errors, outliers.
+Likelihood-and-Information-Criteria; method; stable; logLik(), AIC(), BIC(), accuracy(), pls();         .loglik, .aic, .bic, .aicc, .bicc;                  Likelihood and IC functions.
+Model-Information;             method;     stable;  nobs(), nparam(), sigma(), modelType(), ...;        .nobs, .nparam, .sigma, .model_type, ...;           Dimensional and scale info on fitted models.
+Visualisation-and-Output;      method;     stable;  plot(), print(), summary(), xtable();              .plot(), print(), .summary();                       Print, plot, summary, LaTeX export (xtable R-only).
+Refitting-and-Reforecasting;   method;     stable;  reapply(), reforecast();                            .reapply(), .reforecast();                          Re-evaluation with parameter uncertainty.
+Scale-Model;                   method;     R-only;  sm(), implant();                                    -;                                                  Heteroscedasticity modelling for ADAM (R-only; see Roadmap).
+Simulation-Functions;          method;     R-only;  sim.es(), sim.ssarima(), sim.ces(), ...;            -;                                                  Simulate from state-space models (R-only; see Roadmap).

@@ -1,8 +1,34 @@
+---
+title: GUM — Generalised Univariate Model
+slug: GUM
+summary: Flexible state-space model with user-specified F, w, g matrices. R-only at present; see Roadmap.
+status: R-only
+applies_to: [r]
+related: [ADAM, Orders-and-Lags, Roadmap]
+---
 # GUM - Generalised Univariate Model
 
 GUM (Generalised Univariate Model) is a flexible state-space model that allows custom specification of the transition matrix F, measurement vector w, and persistence vector g.
 
-> **Note**: GUM is currently available only in R. Python implementation is planned.
+> **R-only.** GUM is not yet ported to Python — see [Roadmap](Roadmap.md).
+
+## Function signature (R)
+
+```r
+gum(y, orders = c(1, 1), lags = c(1, frequency(y)),
+    type = c("additive", "multiplicative"),
+    initial = c("backcasting", "optimal", "two-stage", "complete"),
+    persistence = NULL, transition = NULL,
+    measurement = rep(1, sum(orders)),
+    loss = c("likelihood", "MSE", "MAE", "HAM",
+             "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+    h = 0, holdout = FALSE,
+    bounds = c("usual", "admissible", "none"),
+    silent = TRUE,
+    model = NULL, xreg = NULL,
+    regressors = c("use", "select", "adapt", "integrate"),
+    initialX = NULL, ...)
+```
 
 ## Overview
 
@@ -68,22 +94,24 @@ auto.gum(y, type="select")
 
 ## Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `y` | vector/ts | TBA | - | Time series data |
-| `orders` | numeric vector | TBA | c(1,1) | Number of states per lag |
-| `lags` | numeric vector | TBA | c(1, frequency(y)) | Lags for each order |
-| `type` | character | TBA | "additive" | Model type |
-| `persistence` | numeric vector | TBA | NULL | Fixed persistence g |
-| `transition` | matrix | TBA | NULL | Fixed transition F |
-| `measurement` | numeric vector | TBA | rep(1, sum(orders)) | Measurement vector w |
-| `initial` | character | TBA | "backcasting" | Initialization method |
-| `loss` | character | TBA | "likelihood" | Loss function |
-| `h` | integer | TBA | 0 | Forecast horizon |
-| `holdout` | logical | TBA | FALSE | Use holdout validation |
-| `bounds` | character | TBA | "admissible" | Parameter bounds |
-| `xreg` | matrix | TBA | NULL | Explanatory variables (regressors) |
-| `regressors` | character | TBA | "use" | How to handle regressors |
+> **R-only.** GUM is not yet ported to Python — see [Roadmap](Roadmap.md). All parameters below are R-side only.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `y` | vector/ts | — | Time series data. |
+| `orders` | numeric vector | `c(1, 1)` | Number of states per lag. |
+| `lags` | numeric vector | `c(1, frequency(y))` | Lags for each order. |
+| `type` | character | `"additive"` | Model type. |
+| `persistence` | numeric vector | `NULL` | Fixed persistence `g`. |
+| `transition` | matrix | `NULL` | Fixed transition `F`. |
+| `measurement` | numeric vector | `rep(1, sum(orders))` | Measurement vector `w`. |
+| `initial` | character | `"backcasting"` | Initialisation method. |
+| `loss` | character | `"likelihood"` | Loss function. |
+| `h` | integer | `0` | Forecast horizon. |
+| `holdout` | logical | `FALSE` | Use holdout validation. |
+| `bounds` | character | `"admissible"` | Parameter bounds. |
+| `xreg` | matrix | `NULL` | Explanatory variables (regressors). |
+| `regressors` | character | `"use"` | How to handle regressors. |
 
 ### Orders and Lags
 
@@ -190,13 +218,13 @@ Use GUM when:
 ## See Also
 
 ### Related Functions
-- [[ADAM]] - Unified framework
-- [[CES]] - Complex Exponential Smoothing
-- [[ES]] - Standard Exponential Smoothing
+- [ADAM](ADAM.md) - Unified framework
+- [CES](CES.md) - Complex Exponential Smoothing
+- [ES](ES.md) - Standard Exponential Smoothing
 
 ### Parameter Documentation
-- [[Orders-and-Lags]] - Orders and lags specification
-- [[Loss-Functions]] - Loss function options
-- [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
-- [[Bounds]] - Parameter restrictions
+- [Orders-and-Lags](Orders-and-Lags.md) - Orders and lags specification
+- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
+- [Initialisation](Initialisation.md) - State initialization methods
+- [Bounds](Bounds.md) - Parameter restrictions

@@ -1,8 +1,24 @@
+---
+title: Explanatory Variables
+slug: Explanatory-Variables
+summary: External regressors via `formula`/`xreg` (R) and `X` (Python); the `regressors` mode.
+status: stable
+applies_to: [adam, es, ssarima, msarima, ces, gum]
+related: [ADAM, Persistence, Initialisation]
+---
 # Explanatory Variables
 
 This page documents how to include external regressors (explanatory variables) in smooth models.
 
-Read more about the implementation in ADAM and different options in [Chapter 10](https://openforecast.org/adam/ADAMX.html) of Svetunkov (2023).
+## At a glance
+
+| Argument | Type | Default | Valid values | Applies to |
+|---|---|---|---|---|
+| `formula` (R) | formula | `NULL` | Any R `y ~ x1 + x2 + …` (no intercept term — the level state acts as the intercept). | R `adam`, `auto.adam`, `om`, `omg`. |
+| `xreg` (R) | matrix or data.frame | `NULL` | Numeric columns aligned with `y`. | R `es`, `ces`, `msarima`, `ssarima`, `gum`. |
+| `X` (Python) | `np.ndarray` of shape `(n, p)`, or `pd.DataFrame` | `None` (pass at `.fit(y, X)` and again at `.predict(h, X)`) | Numeric features. Drop any intercept column (e.g. from `greybox.formula()`). | Python `ADAM` (other classes: see [Roadmap](Roadmap.md)). |
+| `regressors` | string | `"use"` | `"use"`, `"select"`, `"adapt"` (`"integrate"` is GUM-only). | All functions that accept regressors. |
+| `initialX` (R) / `initial_X` (Python) | numeric vector | `NULL` / `None` | Initial regressor coefficients. | R: `es`, `ces`, `msarima`, `ssarima`, `gum`. Python: `ES`, `MSARIMA`, `AutoMSARIMA`. |
 
 ## Overview
 
@@ -291,14 +307,16 @@ If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to
 
 ## Support by Function
 
-| Function | `formula` | `xreg` / `X` | `regressors` | Python |
-|----------|-----------|--------------|--------------|--------|
-| ADAM | Yes | — | ("use", "select", "adapt") | Yes (`X` arg) |
-| ES | — | Yes | ("use", "select") | TBA |
-| SSARIMA | — | Yes | ("use", "select", "adapt") | TBA |
-| MSARIMA | — | Yes | ("use", "select", "adapt") | TBA |
-| CES | — | Yes | ("use", "select") | TBA |
-| GUM | — | Yes | ("use", "select", "adapt", "integrate") | TBA |
+| Function | `formula` (R) | `xreg` (R) | `X` (Python) | `regressors` |
+|----------|---------------|------------|--------------|--------------|
+| ADAM | Yes | — | Yes | `"use"`, `"select"`, `"adapt"` |
+| ES | — | Yes | Roadmap | `"use"`, `"select"` |
+| MSARIMA | — | Yes | Roadmap | `"use"`, `"select"`, `"adapt"` |
+| CES | — | Yes | Roadmap | `"use"`, `"select"` |
+| SSARIMA (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"` |
+| GUM (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"`, `"integrate"` |
+
+Cells marked "Roadmap" reference [Roadmap](Roadmap.md): the function is implemented in Python but external regressors are not yet wired through. Cells marked "—" mean the surface does not exist on that function.
 
 ### GUM Special Option
 
@@ -314,12 +332,13 @@ GUM supports an additional `regressors="integrate"` option, which applies integr
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online book: https://openforecast.org/adam/
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/.
+    - Explanatory variables in ADAM: [Chapter 10](https://openforecast.org/adam/ADAMX.html).
 - Hyndman, R.J., et al. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer.
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Loss-Functions]] - Including LASSO/RIDGE regularization
-- [[Initialisation]] - Setting initial values for regressors
-- [[Model-Information]] - Extracting model components
+- [ADAM](ADAM.md) - Main ADAM function
+- [Loss-Functions](Loss-Functions.md) - Including LASSO/RIDGE regularization
+- [Initialisation](Initialisation.md) - Setting initial values for regressors
+- [Model-Information](Model-Information.md) - Extracting model components

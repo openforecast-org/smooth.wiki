@@ -1,6 +1,59 @@
+---
+title: ES — Exponential Smoothing
+slug: ES
+summary: Wrapper around ADAM for pure ETS models without ARIMA components.
+status: stable
+applies_to: [r, python]
+related: [ADAM, Model-Specification, Persistence]
+---
 # ES - Exponential Smoothing
 
-ES (Exponential Smoothing) is a wrapper around [[ADAM]] that provides a simplified interface for pure ETS (Error-Trend-Seasonal) models without ARIMA components.
+ES (Exponential Smoothing) is a wrapper around [ADAM](ADAM.md) that provides a simplified interface for pure ETS (Error-Trend-Seasonal) models without ARIMA components.
+
+## Function signatures
+
+### R
+
+```r
+es(y, model = "ZXZ", lags = c(frequency(y)),
+   persistence = NULL, phi = NULL,
+   initial = c("backcasting", "optimal", "two-stage", "complete"),
+   initialSeason = NULL,
+   ic = c("AICc", "AIC", "BIC", "BICc"),
+   loss = c("likelihood", "MSE", "MAE", "HAM",
+            "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+   h = 0, holdout = FALSE,
+   bounds = c("usual", "admissible", "none"),
+   silent = TRUE,
+   xreg = NULL, regressors = c("use", "select"),
+   initialX = NULL, ...)
+```
+
+### Python
+
+```python
+class ES(ADAM):
+    def __init__(
+        self,
+        model: str | list[str] = "ZXZ",
+        lags: list[int] | None = None,
+        persistence: dict | None = None,
+        phi: float | None = None,
+        initial: str | dict | None = "backcasting",
+        initial_season: NDArray | None = None,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        loss: str = "likelihood",
+        h: int | None = None,
+        holdout: bool = False,
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        verbose: int = 0,
+        regressors: Literal["use", "select"] = "use",
+        initial_X: NDArray | None = None,
+        **kwargs,
+    ) -> None: ...
+```
+
+ES rejects ADAM-only kwargs (`ar_order`, `i_order`, `ma_order`, `orders`, `arima_select`, `constant`, `ets`) with a `ValueError`. Use [ADAM](ADAM.md) for models with ARIMA components or a constant term.
 
 ## Overview
 
@@ -9,7 +62,7 @@ The ES class implements the classical taxonomy of 30 ETS models in Single Source
 ES always uses the conventional ETS formulation (Hyndman et al. 2008) — the `ets` parameter is not exposed. If you need the `"adam"` ETS reformulation, use `ADAM(ets="adam")` directly.
 
 ## Mathematical Form
-See [[ADAM]] for more details.
+See [ADAM](ADAM.md) for more details.
 
 ## Model Taxonomy
 
@@ -25,7 +78,7 @@ All 30 ETS models are supported:
 
 ## Model Specification
 
-See [[ADAM]] for more details.
+See [ADAM](ADAM.md) for more details.
 
 
 ## Python Usage
@@ -129,7 +182,7 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 | `loss` | `loss_` | character | str | Loss function used |
 | `scale` | `scale` or `sigma` | numeric | float | Scale parameter |
 
-See [[ADAM]] for complete list of fitted attributes.
+See [ADAM](ADAM.md) for complete list of fitted attributes.
 
 ## Relationship to ADAM
 
@@ -138,7 +191,7 @@ ES is a simplified interface to ADAM with:
 - Normal distribution for errors (`distribution="dnorm"`)
 - Focus on pure ETS models
 
-For models combining ETS and ARIMA, use [[ADAM]] directly.
+For models combining ETS and ARIMA, use [ADAM](ADAM.md) directly.
 
 ## References
 
@@ -149,13 +202,13 @@ For models combining ETS and ARIMA, use [[ADAM]] directly.
 ## See Also
 
 ### Related Functions
-- [[ADAM]] - Full ADAM model with ARIMA support
-- [[CES]] - Complex Exponential Smoothing
-- [[SMA]] - Simple Moving Average
+- [ADAM](ADAM.md) - Full ADAM model with ARIMA support
+- [CES](CES.md) - Complex Exponential Smoothing
+- [SMA](SMA.md) - Simple Moving Average
 
 ### Parameter Documentation
-- [[Model-Specification]] - Model string notation and selection
-- [[Loss-Functions]] - Loss function options
-- [[Initialisation]] - State initialization methods
-- [[Persistence]] - Smoothing parameters
-- [[Bounds]] - Parameter restrictions
+- [Model-Specification](Model-Specification.md) - Model string notation and selection
+- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [Initialisation](Initialisation.md) - State initialization methods
+- [Persistence](Persistence.md) - Smoothing parameters
+- [Bounds](Bounds.md) - Parameter restrictions

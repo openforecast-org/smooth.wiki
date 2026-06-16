@@ -1,6 +1,25 @@
+---
+title: Persistence (Smoothing Parameters) and phi
+slug: Persistence
+summary: The `persistence` parameter (alpha/beta/gamma/delta) and the `phi` damping parameter.
+status: stable
+applies_to: [adam, es, ces, gum]
+related: [ADAM, Bounds, Initialisation]
+---
 # Persistence (Smoothing Parameters) and phi
 
 This page documents the `persistence` parameter used in smooth models to control how quickly the model adapts to new observations. This parameter includes smoothing parameters for ETS, AR/MA elements for ARIMA and other parameters for CES/GUM.
+
+## At a glance
+
+| Field | Value |
+|---|---|
+| Argument name | `persistence` (smoothing) plus `phi` (damping) |
+| Type | R: named list. Python: dict (or scalar for single-parameter cases). |
+| Valid keys | `alpha`, `beta`, `gamma` (vector if multiple seasonalities), `delta` (vector with `regressors="adapt"`), `xreg`. For `phi`: a single float in (0, 1]. |
+| Default | `NULL` / `None` for both — fully estimated. Any key not supplied is estimated. |
+| Applies to | R: `adam`, `auto.adam`, `es`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `OM`, `OMG`. |
+| Bounds interaction | Constraints depend on the `bounds=` argument — see [Bounds](Bounds.md). |
 
 ## Overview
 
@@ -120,7 +139,7 @@ The `bounds` parameter affects the valid range for persistence values:
 | `"admissible"` | Stability region | Stability region | Stability region |
 | `"none"` | Unrestricted | Unrestricted | Unrestricted |
 
-See [[Bounds]] for details on stability conditions.
+See [Bounds](Bounds.md) for details on stability conditions.
 
 
 ## Multiple Seasonalities
@@ -145,7 +164,7 @@ model = ADAM(model="AAA", lags=[24, 168],
 
 ## Other functions
 
-Persistence vector is designed in all smooth functions, but defined explicitly only in [[ADAM]] and [[ES]]. For ARIMA models, it is formed as a sum of ARI and MA polynomials for specific lags. In [[CES]], it is a linear combination of the elements of the complex smoothing parameters. In [[GUM]], it is a vector, containing parameters that adapt each component of the model.
+Persistence vector is designed in all smooth functions, but defined explicitly only in [ADAM](ADAM.md) and [ES](ES.md). For ARIMA models, it is formed as a sum of ARI and MA polynomials for specific lags. In [CES](CES.md), it is a linear combination of the elements of the complex smoothing parameters. In [GUM](GUM.md), it is a vector, containing parameters that adapt each component of the model.
 
 
 ## Best Practices
@@ -155,12 +174,12 @@ Persistence vector is designed in all smooth functions, but defined explicitly o
 3. **Fix for stability**: If estimation produces extreme values, consider fixing some parameters
 4. **Domain knowledge**: Use fixed values when you have prior knowledge about adaptation speed
 
-Also, consider using alternative [[Loss-Functions]] to regularise smoothing parameters. e.g. multistep losses or RIDGE/LASSO directly.
+Also, consider using alternative [Loss-Functions](Loss-Functions.md) to regularise smoothing parameters. e.g. multistep losses or RIDGE/LASSO directly.
 
 
 ## The `phi` Parameter
 
-Parameter for [[ADAM]] or [[ES]]. The damping parameter phi (φ) controls trend dampening in models with "d" trend (Ad, Md):
+Parameter for [ADAM](ADAM.md) or [ES](ES.md). The damping parameter phi (φ) controls trend dampening in models with "d" trend (Ad, Md):
 
 ```r
 # R: Fixed damping parameter
@@ -191,7 +210,7 @@ Typical range: 0.8 to 0.99
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Bounds]] - Parameter bounds and stability
-- [[Initialisation]] - Initial state values
-- [[Coefficients-and-Parameters]] - Extracting model parameters
+- [ADAM](ADAM.md) - Main ADAM function
+- [Bounds](Bounds.md) - Parameter bounds and stability
+- [Initialisation](Initialisation.md) - Initial state values
+- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Extracting model parameters

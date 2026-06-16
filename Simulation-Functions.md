@@ -1,8 +1,16 @@
+---
+title: Simulation Functions
+slug: Simulation-Functions
+summary: `sim.es`, `sim.ssarima`, `sim.ces`, `sim.gum`, `sim.sma`, `sim.oes`. R-only; see Roadmap.
+status: R-only
+applies_to: [r]
+related: [ADAM, Roadmap]
+---
 # Simulation Functions
 
 The smooth package provides simulation functions for generating synthetic time series data from various state-space models. These are useful for Monte Carlo experiments, model validation, and understanding model behaviour.
 
-> **Note**: Not yet implemented in Python.
+> **R-only.** The entire `sim.*` family is not yet ported to Python — see [Roadmap](Roadmap.md).
 
 ## Overview
 
@@ -48,20 +56,20 @@ sim <- sim.es("MNN", frequency=12, obs=120, randomizer="randErrors")
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `model` | character | TBA | "ANN" | ETS model type (e.g., "ANN", "MAM", "MAdM") |
-| `obs` | integer | TBA | 10 | Number of observations |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `frequency` | integer | TBA | 1 | Seasonal frequency |
-| `persistence` | numeric vector | TBA | NULL | Smoothing parameters (alpha, beta, gamma). If NULL, values are generated |
-| `phi` | numeric | TBA | 1 | Damping parameter. Ignored if no trend |
-| `initial` | numeric vector | TBA | NULL | Initial states for level and trend (max length 2). If NULL, generated |
-| `initialSeason` | numeric vector | TBA | NULL | Initial seasonal coefficients. Length should equal `frequency`. If NULL, generated |
-| `bounds` | character | TBA | "usual" | Bounds for persistence: "usual", "admissible", or "restricted" |
-| `randomizer` | character | TBA | "rnorm" | Random number generator function name (e.g., "rnorm", "rlnorm", "rt", "rlaplace", "rs") |
-| `probability` | numeric | TBA | 1 | Probability of occurrence (can be vector for time-varying probability) |
-| `...` | TBA | - | TBA | Additional parameters passed to randomizer (e.g., `mean`, `sd` for `rnorm()`) |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `model` | character | "ANN" | ETS model type (e.g., "ANN", "MAM", "MAdM") |
+| `obs` | integer | 10 | Number of observations |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `frequency` | integer | 1 | Seasonal frequency |
+| `persistence` | numeric vector | NULL | Smoothing parameters (alpha, beta, gamma). If NULL, values are generated |
+| `phi` | numeric | 1 | Damping parameter. Ignored if no trend |
+| `initial` | numeric vector | NULL | Initial states for level and trend (max length 2). If NULL, generated |
+| `initialSeason` | numeric vector | NULL | Initial seasonal coefficients. Length should equal `frequency`. If NULL, generated |
+| `bounds` | character | "usual" | Bounds for persistence: "usual", "admissible", or "restricted" |
+| `randomizer` | character | "rnorm" | Random number generator function name (e.g., "rnorm", "rlnorm", "rt", "rlaplace", "rs") |
+| `probability` | numeric | 1 | Probability of occurrence (can be vector for time-varying probability) |
+| `...` | any | — | Additional parameters passed to randomizer (e.g., `mean`, `sd` for `rnorm()`) |
 
 ### Output
 
@@ -126,20 +134,20 @@ sim <- sim.ssarima(orders=list(ar=c(0,1), i=c(1,0), ma=c(1,2)),
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `orders` | list | TBA | list(ar=0, i=1, ma=1) | ARIMA orders per lag. List with `ar`, `i`, `ma` vectors |
-| `lags` | numeric vector | TBA | 1 | Seasonal lags. Length must match length of order vectors |
-| `obs` | integer | TBA | 10 | Number of observations |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `frequency` | integer | TBA | 1 | Time series frequency |
-| `arma` | list | TBA | NULL | Fixed AR/MA parameters (lag-wise order). Can be passed from an estimated ssarima |
-| `constant` | logical/numeric | TBA | FALSE | Include constant/drift. Can be TRUE or a specific value |
-| `initial` | numeric vector | TBA | NULL | Initial state values. If NULL, generated from uniform distribution |
-| `bounds` | character | TBA | "admissible" | Bounds for AR/MA: "admissible" or "none" |
-| `randomizer` | character | TBA | "rnorm" | Random number generator function name |
-| `probability` | numeric | TBA | 1 | Occurrence probability (can be vector) |
-| `...` | TBA | - | TBA | Additional parameters passed to randomizer |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `orders` | list | list(ar=0, i=1, ma=1) | ARIMA orders per lag. List with `ar`, `i`, `ma` vectors |
+| `lags` | numeric vector | 1 | Seasonal lags. Length must match length of order vectors |
+| `obs` | integer | 10 | Number of observations |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `frequency` | integer | 1 | Time series frequency |
+| `arma` | list | NULL | Fixed AR/MA parameters (lag-wise order). Can be passed from an estimated ssarima |
+| `constant` | logical/numeric | FALSE | Include constant/drift. Can be TRUE or a specific value |
+| `initial` | numeric vector | NULL | Initial state values. If NULL, generated from uniform distribution |
+| `bounds` | character | "admissible" | Bounds for AR/MA: "admissible" or "none" |
+| `randomizer` | character | "rnorm" | Random number generator function name |
+| `probability` | numeric | 1 | Occurrence probability (can be vector) |
+| `...` | any | — | Additional parameters passed to randomizer |
 
 ### Output
 
@@ -200,18 +208,18 @@ sim <- sim.ces("full", frequency=12, obs=240, nsim=10)
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `seasonality` | character | TBA | "none" | Seasonality type: "none", "simple", "partial", "full" |
-| `obs` | integer | TBA | 10 | Number of observations |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `frequency` | integer | TBA | 1 | Seasonal frequency (must be > 1 for seasonal models) |
-| `a` | complex | TBA | NULL | First complex smoothing parameter. CES is sensitive to these values |
-| `b` | complex/numeric | TBA | NULL | Second complex smoothing parameter. Real for "partial", complex for "full". NULL for "none"/"simple" |
-| `initial` | complex matrix | TBA | NULL | Initial states. For "simple"/"partial"/"full", first two columns contain non-seasonal components |
-| `randomizer` | character | TBA | "rnorm" | Random number generator function name |
-| `probability` | numeric | TBA | 1 | Occurrence probability (can be vector) |
-| `...` | TBA | - | TBA | Additional parameters passed to randomizer |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `seasonality` | character | "none" | Seasonality type: "none", "simple", "partial", "full" |
+| `obs` | integer | 10 | Number of observations |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `frequency` | integer | 1 | Seasonal frequency (must be > 1 for seasonal models) |
+| `a` | complex | NULL | First complex smoothing parameter. CES is sensitive to these values |
+| `b` | complex/numeric | NULL | Second complex smoothing parameter. Real for "partial", complex for "full". NULL for "none"/"simple" |
+| `initial` | complex matrix | NULL | Initial states. For "simple"/"partial"/"full", first two columns contain non-seasonal components |
+| `randomizer` | character | "rnorm" | Random number generator function name |
+| `probability` | numeric | 1 | Occurrence probability (can be vector) |
+| `...` | any | — | Additional parameters passed to randomizer |
 
 ### Output
 
@@ -263,20 +271,20 @@ sim <- sim.gum(orders=c(1,1,1), lags=c(1,48,336), nsim=1,
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `orders` | numeric vector | TBA | c(1) | Orders for each lag (number of states per lag type) |
-| `lags` | numeric vector | TBA | c(1) | Lags for components. Length must match `orders` |
-| `obs` | integer | TBA | 10 | Number of observations |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `frequency` | integer | TBA | 1 | Time series frequency |
-| `measurement` | numeric vector | TBA | NULL | Measurement vector w. If NULL, randomly generated (0-1) |
-| `transition` | matrix/vector | TBA | NULL | Transition matrix F. If vector, formed as matrix(transition, nc, nc) |
-| `persistence` | numeric vector | TBA | NULL | Persistence vector g (smoothing parameters). If NULL, randomly generated |
-| `initial` | matrix | TBA | NULL | Initial states. If NULL, generated from uniform distribution |
-| `randomizer` | character | TBA | "rnorm" | Random number generator function name |
-| `probability` | numeric | TBA | 1 | Occurrence probability (can be vector) |
-| `...` | TBA | - | TBA | Additional parameters passed to randomizer |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `orders` | numeric vector | c(1) | Orders for each lag (number of states per lag type) |
+| `lags` | numeric vector | c(1) | Lags for components. Length must match `orders` |
+| `obs` | integer | 10 | Number of observations |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `frequency` | integer | 1 | Time series frequency |
+| `measurement` | numeric vector | NULL | Measurement vector w. If NULL, randomly generated (0-1) |
+| `transition` | matrix/vector | NULL | Transition matrix F. If vector, formed as matrix(transition, nc, nc) |
+| `persistence` | numeric vector | NULL | Persistence vector g (smoothing parameters). If NULL, randomly generated |
+| `initial` | matrix | NULL | Initial states. If NULL, generated from uniform distribution |
+| `randomizer` | character | "rnorm" | Random number generator function name |
+| `probability` | numeric | 1 | Occurrence probability (can be vector) |
+| `...` | any | — | Additional parameters passed to randomizer |
 
 ### Output
 
@@ -321,16 +329,16 @@ plot(sim)
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `order` | integer | TBA | NULL | SMA order. If NULL, random order from 1 to 100 is selected |
-| `obs` | integer | TBA | 10 | Number of observations |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `frequency` | integer | TBA | 1 | Time series frequency |
-| `initial` | numeric vector | TBA | NULL | Initial state values. If NULL, generated |
-| `randomizer` | character | TBA | "rnorm" | Random number generator function name |
-| `probability` | numeric | TBA | 1 | Occurrence probability (can be vector) |
-| `...` | TBA | - | TBA | Additional parameters passed to randomizer |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `order` | integer | NULL | SMA order. If NULL, random order from 1 to 100 is selected |
+| `obs` | integer | 10 | Number of observations |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `frequency` | integer | 1 | Time series frequency |
+| `initial` | numeric vector | NULL | Initial state values. If NULL, generated |
+| `randomizer` | character | "rnorm" | Random number generator function name |
+| `probability` | numeric | 1 | Occurrence probability (can be vector) |
+| `...` | any | — | Additional parameters passed to randomizer |
 
 ### Output
 
@@ -372,25 +380,25 @@ sim <- sim.oes("MNN", frequency=12, obs=60, occurrence="general",
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `model` | character | TBA | "MNN" | ETS model type for model A. "MZZ" models recommended for positive errors |
-| `obs` | integer | TBA | 10 | Number of observations |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `frequency` | integer | TBA | 1 | Seasonal frequency |
-| `occurrence` | character | TBA | "odds-ratio" | Occurrence type: "odds-ratio", "inverse-odds-ratio", "direct", "general" |
-| `bounds` | character | TBA | "usual" | Bounds for persistence: "usual", "admissible", "restricted" |
-| `randomizer` | character | TBA | "rlnorm" | Random number generator (rlnorm, rinvgauss, rgamma, rnorm recommended) |
-| `persistence` | numeric vector | TBA | NULL | Smoothing parameters for model A |
-| `phi` | numeric | TBA | 1 | Damping parameter for model A |
-| `initial` | numeric vector | TBA | NULL | Initial states for model A |
-| `initialSeason` | numeric vector | TBA | NULL | Initial seasonal coefficients for model A |
-| `modelB` | character | TBA | model | ETS model type for model B (used in "general" and "inverse-odds-ratio") |
-| `persistenceB` | numeric vector | TBA | persistence | Smoothing parameters for model B |
-| `phiB` | numeric | TBA | phi | Damping parameter for model B |
-| `initialB` | numeric vector | TBA | initial | Initial states for model B |
-| `initialSeasonB` | numeric vector | TBA | initialSeason | Initial seasonal coefficients for model B |
-| `...` | TBA | - | TBA | Additional parameters passed to randomizer (shared by model A and B) |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `model` | character | "MNN" | ETS model type for model A. "MZZ" models recommended for positive errors |
+| `obs` | integer | 10 | Number of observations |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `frequency` | integer | 1 | Seasonal frequency |
+| `occurrence` | character | "odds-ratio" | Occurrence type: "odds-ratio", "inverse-odds-ratio", "direct", "general" |
+| `bounds` | character | "usual" | Bounds for persistence: "usual", "admissible", "restricted" |
+| `randomizer` | character | "rlnorm" | Random number generator (rlnorm, rinvgauss, rgamma, rnorm recommended) |
+| `persistence` | numeric vector | NULL | Smoothing parameters for model A |
+| `phi` | numeric | 1 | Damping parameter for model A |
+| `initial` | numeric vector | NULL | Initial states for model A |
+| `initialSeason` | numeric vector | NULL | Initial seasonal coefficients for model A |
+| `modelB` | character | model | ETS model type for model B (used in "general" and "inverse-odds-ratio") |
+| `persistenceB` | numeric vector | persistence | Smoothing parameters for model B |
+| `phiB` | numeric | phi | Damping parameter for model B |
+| `initialB` | numeric vector | initial | Initial states for model B |
+| `initialSeasonB` | numeric vector | initialSeason | Initial seasonal coefficients for model B |
+| `...` | any | — | Additional parameters passed to randomizer (shared by model A and B) |
 
 ### Output
 
@@ -443,12 +451,12 @@ plot(simData)
 
 ### Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `object` | adam/smooth | TBA | - | Fitted model |
-| `nsim` | integer | TBA | 1 | Number of series to simulate |
-| `seed` | integer | TBA | NULL | Random seed |
-| `obs` | integer | TBA | nobs(object) | Number of observations |
+| Parameter | Type | Default | Description |
+|-----------|---------------|---------|-------------|
+| `object` | adam/smooth | - | Fitted model |
+| `nsim` | integer | 1 | Number of series to simulate |
+| `seed` | integer | NULL | Random seed |
+| `obs` | integer | nobs(object) | Number of observations |
 
 ### Examples
 
@@ -532,11 +540,11 @@ For SSARIMA, bounds ensure stability and stationarity when set to "admissible".
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[ES]] - Exponential Smoothing
-- [[CES]] - Complex Exponential Smoothing
-- [[SSARIMA]] - State Space ARIMA
-- [[GUM]] - Generalised Univariate Model
-- [[SMA]] - Simple Moving Average
-- [[OES]] - Occurrence ETS
-- [[Refitting-and-Reforecasting]] - reapply() and reforecast()
+- [ADAM](ADAM.md) - Main ADAM function
+- [ES](ES.md) - Exponential Smoothing
+- [CES](CES.md) - Complex Exponential Smoothing
+- [SSARIMA](SSARIMA.md) - State Space ARIMA
+- [GUM](GUM.md) - Generalised Univariate Model
+- [SMA](SMA.md) - Simple Moving Average
+- [OES](OES.md) - Occurrence ETS
+- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - reapply() and reforecast()

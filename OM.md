@@ -1,8 +1,76 @@
+---
+title: OM — Occurrence Model
+slug: OM
+summary: Models the probability of demand occurrence for intermittent time series (iETS framework).
+status: stable
+applies_to: [r, python]
+related: [OES, ADAM, Loss-Functions]
+---
 # OM - Occurrence Model
 
 OM models the probability of demand occurrence for intermittent time series. It implements the occurrence part of the iETS framework as a state-space model with a Bernoulli likelihood and one of several link functions. Available in both R (`om()`, `omg()`, `auto.om()`) and Python (`OM`, `OMG`, `AutoOM`).
 
-> **Note**: iETS refers to the full model for demand sizes and demand occurrence. OM (oETS) refers to the occurrence part only. See [[ADAM]] for the full iETS model.
+> **Note**: iETS refers to the full model for demand sizes and demand occurrence. OM (oETS) refers to the occurrence part only. See [ADAM](ADAM.md) for the full iETS model.
+
+## Function signatures
+
+### R
+
+```r
+om(data, model = "ZXZ", lags = c(frequency(data)),
+   orders = list(ar = c(0), i = c(0), ma = c(0), select = FALSE),
+   constant = FALSE, formula = NULL,
+   regressors = c("use", "select", "adapt"),
+   occurrence = c("auto", "fixed", "odds-ratio", "inverse-odds-ratio",
+                  "direct", "general"),
+   loss = c("likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE"),
+   h = 0, holdout = FALSE,
+   persistence = NULL, phi = NULL,
+   initial = c("backcasting", "optimal", "two-stage", "complete"),
+   arma = NULL,
+   ic = c("AICc", "AIC", "BIC", "BICc"),
+   bounds = c("usual", "admissible", "none"),
+   ets = c("conventional", "adam"),
+   silent = TRUE, ...)
+```
+
+`omg()` (general two-sub-model OM) and `auto.om()` (automatic occurrence-type selection) share the same parameter style; see [OMG](#omg-general-occurrence-model) and [AutoOM](#autoom) sections below.
+
+### Python
+
+```python
+class OM(ADAM):
+    def __init__(
+        self,
+        model: str | list[str] = "ZXZ",
+        lags: list[int] | None = None,
+        ar_order: int | list[int] = 0,
+        i_order: int | list[int] = 0,
+        ma_order: int | list[int] = 0,
+        orders: dict | None = None,
+        constant: bool = False,
+        formula: str | None = None,
+        regressors: Literal["use", "select", "adapt"] = "use",
+        occurrence: str = "odds-ratio",
+        loss: str | Callable = "likelihood",
+        reg_lambda: float | None = None,
+        h: int = 0,
+        holdout: bool = False,
+        persistence: dict | float | None = None,
+        phi: float | None = None,
+        initial: dict | str = "backcasting",
+        n_iterations: int | None = None,
+        arma: dict | None = None,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        verbose: int = 0,
+        nlopt_kargs: dict | None = None,
+        ets: Literal["conventional", "adam"] = "conventional",
+        **kwargs,
+    ) -> None: ...
+```
+
+Passing `occurrence="auto"` or `occurrence="general"` to `OM(...)` returns an `OMG` instance via `__new__` redirect; otherwise it returns an `OM`. `AutoOM(...).fit(...)` returns the best `OM` or `OMG` per the R `auto.om()` convention.
 
 ## Mathematical Framework
 
@@ -12,7 +80,7 @@ The iETS framework decomposes intermittent demand as:
 y_t = o_t × z_t
 ```
 
-Where `o_t ∈ {0, 1}` is the binary occurrence indicator and `z_t` is the demand size (modelled separately - see [[ADAM]]). OM focuses on the occurrence part:
+Where `o_t ∈ {0, 1}` is the binary occurrence indicator and `z_t` is the demand size (modelled separately - see [ADAM](ADAM.md)). OM focuses on the occurrence part:
 
 ```
 o_t ~ Bernoulli(p_t)
@@ -148,11 +216,11 @@ OM uses the same three-letter ETS codes as ADAM (Error–Trend–Seasonal). The 
 - `"X"` - auto-select from {N, A, Ad, M, Md}
 - `"N"` - force None
 
-Default: `model="ZXZ"`. Check [[ADAM]] for mode details.
+Default: `model="ZXZ"`. Check [ADAM](ADAM.md) for mode details.
 
 For `occurrence="fixed"` the model is forced to `"ANN"` (constant probability, α = 0).
 
-OM also supports ARIMA components (via `orders`, `ar_order`, `i_order`, `ma_order`) and external regressors (via `formula` / `regressors`). The `oes()` R function is an ETS-only wrapper of `om()` that disables ARIMA and formula support - see [[OES]].
+OM also supports ARIMA components (via `orders`, `ar_order`, `i_order`, `ma_order`) and external regressors (via `formula` / `regressors`). The `oes()` R function is an ETS-only wrapper of `om()` that disables ARIMA and formula support - see [OES](OES.md).
 
 ## Usage
 
@@ -367,7 +435,7 @@ Support for the inference/output methods differs between the R and Python implem
 > currently raise `ValueError: Unknown distribution: plogis` because the
 > cumulative-logistic occurrence distribution is not handled in the Fisher
 > Information path; `OMG` does not define them at all. For Gaussian-family models use
-> `ADAM` — see [[Coefficients-and-Parameters]] and [[Visualisation-and-Output]].
+> `ADAM` — see [Coefficients-and-Parameters](Coefficients-and-Parameters.md) and [Visualisation-and-Output](Visualisation-and-Output.md).
 
 ### R
 
@@ -425,8 +493,8 @@ g.model_b.fitted    # sub-model B probabilities
 | `phi` | numeric | float/None | NULL / None | Damping parameter |
 | `initial` | character | str/Dict | `"backcasting"` | Initialisation: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"` |
 | `arma` | list | Dict/None | NULL / None | Fixed ARMA coefficients |
-| `loss` | character / function | str / Callable | `"likelihood"` | Optimisation objective. Single-step strings: `"likelihood"` (Bernoulli on the predicted probability), `"MSE"`, `"MAE"`, `"HAM"` (on the probability-scale residual `ot - p_t`), `"LASSO"` / `"RIDGE"` (regularised — pair with `lambda` / `reg_lambda`). A callable `(actual, fitted, B) → scalar` is also accepted for a custom loss. See [[Loss-Functions]] for the full menu and formulas. |
-| `lambda` (R) / `reg_lambda` (Python) | numeric | float / None | 0 | Penalty weight for `"LASSO"` / `"RIDGE"` — `0` is unregularised, `1` is pure penalty. Acts on the parameter vector `B` (for [[OM]]) or the joint `concat(B_A, B_B)` (for [[OM#omg-general-occurrence-model]]). |
+| `loss` | character / function | str / Callable | `"likelihood"` | Optimisation objective. Single-step strings: `"likelihood"` (Bernoulli on the predicted probability), `"MSE"`, `"MAE"`, `"HAM"` (on the probability-scale residual `ot - p_t`), `"LASSO"` / `"RIDGE"` (regularised — pair with `lambda` / `reg_lambda`). A callable `(actual, fitted, B) → scalar` is also accepted for a custom loss. See [Loss-Functions](Loss-Functions.md) for the full menu and formulas. |
+| `lambda` (R) / `reg_lambda` (Python) | numeric | float / None | 0 | Penalty weight for `"LASSO"` / `"RIDGE"` — `0` is unregularised, `1` is pure penalty. Acts on the parameter vector `B` (for [OM](OM.md)) or the joint `concat(B_A, B_B)` (for [OM](OM.md#omg-general-occurrence-model)). |
 | `ic` | character | str | `"AICc"` | Information criterion: `"AIC"`, `"AICc"`, `"BIC"`, `"BICc"` |
 | `bounds` | character | str | `"usual"` | Parameter bounds: `"usual"`, `"admissible"`, `"none"` |
 | `h` | integer | int | 0 | Forecast horizon |
@@ -496,11 +564,11 @@ All `om()` / `OM` parameters apply and are forwarded to every candidate model (i
 | `nobs(m)` | `m.nobs` | int | Number of in-sample observations |
 | `m$accuracy` | `m.accuracy` | Dict/None | Holdout accuracy (when `holdout=True`) |
 
-OM inherits all ADAM attributes; see [[ADAM]] for the full list.
+OM inherits all ADAM attributes; see [ADAM](ADAM.md) for the full list.
 
 ### omg() / OMG — Additional Fitted Attributes
 
-`omg()` / `OMG` returns an object with all standard [[#OM-Fitted-Attributes|OM fitted attributes]] plus:
+`omg()` / `OMG` returns an object with all standard [OM fitted attributes](#OM-Fitted-Attributes) plus:
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
@@ -512,7 +580,7 @@ OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
 ### auto.om() / AutoOM — Fitted Attributes
 
-`auto.om()` / `AutoOM.fit()` returns the best-fitting `om` / `OM` or `omg` / `OMG` object directly. All standard [[#OM-Fitted-Attributes|OM]] or [[#omg--OMG--Additional-Fitted-Attributes|OMG]] fitted attributes are available on the returned model. One additional attribute is set:
+`auto.om()` / `AutoOM.fit()` returns the best-fitting `om` / `OM` or `omg` / `OMG` object directly. All standard [OM](#OM-Fitted-Attributes) or [OMG](#omg--OMG--Additional-Fitted-Attributes) fitted attributes are available on the returned model. One additional attribute is set:
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
@@ -609,8 +677,8 @@ demand_model <- adam(y, "MNN", occurrence=occ_model, h=12)
 
 ## See Also
 
-- [[ADAM]] - full iETS model (occurrence + demand sizes in one fit)
-- [[OES]] - R-only `oes()` / `oesg()` ETS-only wrapper interface
-- [[Fitted-Values-and-Forecasts]] - `predict()` output format
-- [[Residuals-and-Errors]] - `residuals()`, `rmultistep()`, `outlierdummy()`
-- [[Loss-Functions]] - full `loss` menu, LASSO/RIDGE regularisation, custom callable losses
+- [ADAM](ADAM.md) - full iETS model (occurrence + demand sizes in one fit)
+- [OES](OES.md) - R-only `oes()` / `oesg()` ETS-only wrapper interface
+- [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) - `predict()` output format
+- [Residuals-and-Errors](Residuals-and-Errors.md) - `residuals()`, `rmultistep()`, `outlierdummy()`
+- [Loss-Functions](Loss-Functions.md) - full `loss` menu, LASSO/RIDGE regularisation, custom callable losses

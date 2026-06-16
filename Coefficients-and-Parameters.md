@@ -1,3 +1,11 @@
+---
+title: Coefficients and Parameters
+slug: Coefficients-and-Parameters
+summary: `coef()`, `confint()`, `vcov()`, `coefbootstrap()` and their Python equivalents.
+status: stable
+applies_to: [all]
+related: [ADAM, Model-Estimation, Refitting-and-Reforecasting]
+---
 # Coefficients and Parameters
 
 This page documents methods for extracting and analysing model parameters from smooth models.
@@ -117,7 +125,7 @@ model.confint(parm=["alpha", "beta"])
 
 > **Python occurrence models**: `confint()` is **not yet available** for `OM` / `OMG`
 > (the cumulative-logistic occurrence distribution is unsupported in the Fisher
-> Information path) — see [[OM]].
+> Information path) — see [OM](OM.md).
 
 ## vcov()
 
@@ -315,9 +323,13 @@ R returns an object of class `"bootstrap"`; Python returns a `BootstrapResult` d
 - Replicates that fail (non-convergence or mismatched parameter count) are silently dropped; `nsim_effective` records the surviving count. R does up to 100 retries for an OM replicate before giving up.
 
 
+## References
+
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
+
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Fitted-Values-and-Forecasts]] - Fitted values, forecasts and simulation
-- [[Refitting-and-Reforecasting]] - Parameter uncertainty analysis
-- [[Visualisation-and-Output]] - Plotting forecasts
+- [ADAM](ADAM.md) - Main ADAM function
+- [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) - Fitted values, forecasts and simulation
+- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - Parameter uncertainty analysis
+- [Visualisation-and-Output](Visualisation-and-Output.md) - Plotting forecasts

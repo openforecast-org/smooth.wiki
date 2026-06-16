@@ -1,3 +1,11 @@
+---
+title: Residuals, Forecast Errors, and Outliers
+slug: Residuals-and-Errors
+summary: `residuals()`, `rstandard()`, `rstudent()`, `rmultistep()`, `multicov()`, `outlierdummy()`.
+status: stable
+applies_to: [all]
+related: [ADAM, Coefficients-and-Parameters]
+---
 # Residuals, Forecast Errors, and Outliers
 
 This page documents methods for extracting residuals, analysing forecast errors, and handling outliers in smooth models.
@@ -413,9 +421,13 @@ if(length(outliers$id) > 0) {
 ```
 
 
+## References
+
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
+
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[AutoADAM]] - Automatic model selection with outlier handling
-- [[Visualisation-and-Output]] - Residual plots
-- [[Likelihood-and-Information-Criteria]] - Model comparison after outlier treatment
+- [ADAM](ADAM.md) - Main ADAM function
+- [AutoADAM](AutoADAM.md) - Automatic model selection with outlier handling
+- [Visualisation-and-Output](Visualisation-and-Output.md) - Residual plots
+- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Model comparison after outlier treatment

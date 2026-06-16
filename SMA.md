@@ -1,8 +1,43 @@
+---
+title: SMA — Simple Moving Average
+slug: SMA
+summary: Simple moving average in state-space form with automatic order selection.
+status: stable
+applies_to: [r, python]
+related: [ADAM]
+---
 # SMA - Simple Moving Average
 
 SMA (Simple Moving Average) implements simple moving average in state-space form with automatic order selection. This provides a statistically rigorous foundation for the classic moving average method.
 
-> **Note**: SMA is available in both **R** (the `sma()` function) and **Python** (the `SMA` class). Both share the same algorithm and options.
+> SMA is available in both **R** (`sma()`) and **Python** (`SMA`). Both share the same algorithm and options.
+
+## Function signatures
+
+### R
+
+```r
+sma(y, order = NULL,
+    ic = c("AICc", "AIC", "BIC", "BICc"),
+    h = 10, holdout = FALSE,
+    silent = TRUE, fast = TRUE, ...)
+```
+
+### Python
+
+```python
+class SMA(ADAM):
+    def __init__(
+        self,
+        order: int | None = None,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        h: int = 10,
+        holdout: bool = False,
+        fast: bool = True,
+        verbose: int = 0,
+        **kwargs,
+    ) -> None: ...
+```
 
 ## Overview
 
@@ -16,7 +51,7 @@ This is equivalent to an AR(n) process, allowing proper parameter estimation and
 
 Note that the forecast from the SMA in the state space is not a straight line! It is a multistep conditional expectation from the respective AR(n) model with provided parameters. See Svetunkov & Petropoulos (2018) for more details.
 
-**How it works (both R and Python).** SMA(m) is implemented as a thin wrapper over [[ADAM]] with `model="NNN"`, an AR(m) component, and every AR coefficient hard-fixed at `1/m`. Because of this it inherits the full ADAM machinery — recursive multi-step forecasts, proper forecast variance, prediction intervals, and residual diagnostics. When the order is left unspecified it is selected automatically by an information criterion (a fast modified ternary search by default, or an exhaustive scan). In Python this is the `SMA` class (`from smooth import SMA`), which subclasses `ADAM` and therefore exposes the same `fit()` / `predict()` / diagnostics surface.
+**How it works (both R and Python).** SMA(m) is implemented as a thin wrapper over [ADAM](ADAM.md) with `model="NNN"`, an AR(m) component, and every AR coefficient hard-fixed at `1/m`. Because of this it inherits the full ADAM machinery — recursive multi-step forecasts, proper forecast variance, prediction intervals, and residual diagnostics. When the order is left unspecified it is selected automatically by an information criterion (a fast modified ternary search by default, or an exhaustive scan). In Python this is the `SMA` class (`from smooth import SMA`), which subclasses `ADAM` and therefore exposes the same `fit()` / `predict()` / diagnostics surface.
 
 ## R Usage
 
@@ -276,7 +311,7 @@ SMA is appropriate when:
 - You need proper uncertainty quantification
 - The series has no clear trend or seasonality
 
-For trend or seasonal data, consider [[ES]] or [[ADAM]].
+For trend or seasonal data, consider [ES](ES.md) or [ADAM](ADAM.md).
 
 ## Python
 
@@ -301,6 +336,6 @@ fc = model.predict(h=12)
 
 ## See Also
 
-- [[ES]] - Exponential Smoothing
-- [[ADAM]] - Unified framework
-- [[MSARIMA]] - ARIMA models
+- [ES](ES.md) - Exponential Smoothing
+- [ADAM](ADAM.md) - Unified framework
+- [MSARIMA](MSARIMA.md) - ARIMA models

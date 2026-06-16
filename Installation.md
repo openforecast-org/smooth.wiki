@@ -1,3 +1,11 @@
+---
+title: Installation
+slug: Installation
+summary: How to install smooth from CRAN (R) and PyPI (Python), and how to build from source.
+status: stable
+applies_to: [r, python]
+related: [Home, R-Python-differences]
+---
 # Installation
 
 ## R

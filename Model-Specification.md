@@ -1,6 +1,25 @@
+---
+title: Model Specification
+slug: Model-Specification
+summary: The `model` parameter, ETS letter codes, automatic-selection codes, and model-type extractors.
+status: stable
+applies_to: [adam, es]
+related: [ADAM, ES, Glossary]
+---
 # Model Specification
 
-This page documents the `model` parameter used across smooth functions, along with methods for extracting model type information. This applies to [[ADAM]] and [[ES]] models.
+This page documents the `model` parameter used across smooth functions, along with methods for extracting model type information. This applies to [ADAM](ADAM.md) and [ES](ES.md) models.
+
+## At a glance
+
+| Field | Value |
+|---|---|
+| Argument name | `model` |
+| Type | string, list of strings, or (R only) a previously fitted model object |
+| Valid values | A concrete ETS code (e.g. `"ANN"`, `"AAdM"`) or a selection code (`"ZZZ"`, `"ZXZ"`, `"XXX"`, `"YYY"`, `"FFF"`, `"PPP"`, `"SSS"`, `"CCC"`); or a vector / list of concrete codes. |
+| Default | `"ZXZ"` |
+| Applies to | R: `adam`, `auto.adam`, `es`. Python: `ADAM`, `AutoADAM`, `ES`. |
+| Related arguments | `lags=` (seasonal periods), `distribution=` (error distribution), `phi=` (damping). |
 
 Read more in [Section 15.1](https://openforecast.org/adam/ETSSelection.html) and [Section 15.4](https://openforecast.org/adam/ADAMCombinations.html) of Svetunkov (2023).
 
@@ -85,7 +104,7 @@ model2 <- adam(y2, model=model1)  # Same structure, re-estimated on new data
 | Model string | Yes | Yes |
 | Selection codes (Z, X, Y, F, P, S, C) | Yes | Yes |
 | Model vector | Yes | Yes (as list) |
-| Reuse previous model | Yes | TBA |
+| Reuse previous model | Yes | Not supported (see [Roadmap](Roadmap.md)) |
 
 
 ## Guidelines for Model Selection
@@ -250,7 +269,7 @@ m.fit(y)
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[ES]] - Exponential Smoothing wrapper
-- [[Orders-and-Lags]] - ARIMA orders and seasonal lags
-- [[Likelihood-and-Information-Criteria]] - Model selection criteria
+- [ADAM](ADAM.md) - Main ADAM function
+- [ES](ES.md) - Exponential Smoothing wrapper
+- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and seasonal lags
+- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Model selection criteria

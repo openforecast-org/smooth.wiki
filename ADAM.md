@@ -1,6 +1,100 @@
+---
+title: ADAM — Augmented Dynamic Adaptive Model
+slug: ADAM
+summary: Unified state-space framework combining ETS, ARIMA, and regression in SSOE form.
+status: stable
+applies_to: [r, python]
+related: [AutoADAM, ES, MSARIMA, Model-Specification, Orders-and-Lags, Loss-Functions, Initialisation]
+---
 # ADAM - Augmented Dynamic Adaptive Model
 
 ADAM is the primary unified framework in the smooth package, combining ETS (Error-Trend-Seasonal), ARIMA, and regression components into a single state-space model using the Single Source of Error (SSOE) approach.
+
+## Function signatures
+
+### R
+
+```r
+adam(data, model = "ZXZ", lags = c(frequency(data)),
+     orders = list(ar = c(0), i = c(0), ma = c(0), select = FALSE),
+     constant = FALSE, formula = NULL,
+     regressors = c("use", "select", "adapt"),
+     occurrence = c("none", "auto", "fixed", "general",
+                    "odds-ratio", "inverse-odds-ratio", "direct"),
+     distribution = c("default", "dnorm", "dlaplace", "ds", "dgnorm",
+                      "dlnorm", "dinvgauss", "dgamma"),
+     loss = c("likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE",
+              "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+     outliers = c("ignore", "use", "select"), level = 0.99,
+     h = 0, holdout = FALSE,
+     persistence = NULL, phi = NULL,
+     initial = c("backcasting", "optimal", "two-stage", "complete"),
+     arma = NULL,
+     ic = c("AICc", "AIC", "BIC", "BICc"),
+     bounds = c("usual", "admissible", "none"),
+     silent = TRUE, ets = c("conventional", "adam"), ...)
+```
+
+### Python
+
+```python
+class ADAM:
+    def __init__(
+        self,
+        model: str | list[str] = "ZXZ",
+        lags: list[int] | None = None,
+        ar_order: int | list[int] = 0,
+        i_order: int | list[int] = 0,
+        ma_order: int | list[int] = 0,
+        orders: dict | None = None,
+        arima_select: bool = False,
+        constant: bool | float = False,
+        regressors: Literal["use", "select", "adapt"] = "use",
+        distribution: str | None = None,
+        loss: str = "likelihood",
+        loss_horizon: int | None = None,
+        outliers: Literal["ignore", "use", "select"] = "ignore",
+        outliers_level: float = 0.99,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        occurrence: str = "none",
+        persistence: dict | float | None = None,
+        phi: float | None = None,
+        initial: str = "backcasting",
+        n_iterations: int | None = None,
+        arma: dict | None = None,
+        verbose: int = 0,
+        h: int | None = None,
+        holdout: bool = False,
+        fast: bool = False,
+        lambda_param: float | None = None,
+        profiles_recent_provided: bool = False,
+        profiles_recent_table: Any = None,
+        fi: bool = False,
+        step_size: float | None = None,
+        nlopt_initial: dict | None = None,
+        nlopt_upper: dict | None = None,
+        nlopt_lower: dict | None = None,
+        nlopt_kargs: dict | None = None,
+        reg_lambda: float | None = None,
+        gnorm_shape: float | None = None,
+        smoother: Literal["lowess", "ma", "global"] = "global",
+        ets: Literal["conventional", "adam"] = "conventional",
+        **kwargs,
+    ) -> None: ...
+
+    def fit(self, y, X=None) -> "ADAM": ...
+    def predict(self, h=None, X=None, interval=None, level=None,
+                side="both") -> "ForecastResult": ...
+```
+
+R↔Python parameter mapping for ARIMA orders:
+
+| R | Python (preferred) | Python (R-style) |
+|---|---|---|
+| `orders = list(ar = c(p₁,p₂), i = c(d₁,d₂), ma = c(q₁,q₂))` | `ar_order=[p₁,p₂], i_order=[d₁,d₂], ma_order=[q₁,q₂]` | `orders={"ar": [p₁,p₂], "i": [d₁,d₂], "ma": [q₁,q₂]}` |
+
+If both `orders` and the scalar `ar_order` / `i_order` / `ma_order` are supplied in Python, `orders` wins and the scalars are ignored with a `UserWarning`.
 
 ## Mathematical Form
 
@@ -29,7 +123,7 @@ Where:
 - **Multiple Seasonality**: Supports multiple seasonal periods (e.g., daily + weekly)
 - **Automatic Selection**: Branch & Bound algorithm for efficient model selection
 - **Flexible Distributions**: Normal, Laplace, Gamma, Log-Normal, Inverse Gaussian, S, Generalized Normal
-- **Intermittent Demand**: Built-in occurrence models for sparse data (see [[OM]])
+- **Intermittent Demand**: Built-in occurrence models for sparse data (see [OM](OM.md))
 - **External Regressors**: Include covariates with adaptive or fixed coefficients
 
 ## Model Specification
@@ -47,8 +141,6 @@ Examples:
 - `model="AAdA"`: Holt-Winters Additive with damped trend
 - `model="MAM"`: Multiplicative Holt-Winters
 
-Read more about ETS in Svetunkov (2023), [Chapters 4 - 7](https://openforecast.org/adam/).
-
 ### Automatic Selection Codes
 
 - `"ZZZ"`: Select best model using Branch & Bound
@@ -61,8 +153,6 @@ Read more about ETS in Svetunkov (2023), [Chapters 4 - 7](https://openforecast.o
 - `"CCC"`: AIC-based combination of ETS models. Also supports narrower pools, e.g. "CCN".
 - Vector/list of models: `c("ANN","AAN","AAA")` in R, `["ANN","AAN","AAA"]` in Python — selects best from the specified pool
 - Including a combination model in the list (e.g. `["ANN","AAN","CNN"]`) triggers IC-weighted combination of the non-C models in the list.
-
-Model selection is explained in Svetunkov (2023), [Section 15.1](https://openforecast.org/adam/ETSSelection.html).
 
 ### ARIMA Components
 
@@ -82,13 +172,11 @@ model.fit(y)
 
 #### Precedence between `orders` and `ar_order` / `i_order` / `ma_order`
 
-`ADAM` (and [[AutoADAM]]) resolves the ARIMA-order arguments with a single precedence rule:
+`ADAM` (and [AutoADAM](AutoADAM.md)) resolves the ARIMA-order arguments with a single precedence rule:
 
 1. **`orders` (dict) wins.** When supplied, the scalar `ar_order` / `i_order` / `ma_order` parameters are **ignored** and a `UserWarning` is emitted to flag the conflict.
 2. **Otherwise, the scalar triplet is used** when any of `ar_order` / `i_order` / `ma_order` has a non-zero value. In `ADAM` these are treated as fixed orders.
 3. **Otherwise**, no ARIMA component is fitted.
-
-Read more about ARIMA in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
 ### Fixed ARMA Parameters (`arma`)
 
@@ -174,8 +262,6 @@ Main loss functions (see Supported Loss Functions subsection below for more):
 - `"GPL"`: Generalised Predictive Likelihood,
 - custom loss - define your own loss function and use it in the model estimation.
 
-Read more about loss functions in Svetunkov (2023), [Chapter 11](https://openforecast.org/adam/ADAMETSEstimation.html).
-
 ### Persistence Parameters
 
 Fixed smoothing parameters can be provided:
@@ -208,8 +294,6 @@ If some of parameters are not provided, they will be estimated.
 - `"two-stage"`: Backcast then optimize
 - `"complete"`: Pure backcasting without optimization
 - provided: User can provide a vector or a list of parameters for the function to use.
-
-More detailed explanation of those is provided in [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html) of Svetunkov (2023).
 
 ## Python Usage
 
@@ -298,7 +382,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 |-----------|----------|---------------|---------|-------------|
 | `model` | character/vector | str/List[str] | "ZXZ" | Model specification string or list |
 | `lags` | numeric vector | int/List[int]/None | `frequency(y)` | Seasonal period(s) |
-| `orders` | list | Dict[str, Any]/None | NULL/None | ARIMA orders; Python also accepts dict (see [[Orders-and-Lags]]) |
+| `orders` | list | Dict[str, Any]/None | NULL/None | ARIMA orders; Python also accepts dict (see [Orders-and-Lags](Orders-and-Lags.md)) |
 | `ar_order` | - | int/List[int] | 0 | AR order(s); Python-preferred alternative to `orders` |
 | `i_order` | - | int/List[int] | 0 | Integration order(s); Python-preferred alternative to `orders` |
 | `ma_order` | - | int/List[int] | 0 | MA order(s); Python-preferred alternative to `orders` |
@@ -354,7 +438,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | - | `fit()` result | - | NDArray | Fits the model to the provided data |
 | `forecast` | `predict()` result | vector | NDArray | Point forecast for h steps ahead |
 
-Read more in [[Fitted-Values-and-Forecasts]].
+Read more in [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md).
 
 ## Fitted Attributes
 
@@ -422,7 +506,7 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `B` | `coef` or `b_value` | vector | NDArray | Vector of all estimated parameters |
-| `occurrence` | - | OM/OMG object | - | Fitted occurrence model for intermittent demand; see [[OM]] |
+| `occurrence` | - | OM/OMG object | - | Fitted occurrence model for intermittent demand; see [OM](OM.md) |
 | `formula` | - | formula | - | Formula for explanatory variables |
 | `profile` | `profile` | matrix | Any | Profile matrix used in construction |
 | `profileInitial` | - | matrix | - | Initial profile matrix |
@@ -516,23 +600,28 @@ model.scale  # or model.sigma
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online book: https://openforecast.org/adam/
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/
+    - ETS: [Chapters 4–7](https://openforecast.org/adam/).
+    - ARIMA: [Chapter 8](https://openforecast.org/adam/ARIMA.html) and [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
+    - Loss functions: [Chapter 11](https://openforecast.org/adam/ADAMETSEstimation.html).
+    - Initialisation: [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html).
+    - Model selection: [Section 15.1](https://openforecast.org/adam/ETSSelection.html).
 - Hyndman, R.J., et al. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer.
 
 ## See Also
 
 ### Related Functions
-- [[ES]] - ETS wrapper of ADAM
-- [[CES]] - Complex Exponential Smoothing
-- [[SSARIMA]] - State Space ARIMA
-- [[MSARIMA]] - Multiple Seasonal ARIMA
+- [ES](ES.md) - ETS wrapper of ADAM
+- [CES](CES.md) - Complex Exponential Smoothing
+- [SSARIMA](SSARIMA.md) - State Space ARIMA
+- [MSARIMA](MSARIMA.md) - Multiple Seasonal ARIMA
 
 ### Parameter Documentation
-- [[Model-Specification]] - Model string notation and selection
-- [[Orders-and-Lags]] - ARIMA orders and seasonal lags
-- [[Loss-Functions]] - Loss function options
-- [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
-- [[Persistence]] - Smoothing parameters
-- [[Bounds]] - Parameter restrictions
-- [[OM]] - Occurrence Model for intermittent demand
+- [Model-Specification](Model-Specification.md) - Model string notation and selection
+- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and seasonal lags
+- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
+- [Initialisation](Initialisation.md) - State initialization methods
+- [Persistence](Persistence.md) - Smoothing parameters
+- [Bounds](Bounds.md) - Parameter restrictions
+- [OM](OM.md) - Occurrence Model for intermittent demand

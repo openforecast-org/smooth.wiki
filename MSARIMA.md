@@ -1,6 +1,96 @@
+---
+title: MSARIMA — Multiple Seasonal ARIMA
+slug: MSARIMA
+summary: Optimised ARIMA implementation handling multiple seasonal periods; wrapper of ADAM.
+status: stable
+applies_to: [r, python]
+related: [ADAM, SSARIMA, Orders-and-Lags]
+---
 # MSARIMA - Multiple Seasonal ARIMA
 
-MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for handling multiple seasonal patterns. It is a wrapper of [[ADAM]] that skips zero polynomials, making it substantially faster and more accurate than [[SSARIMA]] for high-frequency data.
+MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for handling multiple seasonal patterns. It is a wrapper of [ADAM](ADAM.md) that skips zero polynomials, making it substantially faster and more accurate than [SSARIMA](SSARIMA.md) for high-frequency data.
+
+## Function signatures
+
+### R
+
+```r
+msarima(y, orders = list(ar = c(0), i = c(1), ma = c(1)), lags = c(1),
+        constant = FALSE, arma = NULL, model = NULL,
+        initial = c("backcasting", "optimal", "two-stage", "complete"),
+        ic = c("AICc", "AIC", "BIC", "BICc"),
+        loss = c("likelihood", "MSE", "MAE", "HAM",
+                 "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+        h = 0, holdout = FALSE,
+        bounds = c("usual", "admissible", "none"),
+        silent = TRUE,
+        xreg = NULL, regressors = c("use", "select", "adapt"),
+        initialX = NULL, ...)
+
+auto.msarima(y, orders = list(ar = c(3, 3), i = c(2, 1), ma = c(3, 3)),
+             lags = c(1, frequency(y)),
+             initial = c("backcasting", "optimal", "two-stage", "complete"),
+             ic = c("AICc", "AIC", "BIC", "BICc"),
+             loss = c("likelihood", "MSE", "MAE", "HAM",
+                      "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+             h = 0, holdout = FALSE,
+             bounds = c("usual", "admissible", "none"),
+             silent = TRUE, xreg = NULL,
+             regressors = c("use", "select", "adapt"),
+             initialX = NULL, ...)
+```
+
+### Python
+
+```python
+class MSARIMA(ADAM):
+    def __init__(
+        self,
+        orders: dict | None = None,
+        lags: list[int] | None = None,
+        ar_order: int | list[int] = 0,
+        i_order: int | list[int] = 1,
+        ma_order: int | list[int] = 1,
+        arima_select: bool = False,
+        constant: bool | float = False,
+        arma: dict | None = None,
+        initial: str | dict | None = "backcasting",
+        initial_X: NDArray | None = None,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        loss: str = "likelihood",
+        h: int | None = None,
+        holdout: bool = False,
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        verbose: int = 0,
+        regressors: Literal["use", "select", "adapt"] = "use",
+        **kwargs,
+    ) -> None: ...
+
+class AutoMSARIMA(AutoADAM):
+    def __init__(
+        self,
+        lags: list[int] | None = None,
+        ar_order: int | list[int] | None = [3, 3],
+        i_order: int | list[int] | None = [2, 1],
+        ma_order: int | list[int] | None = [3, 3],
+        orders: dict | None = None,
+        constant: bool | float = False,
+        initial: str | dict | None = "backcasting",
+        initial_X: NDArray | None = None,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        loss: str = "likelihood",
+        h: int | None = None,
+        holdout: bool = False,
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        regressors: Literal["use", "select", "adapt"] = "use",
+        outliers: Literal["ignore", "use", "select"] = "ignore",
+        level: float = 0.99,
+        verbose: int = 0,
+        **kwargs,
+    ) -> None: ...
+```
+
+`MSARIMA` rejects ADAM-only kwargs (`model`, `persistence`, `phi`, `distribution`) with `ValueError`. `AutoMSARIMA` likewise rejects `model`, `distribution`, `arima_select` — order selection is always on.
 
 ## Overview
 
@@ -10,8 +100,6 @@ MSARIMA efficiently handles complex seasonal structures like:
 - Sub-daily data with multiple intraday and interday cycles
 
 The implementation differs from SSARIMA by directly mapping non-zero components, reducing the state dimension and improving computational efficiency.
-
-Read more about ADAM ARIMA (and thus MSARIMA) in Svetunkov (2023), [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
 ## Python Usage
 
@@ -111,7 +199,7 @@ auto.msarima(y, constant=NULL)
 ## AutoMSARIMA — Automatic Order Selection
 
 `AutoMSARIMA` (Python) / `auto.msarima()` (R) automatically selects the best
-ARIMA orders using information criteria. It is a wrapper around [[AutoADAM]] with
+ARIMA orders using information criteria. It is a wrapper around [AutoADAM](AutoADAM.md) with
 `model="NNN"` and `distribution="dnorm"` fixed.
 
 ### Python Usage
@@ -226,7 +314,7 @@ model = MSARIMA(
 )
 ```
 
-See [[Orders-and-Lags]] for full details.
+See [Orders-and-Lags](Orders-and-Lags.md) for full details.
 
 ### Fixed ARMA Parameters (`arma`)
 
@@ -314,19 +402,20 @@ Use MSARIMA (or ADAM) for:
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*, [DOI: 10.1201/9781003452652](https://doi.org/10.1201/9781003452652)
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/. [DOI: 10.1201/9781003452652](https://doi.org/10.1201/9781003452652).
+    - ADAM ARIMA: [Chapter 9](https://openforecast.org/adam/ADAMARIMA.html).
 
 ## See Also
 
 ### Related Functions
-- [[ADAM]] - Unified framework (Python/R)
-- [[AutoADAM]] - Automatic distribution and ARIMA selection
-- [[SSARIMA]] - Original State Space ARIMA
-- [[ES]] - Exponential Smoothing
+- [ADAM](ADAM.md) - Unified framework (Python/R)
+- [AutoADAM](AutoADAM.md) - Automatic distribution and ARIMA selection
+- [SSARIMA](SSARIMA.md) - Original State Space ARIMA
+- [ES](ES.md) - Exponential Smoothing
 
 ### Parameter Documentation
-- [[Orders-and-Lags]] - ARIMA orders and lags specification
-- [[Loss-Functions]] - Loss function options
-- [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
-- [[Bounds]] - Parameter restrictions
+- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and lags specification
+- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
+- [Initialisation](Initialisation.md) - State initialization methods
+- [Bounds](Bounds.md) - Parameter restrictions

@@ -1,6 +1,24 @@
+---
+title: smooth Wiki
+slug: Home
+summary: Wiki home. Function index, R↔Python parity matrix, links to parameter and method pages.
+status: stable
+applies_to: [all]
+related: [Glossary, Roadmap, Installation, Resources, R-Python-differences]
+---
+
 # smooth Wiki
 
-Welcome to the smooth package wiki! The **smooth** package implements Single Source of Error (SSOE) state-space models for forecasting and time series analysis, available for both R and Python (under development).
+The **smooth** package implements Single Source of Error (SSOE) state-space models for forecasting and time series analysis. It is available for both R (CRAN) and Python (PyPI, port in active development).
+
+## Navigation aids
+
+- [Glossary](Glossary.md) — terminology and overloaded names (`ar` vs `ar_order` vs `AR` vs `"ar"`, ETS letters, state-component names).
+- [Roadmap](Roadmap.md) — what is R-only or not yet ported to Python.
+- [R-Python-differences](R-Python-differences.md) — numerical-parity status between the two implementations.
+- [Installation](Installation.md) — installation instructions.
+- [Resources](Resources.md) — academic references and DOIs.
+- `llms.txt` (machine-readable index of every wiki page).
 
 ## Quick Links
 
@@ -9,31 +27,27 @@ Welcome to the smooth package wiki! The **smooth** package implements Single Sou
 - [GitHub Repository](https://github.com/config-i1/smooth)
 - [ADAM Online Book](https://openforecast.org/adam/)
 
-## Main Forecasting Functions
+## Forecasting functions
 
-| Function | Description | Python | R |
-|----------|-------------|--------|---|
-| [[ADAM]] | Augmented Dynamic Adaptive Model - unified ETS/ARIMA/regression framework | Yes | Yes |
-| [[AutoADAM]] | Automatic ADAM with distribution and ARIMA order selection | Yes | Yes |
-| [[ES]] | Exponential Smoothing (ETS) wrapper for ADAM | Yes | Yes |
-| [[CES]] | Complex Exponential Smoothing (CES, AutoCES) | Yes | Yes |
-| [[SSARIMA]] | State Space ARIMA | TBA | Yes |
-| [[MSARIMA]] | Multiple Seasonal ARIMA (fixed orders) and automatic selection (AutoMSARIMA) | Yes | Yes |
-| [[GUM]] | Generalised Univariate Model | TBA | Yes |
-| [[SMA]] | Simple Moving Average | Yes | Yes |
-| [[OM]] | Occurrence Model for intermittent demand (OM, OMG, AutoOM) | Yes | Yes |
+| Function | R | Python | Description |
+|---|---|---|---|
+| [ADAM](ADAM.md) | `adam()` | `ADAM` | Unified ETS + ARIMA + regression in SSOE form. |
+| [AutoADAM](AutoADAM.md) | `auto.adam()` | `AutoADAM` | Automatic distribution and ARIMA-order selection. |
+| [ES](ES.md) | `es()` | `ES` | Exponential Smoothing wrapper for ADAM. |
+| [CES](CES.md) | `ces()`, `auto.ces()` | `CES`, `AutoCES` | Complex Exponential Smoothing. |
+| [MSARIMA](MSARIMA.md) | `msarima()`, `auto.msarima()` | `MSARIMA`, `AutoMSARIMA` | Multiple Seasonal ARIMA. |
+| [SSARIMA](SSARIMA.md) | `ssarima()` | — | State Space ARIMA. *R-only — see [Roadmap](Roadmap.md).* |
+| [GUM](GUM.md) | `gum()` | — | Generalised Univariate Model. *R-only — see [Roadmap](Roadmap.md).* |
+| [SMA](SMA.md) | `sma()` | `SMA` | Simple Moving Average. |
+| [OM](OM.md) | `om()`, `omg()`, `auto.om()`, `oes()` | `OM`, `OMG`, `AutoOM` | Occurrence model for intermittent demand. |
 
-## Utility Functions
+### Utility
 
-| Function | Description | Python | R |
-|----------|-------------|--------|---|
-| [[msdecompose]] | Multiple seasonal decomposition (used for ADAM/ES initialization) | Yes | Yes |
+| Function | R | Python | Description |
+|---|---|---|---|
+| [msdecompose](msdecompose.md) | `msdecompose()` | `msdecompose()` | Multiple seasonal decomposition. |
 
 ## Getting Started
-
-### Installation
-
-See [[Installation]] for details.
 
 ### Python
 
@@ -76,201 +90,64 @@ model <- auto.adam(y, model="ZZZ",
 model <- es(y, model="ZXZ", h=12)
 ```
 
-## Recommended Function
+[ADAM](ADAM.md) is the entry point for most forecasting tasks. It provides unified ETS + ARIMA + regression, multiple seasonality, several error distributions, intermittent-demand handling, external regressors, and automatic selection.
 
-**[[ADAM]]** is the recommended function for most forecasting tasks. It provides:
-- Unified ETS and ARIMA framework
-- Multiple seasonality support
-- Various error distributions
-- Intermittent demand handling
-- External regressors
-- Automatic model selection
-- ... and more
+## Parameter pages (shared across functions)
 
-## Common Parameters
+| Page | Parameters documented |
+|---|---|
+| [Model-Specification](Model-Specification.md) | `model`, ETS taxonomy, automatic-selection codes |
+| [Orders-and-Lags](Orders-and-Lags.md) | `orders`, `lags`, `ar_order` / `i_order` / `ma_order` |
+| [Loss-Functions](Loss-Functions.md) | `loss` (likelihood, MSE, MAE, HAM, multi-step, LASSO, RIDGE, custom) |
+| [Bounds](Bounds.md) | `bounds` and stability conditions on smoothing parameters |
+| [Initialisation](Initialisation.md) | `initial` (backcasting / optimal / two-stage / complete / provided) |
+| [Persistence](Persistence.md) | `persistence` (alpha, beta, gamma, delta), `phi` |
+| [Explanatory-Variables](Explanatory-Variables.md) | `formula`, `xreg`, `X`, `regressors` |
+| [Model-Estimation](Model-Estimation.md) | optimiser, IC, Hessian, advanced options |
 
-These pages document parameters shared across multiple functions:
+## Method pages (extractors on fitted models)
 
-- [[Model-Specification]] - The `model` parameter, ETS taxonomy, and model type methods
-- [[Orders-and-Lags]] - ARIMA `orders` and seasonal `lags`
-- [[Loss-Functions]] - Loss functions for estimation (MSE, MAE, likelihood, etc.)
-- [[Explanatory-Variables]] - External regressors via `formula`/`xreg` (R) and `X` argument (Python)
-- [[Initialisation]] - The `initial` parameter and state initialization
-- [[Persistence]] - Smoothing parameters (alpha, beta, gamma) and `phi`
-- [[Bounds]] - Parameter bounds and stability restrictions
+| Page | Methods documented |
+|---|---|
+| [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) | `fitted`, `actuals`, `forecast` / `predict` |
+| [Coefficients-and-Parameters](Coefficients-and-Parameters.md) | `coef`, `confint`, `vcov`, `coefbootstrap` |
+| [Residuals-and-Errors](Residuals-and-Errors.md) | `residuals`, `rstandard`, `rstudent`, `rmultistep`, `multicov`, `outlierdummy` |
+| [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) | `logLik`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy`, `pls` |
+| [Model-Information](Model-Information.md) | `nobs`, `nparam`, `sigma`, `modelType`, `modelName`, `orders`, `lags` |
+| [Visualisation-and-Output](Visualisation-and-Output.md) | `print`, `summary`, `plot`, `xtable` |
+| [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) | `reapply`, `reforecast` |
+| [Scale-Model](Scale-Model.md) | `sm` — R-only ([Roadmap](Roadmap.md)) |
+| [Simulation-Functions](Simulation-Functions.md) | `sim.*` family — R-only ([Roadmap](Roadmap.md)) |
 
-## Methods and Tools
+## Functionality matrix
 
-### Output and Visualisation
-- [[Visualisation-and-Output]] - plot(), print(), summary(), xtable()
+| Capability | Wiki page |
+|---|---|
+| Estimate ETS (fixed type) | [ADAM](ADAM.md), [ES](ES.md) |
+| ETS model selection (default pool) | [ADAM](ADAM.md), [ES](ES.md) |
+| ETS selection from a user-supplied pool | [ADAM](ADAM.md), [ES](ES.md) |
+| AIC-weighted combination of ETS forecasts | [ADAM](ADAM.md), [ES](ES.md) |
+| ADAMX (fixed regressors) | [Explanatory-Variables](Explanatory-Variables.md) |
+| ADAMX (stepwise regressor selection) | [Explanatory-Variables](Explanatory-Variables.md) |
+| ADAMX (adaptive — time-varying regressor coefficients) | [Explanatory-Variables](Explanatory-Variables.md) |
+| Multiple seasonal ETS (e.g. daily + weekly) | [ADAM](ADAM.md), [ES](ES.md) |
+| Point forecasts (mean / median) | [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) |
+| Prediction intervals (analytical / simulated / semiparametric) | [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) |
+| Cumulative forecasts | [Fitted-Values-and-Forecasts](Fitted-Values-and-Forecasts.md) |
+| ARIMA (fixed orders) | [MSARIMA](MSARIMA.md), [ADAM](ADAM.md) |
+| ARIMA (automatic order selection) | [AutoADAM](AutoADAM.md), [MSARIMA](MSARIMA.md) |
+| Multiple seasonal ARIMA | [MSARIMA](MSARIMA.md), [ADAM](ADAM.md) |
+| ETS + ARIMA combined | [ADAM](ADAM.md), [AutoADAM](AutoADAM.md) |
+| Advanced loss functions | [Loss-Functions](Loss-Functions.md) |
+| Fixed error distribution | [ADAM](ADAM.md), [ES](ES.md) |
+| Automatic distribution selection | [AutoADAM](AutoADAM.md) |
+| Outlier detection (use all) | [AutoADAM](AutoADAM.md), [ADAM](ADAM.md) |
+| Outlier detection (stepwise) | [AutoADAM](AutoADAM.md), [ADAM](ADAM.md) |
+| Occurrence model (intermittent demand) | [OM](OM.md) |
+| Scale model (heteroscedasticity) | [Scale-Model](Scale-Model.md) — R-only |
+| Diagnostic plots | [Visualisation-and-Output](Visualisation-and-Output.md) |
+| Multi-step forecast errors | [Residuals-and-Errors](Residuals-and-Errors.md) |
 
-### Parameters and Forecasts
-- [[Coefficients-and-Parameters]] - coef(), confint(), vcov(), coefbootstrap()
-- [[Fitted-Values-and-Forecasts]] - fitted(), actuals(), predict(), forecast()
+## Numerical equivalence
 
-### Residuals and Diagnostics
-- [[Residuals-and-Errors]] - residuals(), rstandard(), rmultistep(), outlierdummy()
-
-### Model Comparison
-- [[Likelihood-and-Information-Criteria]] - logLik(), AIC(), BIC(), accuracy(), pls()
-
-### Model Information
-- [[Model-Information]] - nobs(), nparam(), sigma(), extractScale()
-
-### Advanced Methods
-- [[Simulation-Functions]] - simulate(), sim.es(), sim.ssarima(), sim.ces(), sim.gum(), sim.sma()
-- [[Refitting-and-Reforecasting]] - reapply(), reforecast()
-- [[Scale-Model]] - sm() for modelling heteroscedasticity
-
-## R vs Python Comparison
-
-### Main Functions
-
-| Model | R | Python |
-|-------|---|--------|
-| [[ADAM]] | adam() | ADAM |
-| [[AutoADAM]] | auto.adam() | AutoADAM |
-| [[ES]] | es() | ES |
-| [[CES]] | ces() | CES |
-| [[CES]] | auto.ces() | AutoCES |
-| [[GUM]] | gum() | TBA |
-| [[SSARIMA]] | ssarima() | TBA |
-| [[MSARIMA]] | msarima() | MSARIMA |
-| [[MSARIMA]] | auto.msarima() | AutoMSARIMA |
-| [[SMA]] | sma() | SMA |
-| [[OM]] | om() /omg() / auto.om() / oes() | OM / OMG / AutoOM |
-| [[msdecompose]] | msdecompose() | msdecompose() |
-
-### Available functionality
-
-| Functionality | Description | Wiki |
-|---------------|-------------|------|
-| Estimate ETS | Estimate a specific type of ETS model | [[ADAM]], [[ES]] |
-| Default selection | Select the best model from an automatically created pool | [[ADAM]], [[ES]] |
-| Selection from a pool | Select the best model from the defined pool | [[ADAM]], [[ES]] |
-| Combination | AIC-weighted combination of forecasts | [[ADAM]], [[ES]] |
-| Combination from a pool | AIC-weighted combination of forecasts from the pool of models | [[ADAM]], [[ES]] |
-| ADAMX (fixed regressors) | ADAM/ETS/ARIMA with external regressors (fixed coefficients) | [[Explanatory-Variables]] |
-| ADAMX (selection) | ADAM/ETS/ARIMA with automatic stepwise regressor selection | [[Explanatory-Variables]] |
-| ADAMX (adaptive) | ADAM/ETS/ARIMA with time-varying regressor coefficients | [[Explanatory-Variables]] |
-| Multiple seasonal ETS | ETS with multiple seasonal patterns (e.g. daily + weekly) | [[ADAM]], [[ES]] |
-| Point forecasts | Generate mean or median point forecasts | [[Fitted-Values-and-Forecasts]] |
-| Prediction intervals | Construct intervals via analytical, simulated, or semiparametric methods | [[Fitted-Values-and-Forecasts]] |
-| Cumulative forecasts | Aggregate forecasts over the horizon (e.g. total demand over lead time) | [[Fitted-Values-and-Forecasts]] |
-| ARIMA (fixed orders) | Estimate a pure ARIMA model with specified orders | [[MSARIMA]], [[ADAM]] |
-| ARIMA (automatic selection) | Select optimal AR/I/MA orders using information criteria | [[AutoADAM]], [[MSARIMA]] |
-| Multiple seasonal ARIMA | ARIMA with multiple seasonal patterns | [[MSARIMA]], [[ADAM]] |
-| ETS + ARIMA | Combine ETS and ARIMA components in a single model | [[ADAM]], [[AutoADAM]] |
-| Advanced loss functions | Estimate using MSE, MAE, likelihood, HAM, and other loss functions | [[Loss-Functions]] |
-| Distribution (fixed) | Estimate model with a specified error distribution | [[ADAM]], [[ES]] |
-| Distribution (automatic) | Select the best error distribution using information criteria | [[AutoADAM]] |
-| Outlier detection (use) | Detect outliers and include all as dummy regressors | [[AutoADAM]], [[ADAM]] |
-| Outlier detection (select) | Detect outliers and select significant ones via stepwise | [[AutoADAM]], [[ADAM]] |
-| Occurrence model | Model the probability of non-zero demand (intermittent series) | [[OM]] |
-| Scale model | Model heteroscedasticity via a separate scale equation; R only, Python TBA | [[Scale-Model]] |
-| Model diagnostics via plots | Diagnostic plots (residuals, ACF, states, etc.) | [[Visualisation-and-Output]] |
-| Multi-step forecast errors | Extract and analyse multi-step forecast errors via `rmultistep()` | [[Residuals-and-Errors]] |
-
-### Methods
-
-**Fitting and Forecasting:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| fit | adam() | .fit() | Fit the model |
-| predict | forecast() / predict() | .predict() | Generate forecasts |
-| fitted | fitted() | .fitted | Fitted values |
-| actuals | actuals() | .actuals | Original data |
-| simulate | simulate() | TBA | Simulate from model |
-
-**Output and Visualisation:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| summary | summary() | .summary() | Model summary with confidence intervals etc |
-| print | print() | print() | Basic output |
-| plot | plot() | .plot() | Diagnostic plots |
-| xtable | xtable() | TBA | LaTeX tables |
-
-**Coefficients and Parameters:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| coef | coef() | .coef | Extract coefficients |
-| confint | confint() | .confint() | Confidence intervals |
-| vcov | vcov() | .vcov() | Variance-covariance matrix |
-| coefbootstrap | coefbootstrap() | .coefbootstrap() | Bootstrap coefficients |
-
-**Residuals and Errors:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| residuals | residuals() | .residuals | Model residuals |
-| rstandard | rstandard() | .rstandard() | Standardised residuals |
-| rstudent | rstudent() | .rstudent() | Studentised residuals |
-| rmultistep | rmultistep() | .rmultistep() | Multi-step forecast errors |
-| multicov | multicov() | .multicov() | Multi-step error covariance |
-| outlierdummy | outlierdummy() | .outlierdummy() | Outlier dummy variables |
-
-**Likelihood and Information Criteria:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| logLik | logLik() | .loglik | Log-likelihood |
-| pointLik | pointLik() | TBA | Point log-likelihoods per observation |
-| AIC / BIC | AIC() / BIC() | .aic / .bic | Information criteria |
-| AICc / BICc | AICc() / BICc() | .aicc / .bicc | Corrected IC |
-| pAIC / pBIC | pAIC() / pBIC() | TBA | Point information criteria |
-| accuracy | accuracy() | TBA | Forecast accuracy measures |
-
-**Model Information:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| nobs | nobs() | .nobs | Number of observations |
-| nparam | nparam() | .nparam | Number of parameters |
-| sigma | sigma() | .sigma | Residual standard deviation |
-| extractScale | extractScale() | TBA | Scale parameter (time-varying if sm used) |
-| errorType | errorType() | .error_type | Error type (A/M) |
-| modelType | modelType() | .model_type | Model specification |
-| modelName | modelName() | .model_name | Full model name |
-| orders | orders() | .orders | ARIMA orders |
-| lags | lags() | .lags | Model lags |
-
-**Advanced Methods:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| reapply | reapply() | .reapply() | Refit with perturbed parameters |
-| reforecast | reforecast() | .reforecast() | Forecast with parameter uncertainty |
-| sm | sm() | TBA | Scale model (heteroscedasticity) |
-| implant | implant() | TBA | Merge location and scale models |
-
-**Simulation Functions:**
-
-| Method | R | Python | Description |
-|--------|---|--------|-------------|
-| sim.es | sim.es() | TBA | Simulate from ETS models |
-| sim.ssarima | sim.ssarima() | TBA | Simulate from ARIMA models |
-| sim.ces | sim.ces() | TBA | Simulate from CES models |
-| sim.gum | sim.gum() | TBA | Simulate from GUM models |
-| sim.sma | sim.sma() | TBA | Simulate from SMA models |
-| sim.oes | sim.oes() | TBA | Simulate occurrence probabilities |
-
-### Numerical equivalence
-
-The R and Python implementations produce almost identical results to machine
-precision across all models and outputs (coefficients, log-likelihood, fitted
-values, residuals, forecasts, information criteria, and `vcov()` / `confint()`
-/ `summary()` for `OM`, `OMG`, and `ADAM` with `initial="backcasting"`). The
-two implementations diverge slightly for the `vcov()` calculation in case of
-`initial="optimal"` on multi-parameter ADAM models — the divergence traces to
-the linear-regression solver inside `msdecompose` (R uses LINPACK's QR via
-`.lm.fit`, Python uses LAPACK's SVD via `np.linalg.lstsq`), which seeds the
-optimiser with `level` and `trend` starting values that differ by ~1 ULP. Read more about it here: [[R-Python-differences]].
-
-## Additional Resources
-
-- [[Installation]] - Installation instructions and troubleshooting
-- [[Model-Estimation]] - Optimisation and estimation parameters
-- [[Resources]] - Publications and DOIs for each function
+The R and Python implementations produce identical results to machine precision across most outputs (coefficients, log-likelihood, fitted values, residuals, forecasts, information criteria, and `vcov` / `confint` / `summary` for `OM`, `OMG`, and `ADAM` with `initial="backcasting"`). The remaining gap is on `vcov` for `initial="optimal"` / `"two-stage"` ADAM, at the finite-difference Hessian floor (~1e-3 relative). See [R-Python-differences](R-Python-differences.md).

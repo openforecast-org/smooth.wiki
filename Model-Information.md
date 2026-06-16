@@ -1,3 +1,11 @@
+---
+title: Model Information Methods
+slug: Model-Information
+summary: Dimensional and scale info on fitted models: nobs, nparam, sigma, modelType, etc.
+status: stable
+applies_to: [all]
+related: [ADAM, Coefficients-and-Parameters]
+---
 # Model Information Methods
 
 This page documents methods for extracting dimensional and scale information from fitted smooth models.
@@ -9,13 +17,13 @@ This page documents methods for extracting dimensional and scale information fro
 | `nobs()` | Number of observations | `nobs(model)` | `model.nobs` |
 | `nparam()` | Parameter counts | `nparam(model)` | `model.nparam` |
 | `sigma()` | Residual standard deviation | `sigma(model)` | `model.sigma` |
-| `extractScale()` | Scale parameter(s) | `extractScale(model)` | TBA |
+| `extractScale()` | Scale parameter(s) — only meaningful with [Scale-Model](Scale-Model.md). | `extractScale(model)` | — (see [Roadmap](Roadmap.md)) |
 
-For model type methods (`modelType()`, `modelName()`, `errorType()`), see [[Model-Specification]].
+For model type methods (`modelType()`, `modelName()`, `errorType()`), see [Model-Specification](Model-Specification.md).
 
-For structural methods (`orders()`, `lags()`), see [[Orders-and-Lags]].
+For structural methods (`orders()`, `lags()`), see [Orders-and-Lags](Orders-and-Lags.md).
 
-For formula method, see [[Explanatory-Variables]].
+For formula method, see [Explanatory-Variables](Explanatory-Variables.md).
 
 ## Basic Model Information
 
@@ -138,7 +146,7 @@ The scale of the sigma depends on the type of the error in the model. If it was 
 
 ### extractScale()
 
-Extracts the scale parameter from the model, including time-varying scale if a [[Scale-Model]] was fitted.
+Extracts the scale parameter from the model, including time-varying scale if a [Scale-Model](Scale-Model.md) was fitted.
 
 > **Python**: Not yet implemented.
 
@@ -155,12 +163,16 @@ fullModel <- implant(model, scaleModel)
 extractScale(fullModel)  # Time series of scale values
 ```
 
+## References
+
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
+
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Model-Specification]] - Model type methods (modelType, modelName, errorType)
-- [[Orders-and-Lags]] - orders() and lags() methods
-- [[Explanatory-Variables]] - formula() method
-- [[Coefficients-and-Parameters]] - Extracting parameters
-- [[Visualisation-and-Output]] - Model output methods
-- [[Scale-Model]] - Time-varying scale
+- [ADAM](ADAM.md) - Main ADAM function
+- [Model-Specification](Model-Specification.md) - Model type methods (modelType, modelName, errorType)
+- [Orders-and-Lags](Orders-and-Lags.md) - orders() and lags() methods
+- [Explanatory-Variables](Explanatory-Variables.md) - formula() method
+- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Extracting parameters
+- [Visualisation-and-Output](Visualisation-and-Output.md) - Model output methods
+- [Scale-Model](Scale-Model.md) - Time-varying scale

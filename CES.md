@@ -1,8 +1,85 @@
+---
+title: CES — Complex Exponential Smoothing
+slug: CES
+summary: Alternative to ETS using complex-valued smoothing parameters.
+status: stable
+applies_to: [r, python]
+related: [ADAM, Persistence]
+---
 # CES - Complex Exponential Smoothing
 
 CES (Complex Exponential Smoothing) is an alternative to ETS that uses complex-valued smoothing parameters. It captures both the level and the "potential" of the time series, making it particularly useful for series with complex seasonal patterns or smooth trends without abrupt changes.
 
 CES is available in both R (`ces()` / `auto.ces()`) and Python (`CES` / `AutoCES`). The Python port is a direct translation of the R algorithm and produces numerically equivalent results when the same NLopt version (`nlopt>=2.10.0`) is used on both sides.
+
+## Function signatures
+
+### R
+
+```r
+ces(y, seasonality = c("none", "simple", "partial", "full"),
+    lags = c(frequency(y)),
+    initial = c("backcasting", "optimal", "two-stage", "complete"),
+    a = NULL, b = NULL,
+    loss = c("likelihood", "MSE", "MAE", "HAM",
+             "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+    h = 0, holdout = FALSE,
+    bounds = c("admissible", "none"),
+    silent = TRUE,
+    model = NULL,
+    xreg = NULL, regressors = c("use", "select", "adapt"),
+    initialX = NULL, ...)
+
+auto.ces(y, seasonality = c("none", "simple", "partial", "full"),
+         lags = c(frequency(y)),
+         initial = c("backcasting", "optimal", "two-stage", "complete"),
+         ic = c("AICc", "AIC", "BIC", "BICc"),
+         loss = c("likelihood", "MSE", "MAE", "HAM",
+                  "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+         h = 0, holdout = FALSE,
+         bounds = c("admissible", "none"),
+         silent = TRUE, xreg = NULL,
+         regressors = c("use", "select", "adapt"), ...)
+```
+
+### Python
+
+```python
+class CES:
+    def __init__(
+        self,
+        seasonality: Literal["none", "simple", "partial", "full"] = "none",
+        lags: list[int] | None = None,
+        initial: str = "backcasting",
+        a: complex | None = None,
+        b: complex | float | None = None,
+        loss: str = "likelihood",
+        h: int | None = None,
+        holdout: bool = False,
+        bounds: Literal["admissible", "none"] = "admissible",
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        verbose: int = 0,
+        regressors: Literal["use", "select"] = "use",
+        algorithm0: str = "NLOPT_LN_BOBYQA",
+        algorithm: str = "NLOPT_LN_NELDERMEAD",
+        # ... NLopt tolerances (maxeval, maxtime, xtol/ftol pairs for both stages)
+    ) -> None: ...
+
+class AutoCES:
+    def __init__(
+        self,
+        seasonality: list[str] | None = None,
+        lags: list[int] | None = None,
+        initial: str = "backcasting",
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        loss: str = "likelihood",
+        h: int | None = None,
+        holdout: bool = False,
+        bounds: Literal["admissible", "none"] = "admissible",
+        verbose: int = 0,
+        **kwargs,
+    ) -> None: ...
+```
 
 ## Overview
 
@@ -174,7 +251,7 @@ For `AutoCES`, the best fitted CES instance is exposed as `.best_model_` (and `.
 
 ## Relationship to ADAM
 
-CES is mathematically distinct from the ETS family covered by [[ADAM]] and [[ES]]: the smoothing parameters are complex-valued and the state evolves through a companion-form transition matrix rather than the additive/multiplicative ETS recursion. It still uses the same C++ `adamCore` engine for state-space filtering and forecasting in the Python port (the `_adamCore` pybind module), which is why fitted attributes such as `states` / `transition` line up with the rest of the package.
+CES is mathematically distinct from the ETS family covered by [ADAM](ADAM.md) and [ES](ES.md): the smoothing parameters are complex-valued and the state evolves through a companion-form transition matrix rather than the additive/multiplicative ETS recursion. It still uses the same C++ `adamCore` engine for state-space filtering and forecasting in the Python port (the `_adamCore` pybind module), which is why fitted attributes such as `states` / `transition` line up with the rest of the package.
 
 ## References
 
@@ -183,12 +260,12 @@ CES is mathematically distinct from the ETS family covered by [[ADAM]] and [[ES]
 ## See Also
 
 ### Related Functions
-- [[ADAM]] - Main unified framework
-- [[ES]] - Traditional Exponential Smoothing
-- [[GUM]] - Generalised Univariate Model
+- [ADAM](ADAM.md) - Main unified framework
+- [ES](ES.md) - Traditional Exponential Smoothing
+- [GUM](GUM.md) - Generalised Univariate Model
 
 ### Parameter Documentation
-- [[Loss-Functions]] - Loss function options
-- [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialisation methods
-- [[Bounds]] - Parameter restrictions
+- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
+- [Initialisation](Initialisation.md) - State initialisation methods
+- [Bounds](Bounds.md) - Parameter restrictions

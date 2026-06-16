@@ -1,8 +1,25 @@
+---
+title: Initialisation
+slug: Initialisation
+summary: The `initial` parameter: backcasting, optimal, two-stage, complete, or user-provided initial states.
+status: stable
+applies_to: [adam, es]
+related: [ADAM, msdecompose, Persistence]
+---
 # Initialisation
 
 This page documents the `initial` parameter and initialisation methods used across smooth models.
 
-Read more about this in [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html) of Svetunkov (2023).
+## At a glance
+
+| Field | Value |
+|---|---|
+| Argument name | `initial` |
+| Type | string, or list / dict of numeric vectors |
+| Valid values (string) | `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"` |
+| Valid values (provided) | R: `list(level=…, trend=…, seasonal=…, xreg=…, arima=…)`. Python: `dict` with the same keys. |
+| Default | `"backcasting"` |
+| Applies to | R: `adam`, `auto.adam`, `es`, `ces`, `msarima`, `ssarima`, `gum`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
 
 ## The `initial` Parameter
 
@@ -266,12 +283,13 @@ model.initial_states_  # Initial state values
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online book: https://openforecast.org/adam/
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/
+    - Initialisation: [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html).
 - Hyndman, R.J., et al. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer.
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[ES]] - Exponential Smoothing
-- [[Persistence]] - Smoothing parameters
-- [[Coefficients-and-Parameters]] - Extracting estimated parameters
+- [ADAM](ADAM.md) - Main ADAM function
+- [ES](ES.md) - Exponential Smoothing
+- [Persistence](Persistence.md) - Smoothing parameters
+- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Extracting estimated parameters

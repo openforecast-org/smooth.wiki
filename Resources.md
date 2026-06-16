@@ -1,3 +1,11 @@
+---
+title: Academic References and Publications
+slug: Resources
+summary: Maps each primary function to its underlying publication and gives DOIs.
+status: stable
+applies_to: [all]
+related: [Home]
+---
 # Academic References and Publications
 
 This page maps each primary function in the smooth package to its underlying published research and reference materials.

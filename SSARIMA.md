@@ -1,8 +1,32 @@
+---
+title: SSARIMA — State Space ARIMA
+slug: SSARIMA
+summary: ARIMA models in SSOE state-space form. R-only at present; see Roadmap.
+status: R-only
+applies_to: [r]
+related: [MSARIMA, ADAM, Orders-and-Lags, Roadmap]
+---
 # SSARIMA - State Space ARIMA
 
 SSARIMA (State Space ARIMA) implements ARIMA models using the Single Source of Error (SSOE) state-space framework. This allows for consistent treatment with other smooth package models and proper handling of prediction intervals.
 
-> **Note**: Not yet implemented in Python.
+> **R-only.** SSARIMA is not yet ported to Python — see [Roadmap](Roadmap.md). Use [MSARIMA](MSARIMA.md) in Python for a faster, more general ARIMA implementation.
+
+## Function signature (R)
+
+```r
+ssarima(y, orders = list(ar = c(0), i = c(1), ma = c(1)),
+        lags = c(1, frequency(y)),
+        constant = FALSE, arma = NULL, model = NULL,
+        initial = c("backcasting", "optimal", "two-stage", "complete"),
+        loss = c("likelihood", "MSE", "MAE", "HAM",
+                 "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
+        h = 0, holdout = FALSE,
+        bounds = c("admissible", "usual", "none"),
+        silent = TRUE,
+        xreg = NULL, regressors = c("use", "select", "adapt"),
+        initialX = NULL, ...)
+```
 
 ## Overview
 
@@ -14,7 +38,7 @@ The function constructs ARIMA(p,d,q) models and their seasonal extensions SARIMA
 
 ## Mathematical Form
 
-This is the formulation first introduced by Hyndman et al. (2008), Chapter 11. See details in Svetunkov (2023), [Chapter 8](https://openforecast.org/adam/ARIMA.html) and in [Subsection 19.2.2](https://openforecast.org/adam/arima.html#state-space-arima-ssarima).
+The formulation was first introduced by Hyndman et al. (2008) and extended in Svetunkov (2023); see [References](#references).
 
 ## R Usage
 
@@ -56,20 +80,22 @@ auto.ssarima(y, h=12, holdout=TRUE, fast=FALSE)
 
 ## Parameters of SSARIMA
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `y` | vector/ts | TBA | - | Time series data |
-| `orders` | list/vector | TBA | list(ar=0,i=1,ma=1) | ARIMA orders |
-| `lags` | numeric vector | TBA | c(1, frequency(y)) | Lags for each order |
-| `constant` | logical/numeric | TBA | FALSE | Include constant/drift |
-| `arma` | list/vector | TBA | NULL | Fixed AR/MA parameters |
-| `initial` | character | TBA | "backcasting" | Initialization method |
-| `loss` | character | TBA | "likelihood" | Loss function |
-| `h` | integer | TBA | 0 | Forecast horizon |
-| `holdout` | logical | TBA | FALSE | Use holdout validation |
-| `bounds` | character | TBA | "admissible" | Parameter bounds |
-| `xreg` | matrix | TBA | NULL | External regressors |
-| `regressors` | character | TBA | "use" | How to handle regressors |
+> **R-only.** SSARIMA is not yet ported to Python — see [Roadmap](Roadmap.md). All parameters below are R-side only.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `y` | vector/ts | — | Time series data. |
+| `orders` | list/vector | `list(ar=0, i=1, ma=1)` | ARIMA orders. |
+| `lags` | numeric vector | `c(1, frequency(y))` | Lags for each order. |
+| `constant` | logical/numeric | `FALSE` | Include constant/drift. |
+| `arma` | list/vector | `NULL` | Fixed AR/MA parameters. |
+| `initial` | character | `"backcasting"` | Initialisation method. |
+| `loss` | character | `"likelihood"` | Loss function. |
+| `h` | integer | `0` | Forecast horizon. |
+| `holdout` | logical | `FALSE` | Use holdout validation. |
+| `bounds` | character | `"admissible"` | Parameter bounds. |
+| `xreg` | matrix | `NULL` | External regressors. |
+| `regressors` | character | `"use"` | How to handle regressors. |
 
 ### Orders Specification
 
@@ -137,24 +163,27 @@ Returns an object of class "adam" containing (R only):
 
 ## Performance Note
 
-For multiple seasonal frequencies, [[MSARIMA]] is more computationally efficient than SSARIMA. Consider using MSARIMA or [[ADAM]] directly for complex seasonal structures.
+For multiple seasonal frequencies, [MSARIMA](MSARIMA.md) is more computationally efficient than SSARIMA. Consider using MSARIMA or [ADAM](ADAM.md) directly for complex seasonal structures.
 
 ## References
 
-- Svetunkov, I., & Boylan, J.E. (2019). State-space ARIMA for supply-chain forecasting. *International Journal of Production Research*, 58(3), 818-827. [DOI: 10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764)
-- Hyndman, R.J., Koehler, A.B., Ord, J.K., Snyder, R.D., 2008. Forecasting with Exponential Smoothing: The State Space Approach. Springer Berlin Heidelberg. [DOI: 10.1007/978-3-540-71918-2](https://doi.org/10.1007/978-3-540-71918-2).
+- Svetunkov, I., & Boylan, J.E. (2019). State-space ARIMA for supply-chain forecasting. *International Journal of Production Research*, 58(3), 818-827. [DOI: 10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764).
+- Hyndman, R.J., Koehler, A.B., Ord, J.K., Snyder, R.D. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer (Chapter 11 for the SSARIMA formulation). [DOI: 10.1007/978-3-540-71918-2](https://doi.org/10.1007/978-3-540-71918-2).
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/.
+    - ARIMA background: [Chapter 8](https://openforecast.org/adam/ARIMA.html).
+    - SSARIMA: [Subsection 19.2.2](https://openforecast.org/adam/arima.html#state-space-arima-ssarima).
 
 
 ## See Also
 
 ### Related Functions
-- [[ADAM]] - Unified framework (recommended)
-- [[MSARIMA]] - More efficient for multiple seasonalities
-- [[ES]] - Exponential Smoothing
+- [ADAM](ADAM.md) - Unified framework (recommended)
+- [MSARIMA](MSARIMA.md) - More efficient for multiple seasonalities
+- [ES](ES.md) - Exponential Smoothing
 
 ### Parameter Documentation
-- [[Orders-and-Lags]] - ARIMA orders and lags specification
-- [[Loss-Functions]] - Loss function options
-- [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
-- [[Bounds]] - Parameter restrictions
+- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA orders and lags specification
+- [Loss-Functions](Loss-Functions.md) - Loss function options
+- [Explanatory-Variables](Explanatory-Variables.md) - Using external regressors
+- [Initialisation](Initialisation.md) - State initialization methods
+- [Bounds](Bounds.md) - Parameter restrictions

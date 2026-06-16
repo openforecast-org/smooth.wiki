@@ -1,3 +1,11 @@
+---
+title: Fitted Values and Forecasts
+slug: Fitted-Values-and-Forecasts
+summary: Methods for extracting fitted values and generating point forecasts and intervals.
+status: stable
+applies_to: [all]
+related: [ADAM, Refitting-and-Reforecasting]
+---
 # Fitted Values and Forecasts
 
 This page documents methods for extracting fitted values and generating forecasts from smooth models.
@@ -110,11 +118,11 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | Yes |
 
 > `"complete"` and `"confidence"` dispatch to `reforecast()` in both
-> languages — see [[Refitting-and-Reforecasting]] for the per-replicate
+> languages — see [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) for the per-replicate
 > kernel mechanics, the default `nsim=100`, and the ARIMA / xreg
 > caveats on the Python side.
 
-> **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
+> **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [Residuals-and-Errors](Residuals-and-Errors.md).
 
 ### Level parameter
 
@@ -338,10 +346,14 @@ MASE: 0.265; RMSSE: 0.245; rMAE: 0.256; rRMSE: 0.216
 `plot(model, which=7)` shows the point forecast as a blue line extending beyond
 the training period (red vertical separator).
 
+## References
+
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
+
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Coefficients-and-Parameters]] - Extracting model parameters
-- [[Simulation-Functions]] - simulate() and sim.* functions
-- [[Refitting-and-Reforecasting]] - Parameter uncertainty analysis
-- [[Visualisation-and-Output]] - Plotting forecasts
+- [ADAM](ADAM.md) - Main ADAM function
+- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Extracting model parameters
+- [Simulation-Functions](Simulation-Functions.md) - simulate() and sim.* functions
+- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - Parameter uncertainty analysis
+- [Visualisation-and-Output](Visualisation-and-Output.md) - Plotting forecasts

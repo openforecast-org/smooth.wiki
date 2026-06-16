@@ -1,8 +1,39 @@
+---
+title: msdecompose — Multiple Seasonal Decomposition
+slug: msdecompose
+summary: Classical seasonal decomposition extended to multiple seasonal periods; used for initialisation.
+status: stable
+applies_to: [r, python]
+related: [ADAM, Initialisation]
+---
 # msdecompose - Multiple Seasonal Decomposition
 
 `msdecompose` performs classical seasonal decomposition for time series with multiple seasonal patterns. It extends the standard decomposition method to handle multiple seasonal periods simultaneously.
 
-This function is used internally by [[ADAM]] and [[ES]] for initializing ETS models, but can also be used standalone for decomposition and forecasting.
+This function is used internally by [ADAM](ADAM.md) and [ES](ES.md) for initializing ETS models, but can also be used standalone for decomposition and forecasting.
+
+## Function signatures
+
+### R
+
+```r
+msdecompose(y, lags = c(12),
+            type = c("additive", "multiplicative"),
+            smoother = c("lowess", "ma", "supsmu", "global"), ...)
+```
+
+### Python
+
+```python
+def msdecompose(
+    y,
+    lags: list[int] = [12],
+    type: Literal["additive", "multiplicative"] = "additive",
+    smoother: Literal["lowess", "ma", "global"] = "lowess",
+) -> dict: ...
+```
+
+`smoother="supsmu"` (Friedman's SuperSmoother) is R-only — see [Roadmap](Roadmap.md). The R↔Python shared C++ `olsCore` backend behind `smoother="global"` produces byte-identical output across languages.
 
 ## Overview
 
@@ -223,6 +254,6 @@ where the polynomial degree is min(max(⌊T/10⌋, 1), 5) and m is the maximum l
 
 ## See Also
 
-- [[ADAM]] - Uses msdecompose for initialization
-- [[ES]] - Uses msdecompose for initialization
-- [[Home]] - Package overview
+- [ADAM](ADAM.md) - Uses msdecompose for initialization
+- [ES](ES.md) - Uses msdecompose for initialization
+- [Home](Home.md) - Package overview

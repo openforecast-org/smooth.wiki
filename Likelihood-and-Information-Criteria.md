@@ -1,3 +1,11 @@
+---
+title: Likelihood, Information Criteria et al.
+slug: Likelihood-and-Information-Criteria
+summary: Log-likelihood, AIC, BIC, AICc, BICc, accuracy measures, prediction-likelihood score.
+status: stable
+applies_to: [all]
+related: [ADAM, AutoADAM, Model-Estimation]
+---
 # Likelihood, Information Criteria et al.
 
 This page documents methods for evaluating model fit, comparing models, and assessing forecast accuracy in smooth models.
@@ -88,8 +96,6 @@ abline(h=0, col="red")
 ### AIC, AICc, BIC, BICc
 
 Standard information criteria for model selection.
-
-Read more about information criteria in [Section 16.4](https://openforecast.org/sba/informationCriteria.html) of Svetunkov et al. (2026).
 
 #### R Usage
 
@@ -194,12 +200,17 @@ accuracy(model)
 
 #### Measures Returned
 
-See details in `measured()` function from the `greybox` package.
+See `greybox::measured` for the full list.
 
+## References
+
+- Svetunkov, I. et al. (2026). *Statistical and Business Analytics with R*. Online: https://openforecast.org/sba/.
+    - Information criteria: [Section 16.4](https://openforecast.org/sba/informationCriteria.html).
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/.
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[AutoADAM]] - Automatic model selection
-- [[Residuals-and-Errors]] - Forecast error analysis
-- [[Coefficients-and-Parameters]] - Parameter extraction
+- [ADAM](ADAM.md) - Main ADAM function
+- [AutoADAM](AutoADAM.md) - Automatic model selection
+- [Residuals-and-Errors](Residuals-and-Errors.md) - Forecast error analysis
+- [Coefficients-and-Parameters](Coefficients-and-Parameters.md) - Parameter extraction

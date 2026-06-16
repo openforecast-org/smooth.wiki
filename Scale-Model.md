@@ -1,6 +1,14 @@
+---
+title: Scale Model (sm)
+slug: Scale-Model
+summary: `sm()` models the scale (variance) of the error term dynamically; R-only, see Roadmap.
+status: R-only
+applies_to: [adam]
+related: [ADAM, Roadmap]
+---
 # Scale Model (sm)
 
-The `sm()` function creates a model for the scale (variance) of the error term based on a fitted [[ADAM]] model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.
+The `sm()` function creates a model for the scale (variance) of the error term based on a fitted [ADAM](ADAM.md) model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.
 
 > **Note**: The scale model currently only works with models estimated via maximum likelihood (`loss="likelihood"`).
 
@@ -14,9 +22,7 @@ In many time series, the variance of errors changes over time (heteroscedasticit
 - Allowing explanatory variables to affect variance
 - Enabling automatic model selection for the scale component
 
-Read more about this in Svetunkov (2023), [Chapter 17](https://openforecast.org/adam/ADAMscaleModel.html).
-
-The function prepares the data and then calls for `adam()` to fir the scale model.
+The function prepares the data and then calls `adam()` to fit the scale model.
 
 ## Mathematical Framework
 
@@ -80,20 +86,22 @@ extractScale(mergedModel)
 
 ## Parameters
 
-| Parameter | Type (R) | Type (Python) | Default | Description |
-|-----------|----------|---------------|---------|-------------|
-| `object` | adam | TBA | - | Fitted ADAM |
-| `model` | character | TBA | "YYY" | ETS model for scale ("NNN" for no dynamics) |
-| `lags` | numeric vector | TBA | NULL | Lags for seasonal scale components |
-| `orders` | list | TBA | NULL | ARIMA orders for scale |
-| `formula` | formula | TBA | NULL | Formula for explanatory variables |
-| `regressors` | character | TBA | "use" | How to handle regressors: "use", "select", "adapt" |
-| `persistence` | numeric vector | TBA | NULL | Fixed smoothing parameters |
-| `phi` | numeric | TBA | NULL | Fixed damping parameter |
-| `initial` | character | TBA | "backcasting" | Initialization method |
-| `ic` | character | TBA | "AICc" | Information criterion |
-| `bounds` | character | TBA | "usual" | Parameter bounds |
-| `silent` | logical | TBA | TRUE | Suppress output |
+> **R-only.** `sm()` is not yet ported to Python — see [Roadmap](Roadmap.md). All parameters below are R-side only.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `object` | `adam` | — | Fitted ADAM model. |
+| `model` | character | `"YYY"` | ETS model for scale (`"NNN"` for no dynamics). |
+| `lags` | numeric vector | `NULL` | Lags for seasonal scale components. |
+| `orders` | list | `NULL` | ARIMA orders for scale. |
+| `formula` | formula | `NULL` | Formula for explanatory variables. |
+| `regressors` | character | `"use"` | How to handle regressors: `"use"`, `"select"`, `"adapt"`. |
+| `persistence` | numeric vector | `NULL` | Fixed smoothing parameters. |
+| `phi` | numeric | `NULL` | Fixed damping parameter. |
+| `initial` | character | `"backcasting"` | Initialisation method. |
+| `ic` | character | `"AICc"` | Information criterion. |
+| `bounds` | character | `"usual"` | Parameter bounds. |
+| `silent` | logical | `TRUE` | Suppress output. |
 
 ## Output
 
@@ -218,11 +226,12 @@ scaleModel
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online book: https://openforecast.org/adam/
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
+    - Scale model: [Chapter 17](https://openforecast.org/adam/ADAMscaleModel.html).
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Refitting-and-Reforecasting]] - Uncertainty analysis
-- [[Model-Information]] - Extracting model components
-- [[Likelihood-and-Information-Criteria]] - Model comparison
+- [ADAM](ADAM.md) - Main ADAM function
+- [Refitting-and-Reforecasting](Refitting-and-Reforecasting.md) - Uncertainty analysis
+- [Model-Information](Model-Information.md) - Extracting model components
+- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Model comparison

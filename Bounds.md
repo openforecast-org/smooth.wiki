@@ -1,8 +1,25 @@
+---
+title: Bounds
+slug: Bounds
+summary: The `bounds` parameter: "usual", "admissible", "none", and stability conditions on smoothing parameters.
+status: stable
+applies_to: [adam, es]
+related: [Persistence, ADAM]
+---
 # Bounds
 
 This page documents the `bounds` parameter used across smooth functions to control parameter restrictions during estimation.
 
-Parameter bounds are discussed in [Section 4.7](https://openforecast.org/adam/ETSParametersBounds.html), [Section 5.4](https://openforecast.org/adam/stabilityConditionAdditiveError.html), [Section 6.4](https://openforecast.org/adam/stabilityConditionMultiplicativeError.html) and [Subsection 9.2.2](https://openforecast.org/adam/ADAMARIMARecursive.html#parameters-bounds) of Svetunkov (2023).
+## At a glance
+
+| Field | Value |
+|---|---|
+| Argument name | `bounds` |
+| Type | string |
+| Valid values | `"usual"`, `"admissible"`, `"none"` |
+| Default (most functions) | `"usual"` |
+| Default ([CES](CES.md), [SSARIMA](SSARIMA.md), [OM](OM.md) for some occurrences) | `"admissible"` |
+| Applies to | R: all forecasting functions. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`. |
 
 ## The bounds Parameter
 
@@ -189,12 +206,16 @@ The order of parameters in `lb` and `ub` follows:
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online website: https://openforecast.org/adam/
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/
+    - ETS bounds: [Section 4.7](https://openforecast.org/adam/ETSParametersBounds.html).
+    - Stability — additive error: [Section 5.4](https://openforecast.org/adam/stabilityConditionAdditiveError.html).
+    - Stability — multiplicative error: [Section 6.4](https://openforecast.org/adam/stabilityConditionMultiplicativeError.html).
+    - ADAM-ARIMA bounds: [Subsection 9.2.2](https://openforecast.org/adam/ADAMARIMARecursive.html#parameters-bounds).
 - Hyndman, R.J., et al. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer. Chapter 10 (Stability and Invertibility).
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Persistence]] - Smoothing parameters
-- [[Orders-and-Lags]] - ARIMA order specification
-- [[Loss-Functions]] - Loss function options
+- [ADAM](ADAM.md) - Main ADAM function
+- [Persistence](Persistence.md) - Smoothing parameters
+- [Orders-and-Lags](Orders-and-Lags.md) - ARIMA order specification
+- [Loss-Functions](Loss-Functions.md) - Loss function options

@@ -1,8 +1,26 @@
+---
+title: Loss Functions
+slug: Loss-Functions
+summary: The `loss` parameter: likelihood, MSE, MAE, GTMSE, HAM, LASSO, RIDGE, and custom callables.
+status: stable
+applies_to: [adam, es, om]
+related: [ADAM, Model-Estimation]
+---
 # Loss Functions
 
 This page documents the `loss` parameter used across smooth functions for model estimation.
 
-Read more about them in [Chapter 11](https://openforecast.org/adam/ADAMETSEstimation.html) of Svetunkov (2023).
+## At a glance
+
+| Field | Value |
+|---|---|
+| Argument name | `loss` |
+| Type | string, or user-supplied callable `(actual, fitted, B) -> scalar` |
+| Valid strings (R / Python ADAM) | `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"`, `"MSEh"`, `"TMSE"`, `"GTMSE"`, `"MSCE"`, `"GPL"` plus absolute / half-moment analogues (`"MAEh"`, `"HAMh"`, `"TMAE"`, `"THAM"`, `"GTMAE"`, `"GTHAM"`, `"MACE"`, `"CHAM"`) |
+| Valid strings ([OM](OM.md) / OMG) | Single-step subset only: `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"` + custom callable |
+| Default | `"likelihood"` |
+| Companion arguments | R: `lambda` (LASSO/RIDGE weight), `h` (horizon for multi-step). Python: `reg_lambda` / `lambda_param` (LASSO/RIDGE), `loss_horizon` or `h` |
+| Applies to | R: `adam`, `auto.adam`, `es`, `ces`, `msarima`, `ssarima`, `gum`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
 
 ## The `loss` Parameter
 
@@ -44,8 +62,7 @@ model = ADAM(model="AAA", lags=12, loss="MSE")
 | `"LASSO"` | L1 regularization | Shrink parameters toward zero, variable selection |
 | `"RIDGE"` | L2 regularization | Shrink parameters, prevent overfitting |
 
-
-Read [paper of Pritularga et al. (2023)](https://doi.org/10.1016/j.ijforecast.2022.07.005) to understand what LASSO/RIDGE mean in case of dynamic models.
+See Pritularga et al. (2023) under [References](#references) for what LASSO/RIDGE mean in a dynamic-model context.
 
 When using LASSO/RIDGE, the `lambda` parameter controls regularization strength and can be passed via `...`:
 
@@ -69,8 +86,6 @@ Multi-step loss functions optimize the model based on forecast errors at horizon
 | `"TMSE"` | Trace MSE | Sum of MSE for horizons 1 to h |
 | `"GTMSE"` | Geometric Trace MSE | Geometric mean of MSE across horizons |
 | `"MSCE"` | Mean Squared Cumulative Error | MSE of cumulative forecasts |
-
-Read more about multistep losses and their effect on models in [Svetunkov et al. (2023a)](https://doi.org/10.1007/s00180-023-01377-x).
 
 ```r
 # R: Optimize for 12-step ahead forecasts
@@ -124,7 +139,7 @@ model = ADAM(model="AAA", lags=12, loss=custom_loss)
 ```
 
 The same `(actual, fitted, B) → scalar` callable interface is accepted
-by [[OM]] / [[OMG]] / `om()` / `omg()`. In an occurrence model
+by [OM](OM.md) / [OMG](OM.md#omg-general-occurrence-model) / `om()` / `omg()`. In an occurrence model
 context, `actual` is the binary 0/1 indicator and `fitted` is the
 predicted probability `p_t ∈ (0, 1)`.
 
@@ -199,12 +214,13 @@ others use the probability-scale residual `ot - p_combined`.
 
 ## References
 
-- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online book: https://openforecast.org/adam/
-- Svetunkov, I., Kourentzes, N., Killick, R., 2023a. *Multi-step Estimators and Shrinkage Effect in Time Series Models*. Computational Statistics. https://doi.org/10.1007/s00180-023-01377-x
-- Pritularga, K., Svetunkov, I., Kourentzes, N., 2023. *Shrinkage Estimator for Exponential Smoothing Models*. International Journal of Forecasting. 39, NA. https://doi.org/10.1016/j.ijforecast.2022.07.005
+- Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/
+    - Loss functions: [Chapter 11](https://openforecast.org/adam/ADAMETSEstimation.html).
+- Svetunkov, I., Kourentzes, N., Killick, R., (2023). *Multi-step Estimators and Shrinkage Effect in Time Series Models*. Computational Statistics. [DOI: 10.1007/s00180-023-01377-x](https://doi.org/10.1007/s00180-023-01377-x).
+- Pritularga, K., Svetunkov, I., Kourentzes, N. (2023). *Shrinkage Estimator for Exponential Smoothing Models*. International Journal of Forecasting, 39, NA. [DOI: 10.1016/j.ijforecast.2022.07.005](https://doi.org/10.1016/j.ijforecast.2022.07.005).
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Likelihood-and-Information-Criteria]] - Information criteria for model selection
-- [[Explanatory-Variables]] - Using regressors with regularization
+- [ADAM](ADAM.md) - Main ADAM function
+- [Likelihood-and-Information-Criteria](Likelihood-and-Information-Criteria.md) - Information criteria for model selection
+- [Explanatory-Variables](Explanatory-Variables.md) - Using regressors with regularization
