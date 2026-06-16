@@ -119,7 +119,7 @@ model <- es(y, model="ZXZ", h=12)
 | [[Visualisation-and-Output]] | `print`, `summary`, `plot`, `xtable` |
 | [[Refitting-and-Reforecasting]] | `reapply`, `reforecast` |
 | [[Scale-Model]] | `sm` — R-only ([[Roadmap]]) |
-| [[Simulation-Functions]] | `sim.*` family — R-only ([[Roadmap]]) |
+| [[Simulation-Functions]] | `sim.*` (R) / `sim_*` (Python) family and the `.simulate()` method on fitted models |
 
 ## Functionality matrix
 

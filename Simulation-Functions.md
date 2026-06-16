@@ -2,9 +2,9 @@
 ---
 title: Simulation Functions
 slug: Simulation-Functions
-summary: `sim.es`, `sim.ssarima`, `sim.ces`, `sim.gum`, `sim.sma`, `sim.oes`. R-only; see Roadmap.
-status: R-only
-applies_to: [r]
+summary: sim.es / sim.ssarima / sim.ces / sim.gum / sim.sma / sim.oes (R) and sim_es / sim_ssarima / sim_ces / sim_gum / sim_sma / sim_oes (Python). Plus the `.simulate()` method on fitted models.
+status: stable
+applies_to: [r, python]
 related: [ADAM, Roadmap]
 ---
 -->
@@ -12,19 +12,19 @@ related: [ADAM, Roadmap]
 
 The smooth package provides simulation functions for generating synthetic time series data from various state-space models. These are useful for Monte Carlo experiments, model validation, and understanding model behaviour.
 
-> **R-only.** The entire `sim.*` family is not yet ported to Python — see [[Roadmap]].
+The standalone simulators are available in both R (as `sim.<model>()`) and Python (as `sim_<model>()`). A `.simulate()` method on the fitted model is available on R model objects and on Python `ADAM`, `OM`, and `OMG`.
 
 ## Overview
 
-| Function | Model | Description |
-|----------|-------|-------------|
-| `sim.es()` | ETS | Simulates from Exponential Smoothing models |
-| `sim.ssarima()` | ARIMA | Simulates from State-Space ARIMA models |
-| `sim.ces()` | CES | Simulates from Complex Exponential Smoothing |
-| `sim.gum()` | GUM | Simulates from Generalised Univariate Models |
-| `sim.sma()` | SMA | Simulates from Simple Moving Average models |
-| `sim.oes()` | oETS | Simulates occurrence probabilities |
-| `simulate()` | Any | Simulates from a fitted model |
+| Function | Model | R | Python | Description |
+|----------|-------|---|--------|-------------|
+| `sim.es()` / `sim_es()` | ETS | Yes | Yes | Simulates from Exponential Smoothing models |
+| `sim.ssarima()` / `sim_ssarima()` | ARIMA | Yes | Yes | Simulates from State-Space ARIMA models |
+| `sim.ces()` / `sim_ces()` | CES | Yes | Yes | Simulates from Complex Exponential Smoothing |
+| `sim.gum()` / `sim_gum()` | GUM | Yes | Yes (standalone data generator) | Full `GUM` model itself is R-only — see [[Roadmap]]. |
+| `sim.sma()` / `sim_sma()` | SMA | Yes | Yes | Simulates from Simple Moving Average models |
+| `sim.oes()` / `sim_oes()` | oETS | Yes | Yes | Simulates occurrence probabilities |
+| `simulate(model)` / `model.simulate(...)` | Any fitted model | Yes | `ADAM`, `OM`, `OMG` | Simulates from an already-fitted object |
 
 ## sim.es() - Exponential Smoothing Simulation
 

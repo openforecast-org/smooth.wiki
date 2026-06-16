@@ -428,16 +428,9 @@ Support for the inference/output methods differs between the R and Python implem
 |--------|:------:|:-------:|:-----------:|:------------:|
 | `print()` / `str()` | ✓ | ✓ | ✓ | ✓ |
 | `coef()` / `.coef` (+ `.coef_names`) | ✓ | ✓ | ✓ | ✓ |
-| `vcov()` | ✓ (`vcov.om`) | ✓ (`vcov.omg`) | ✗ | ✗ |
-| `confint()` | ✓ (via `confint.adam`) | ✓ (`confint.omg`) | ✗ | ✗ |
-| `summary()` | ✓ (`summary.om`) | ✓ (`summary.omg`) | ✗ | ✗ |
-
-> **Python limitation**: `vcov()`, `confint()` and `summary()` are **not yet
-> available** for Python occurrence models. `OM` inherits them from `ADAM`, but they
-> currently raise `ValueError: Unknown distribution: plogis` because the
-> cumulative-logistic occurrence distribution is not handled in the Fisher
-> Information path; `OMG` does not define them at all. For Gaussian-family models use
-> `ADAM` — see [[Coefficients-and-Parameters]] and [[Visualisation-and-Output]].
+| `vcov()` | ✓ (`vcov.om`) | ✓ (`vcov.omg`) | ✓ (FI path overridden for the `plogis` link) | ✓ |
+| `confint()` | ✓ (via `confint.adam`) | ✓ (`confint.omg`) | ✓ | ✓ |
+| `summary()` | ✓ (`summary.om`) | ✓ (`summary.omg`) | ✓ | ✓ |
 
 ### R
 

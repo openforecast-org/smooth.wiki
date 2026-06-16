@@ -125,9 +125,7 @@ model.confint(parm=["alpha", "beta"])
 - **R**: a matrix with columns `S.E.` (if bootstrap=TRUE), lower bound (e.g. `2.5%`) and upper bound (e.g. `97.5%`).
 - **Python**: a `pandas.DataFrame` indexed by the parameter names (`model.coef_names`) with columns `["S.E.", "<lo>%", "<hi>%"]` (e.g. `2.5%`, `97.5%`).
 
-> **Python occurrence models**: `confint()` is **not yet available** for `OM` / `OMG`
-> (the cumulative-logistic occurrence distribution is unsupported in the Fisher
-> Information path) — see [[OM]].
+> **Python occurrence models**: `confint()` is available for both `OM` and `OMG`. `OM` overrides the Fisher Information path so the cumulative-logistic (`plogis`) occurrence distribution is handled correctly; `OMG` defines its own. See [[OM]].
 
 ## vcov()
 

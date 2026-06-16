@@ -225,13 +225,10 @@ s.coefficients        # columns: Estimate, Std. Error, Lower <lo>%, Upper <hi>%
 s = model.summary(level=0.99, digits=6)
 ```
 
-Available for `ADAM`, `AutoADAM` and `ES` (Gaussian-family models). The returned
-`ADAMSummary` object prints the same layout as R's `summary.adam`, with a trailing
-`*` marking parameters whose confidence interval excludes zero.
+The printable `ADAMSummary` / `OMSummary` is available for `ADAM`, `AutoADAM`, `ES`, `MSARIMA`, `SMA`, `OM` and `OMG`. It prints the same layout as R's `summary.adam`, with a trailing
+`*` marking parameters whose confidence interval excludes zero. The `OM` print is prefixed by an `"Occurrence model"` header (mirroring R's `summary.om`).
 
-> **Python occurrence models**: `summary()` is **not yet available** for `OM` / `OMG`
-> (the cumulative-logistic occurrence distribution is unsupported in the Fisher
-> Information path) — see [[OM]].
+`CES.summary()` and `AutoCES.summary()` return a plain `dict` of fit summary stats (model name, `a`, `b`, loss, IC values, etc.) rather than the `ADAMSummary` print object.
 
 > **Standard-error precision**: the `Std. Error` column comes from the inverse
 > Fisher Information matrix computed by central finite differences on the

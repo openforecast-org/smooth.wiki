@@ -18,7 +18,7 @@ This page documents how to include external regressors (explanatory variables) i
 |---|---|---|---|---|
 | `formula` (R) | formula | `NULL` | Any R `y ~ x1 + x2 + …` (no intercept term — the level state acts as the intercept). | R `adam`, `auto.adam`, `om`, `omg`. |
 | `xreg` (R) | matrix or data.frame | `NULL` | Numeric columns aligned with `y`. | R `es`, `ces`, `msarima`, `ssarima`, `gum`. |
-| `X` (Python) | `np.ndarray` of shape `(n, p)`, or `pd.DataFrame` | `None` (pass at `.fit(y, X)` and again at `.predict(h, X)`) | Numeric features. Drop any intercept column (e.g. from `greybox.formula()`). | Python `ADAM` (other classes: see [[Roadmap]]). |
+| `X` (Python) | `np.ndarray` of shape `(n, p)`, or `pd.DataFrame` | `None` (pass at `.fit(y, X)` and again at `.predict(h, X)`) | Numeric features. Drop any intercept column (e.g. from `greybox.formula()`). | Python `ADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
 | `regressors` | string | `"use"` | `"use"`, `"select"`, `"adapt"` (`"integrate"` is GUM-only). | All functions that accept regressors. |
 | `initialX` (R) / `initial_X` (Python) | numeric vector | `NULL` / `None` | Initial regressor coefficients. | R: `es`, `ces`, `msarima`, `ssarima`, `gum`. Python: `ES`, `MSARIMA`, `AutoMSARIMA`. |
 
@@ -312,9 +312,10 @@ If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to
 | Function | `formula` (R) | `xreg` (R) | `X` (Python) | `regressors` |
 |----------|---------------|------------|--------------|--------------|
 | ADAM | Yes | — | Yes | `"use"`, `"select"`, `"adapt"` |
-| ES | — | Yes | Roadmap | `"use"`, `"select"` |
-| MSARIMA | — | Yes | Roadmap | `"use"`, `"select"`, `"adapt"` |
-| CES | — | Yes | Roadmap | `"use"`, `"select"` |
+| ES | — | Yes | Yes | `"use"`, `"select"` |
+| MSARIMA | — | Yes | Yes | `"use"`, `"select"`, `"adapt"` |
+| CES | — | Yes | Yes | `"use"`, `"select"` |
+| OM / OMG | Yes (`formula`) | — | Yes | `"use"`, `"select"`, `"adapt"` |
 | SSARIMA (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"` |
 | GUM (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"`, `"integrate"` |
 

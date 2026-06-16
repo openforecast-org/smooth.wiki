@@ -27,38 +27,39 @@ For the runtime-numerical comparison between R and Python on already-implemented
 
 | Function | R name | Python | Status | Notes |
 |---|---|---|---|---|
-| Generalised Univariate Model | `gum()` | — | Planned | Whole function. See [[GUM]]. |
-| State Space ARIMA | `ssarima()` | — | Planned | Whole function. See [[SSARIMA]]. The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
+| Generalised Univariate Model | `gum()`, `auto.gum()` | — | Planned | Whole function. See [[GUM]]. |
+| State Space ARIMA | `ssarima()`, `auto.ssarima()` | — | Planned | Whole function. See [[SSARIMA]]. The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
 | Scale model | `sm()`, `implant()` | — | Planned | Heteroscedasticity modelling for ADAM. See [[Scale-Model]]. |
 
 ## Simulation functions
 
-The entire `sim.*` family is R-only at present.
+The standalone `sim_*` family **is implemented in Python** (`sim_es`, `sim_ssarima`, `sim_ces`, `sim_sma`, `sim_oes`, plus `SimulateResult`). The `.simulate()` method on fitted models is implemented for `ADAM`, `OM`, and `OMG`. The remaining gap is `sim_gum` — present in Python but only useful once `GUM` itself is ported.
 
-| Function | R name | Python | Status |
-|---|---|---|---|
-| ETS simulation | `sim.es()` | — | Planned |
-| ARIMA simulation | `sim.ssarima()` | — | Planned |
-| CES simulation | `sim.ces()` | — | Planned |
-| GUM simulation | `sim.gum()` | — | Planned |
-| SMA simulation | `sim.sma()` | — | Planned |
-| Occurrence simulation | `sim.oes()` | — | Planned |
-| Generic simulation | `simulate()` method | — | Planned |
+| Function | R name | Python name | Status | Notes |
+|---|---|---|---|---|
+| ETS simulation | `sim.es()` | `sim_es()` | Implemented | — |
+| ARIMA simulation | `sim.ssarima()` | `sim_ssarima()` | Implemented | Works without an `SSARIMA` class — direct data generator. |
+| CES simulation | `sim.ces()` | `sim_ces()` | Implemented | — |
+| SMA simulation | `sim.sma()` | `sim_sma()` | Implemented | — |
+| Occurrence simulation | `sim.oes()` | `sim_oes()` | Implemented | — |
+| GUM simulation | `sim.gum()` | `sim_gum()` | Implemented (standalone) | The data generator works; full `GUM` model not ported. |
+| `.simulate()` method on fitted model | `simulate(model)` | `model.simulate(...)` | Implemented | Available on `ADAM`, `OM`, `OMG`. |
 
-See [[Simulation-Functions]] for the R-side documentation.
+See [[Simulation-Functions]] for the R-side documentation and notes on how the Python `sim_*` functions mirror it.
 
 ## Methods missing in Python
 
-These methods exist on R model objects but are not yet on Python `ADAM` / `ES` / `CES` / etc.
+These extractor methods exist on R model objects but are not yet on Python `ADAM` / `ES` / `CES` / etc.
 
 | Method | R | Status | Notes |
 |---|---|---|---|
 | `pointLik()` | Yes | Planned | Point log-likelihoods per observation. |
 | `pAIC()` / `pBIC()` | Yes | Planned | Point information criteria. |
 | `accuracy()` | Yes | Planned | Forecast accuracy measures. |
-| `extractScale()` | Yes | Planned | Scale parameter (time-varying once `sm()` is in). |
+| `pls()` | Yes | Planned | Prediction-likelihood score. |
+| `extractScale()` | Yes | Planned | Only meaningful once `sm()` is in. |
+| `implant()` | Yes | Planned | Merges location and scale models — needs `sm()`. |
 | `xtable()` | Yes | Not planned | LaTeX table output; R-only. |
-| `simulate()` (method on fitted model) | Yes | Planned | Together with the `sim.*` family above. |
 
 ## Parameter coverage
 
@@ -66,9 +67,11 @@ These accept fewer options in Python than in R.
 
 | Surface | R | Python | Status |
 |---|---|---|---|
-| `regressors=` in ES, SSARIMA, MSARIMA, CES, GUM | `"use" / "select" / "adapt"` (and `"integrate"` for GUM) | ADAM only at present | Planned |
 | Reusing a previously fitted model as `model=` | Yes | Not supported | Not planned |
-| `orders` for SSARIMA, MSARIMA, CES, GUM | Yes | Only `MSARIMA` for now | Planned |
+| `regressors="integrate"` (GUM-only option) | Yes | — | Implemented only once `GUM` is ported. |
+| `orders` for `SSARIMA`, `GUM` | Yes | — | Implemented only once those functions are ported. |
+
+External regressors (`X=`, `regressors=`) **are** supported in Python on `ADAM`, `ES`, `CES`, `MSARIMA`, and `OM` / `OMG`. Earlier revisions of this page mistakenly listed them as Roadmap items.
 
 ## How to read this list
 
