@@ -20,7 +20,7 @@ The **smooth** package implements Single Source of Error (SSOE) state-space mode
 - [[R-Python-differences]] — numerical-parity status between the two implementations.
 - [[Installation]] — installation instructions.
 - [[Resources]] — academic references and DOIs.
-- `llms.txt` (machine-readable index of every wiki page).
+- [llms.txt](https://raw.githubusercontent.com/wiki/config-i1/smooth/llms.txt) — machine-readable index of every wiki page (markdown llms.txt spec, with full URLs).
 
 ## Quick Links
 

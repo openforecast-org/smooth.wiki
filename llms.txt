@@ -1,57 +1,58 @@
-# smooth wiki — machine-readable index
+# smooth
 
-# This file is a flat index of every wiki page intended for retrieval by LLMs
-# and other automated tooling. One row per page. Fields are comma-separated;
-# the "Status" column uses: stable, R-only, partial, deprecated.
-#
-# Format:
-#   <slug>; <category>; <status>; <r-symbols>; <py-symbols>; <summary>
-#
-# Cross-reference: https://github.com/config-i1/smooth (source repository).
-# Online book reference: Svetunkov, I. (2023), https://openforecast.org/adam/
+> R and Python implementations of state-space forecasting models in the
+> Single Source of Error (SSOE) framework. Primary function: ADAM
+> (Augmented Dynamic Adaptive Model), unifying ETS, ARIMA, and regression.
+> R package on CRAN, Python port on PyPI. Source:
+> https://github.com/config-i1/smooth. ADAM book:
+> https://openforecast.org/adam/.
 
-## Top-level navigation
+Status legend used below: `stable` = implemented and in regular use;
+`R-only` = R has it, Python port pending (see Roadmap); `partial` = exists
+in Python but missing features compared to R.
 
-Home;                          navigation; stable;  -;                                                  -;                                                  Wiki home page with quick links, function list, R/Python parity matrix.
-Glossary;                      navigation; stable;  -;                                                  -;                                                  Definitions of overlapping terms (ar / ar_order / AR / "ar" etc.).
-Roadmap;                       navigation; stable;  -;                                                  -;                                                  Features that are R-only or not yet ported to Python.
-R-Python-differences;          reference;  stable;  -;                                                  -;                                                  Numerical-parity status between R and Python implementations.
-Resources;                     reference;  stable;  -;                                                  -;                                                  Academic references and DOIs per function.
-Installation;                  reference;  stable;  -;                                                  -;                                                  Installation instructions for R and Python.
+## Navigation
+
+- [Home](https://github.com/config-i1/smooth/wiki/Home): wiki landing page with the function index, parameter index, and R↔Python parity matrix.
+- [Glossary](https://github.com/config-i1/smooth/wiki/Glossary): disambiguation of overloaded terms (`ar` vs `ar_order` vs `AR` vs `"ar"`, ETS letter codes, state-component names).
+- [Roadmap](https://github.com/config-i1/smooth/wiki/Roadmap): functionality that exists in R smooth but is not yet in the Python port.
+- [R-Python-differences](https://github.com/config-i1/smooth/wiki/R-Python-differences): numerical-parity status between the R and Python implementations.
+- [Installation](https://github.com/config-i1/smooth/wiki/Installation): install instructions for R (CRAN) and Python (PyPI), plus build-from-source notes.
+- [Resources](https://github.com/config-i1/smooth/wiki/Resources): academic references and DOIs.
 
 ## Forecasting functions
 
-ADAM;                          function;   stable;  adam();                                             ADAM;                                               Unified state-space framework: ETS + ARIMA + regression in SSOE form.
-AutoADAM;                      function;   stable;  auto.adam();                                        AutoADAM;                                           Automatic ADAM with distribution and ARIMA order selection.
-ES;                            function;   stable;  es();                                               ES;                                                 Exponential Smoothing wrapper for ADAM (pure ETS).
-CES;                           function;   stable;  ces(), auto.ces();                                  CES, AutoCES;                                       Complex Exponential Smoothing.
-SSARIMA;                       function;   R-only;  ssarima();                                          -;                                                  State-Space ARIMA (R-only; see Roadmap).
-MSARIMA;                       function;   stable;  msarima(), auto.msarima();                          MSARIMA, AutoMSARIMA;                               Multiple Seasonal ARIMA, faster ARIMA implementation.
-GUM;                           function;   R-only;  gum();                                              -;                                                  Generalised Univariate Model (R-only; see Roadmap).
-SMA;                           function;   stable;  sma();                                              SMA;                                                Simple Moving Average in state-space form.
-OM;                            function;   stable;  om(), omg(), auto.om(), oes();                      OM, OMG, AutoOM;                                    Occurrence model for intermittent demand.
-OES;                           function;   stable;  oes();                                              OM (via OM page);                                   Older occurrence-ETS page; OM is the current entry point.
-msdecompose;                   function;   stable;  msdecompose();                                      msdecompose();                                      Multiple seasonal decomposition (used for initialisation).
+- [ADAM](https://github.com/config-i1/smooth/wiki/ADAM) — `adam()` (R) / `ADAM` (Python). Stable. Unified ETS + ARIMA + regression in SSOE form.
+- [AutoADAM](https://github.com/config-i1/smooth/wiki/AutoADAM) — `auto.adam()` / `AutoADAM`. Stable. Automatic distribution and ARIMA-order selection.
+- [ES](https://github.com/config-i1/smooth/wiki/ES) — `es()` / `ES`. Stable. Exponential Smoothing wrapper for ADAM (pure ETS, no ARIMA).
+- [CES](https://github.com/config-i1/smooth/wiki/CES) — `ces()`, `auto.ces()` / `CES`, `AutoCES`. Stable. Complex Exponential Smoothing.
+- [MSARIMA](https://github.com/config-i1/smooth/wiki/MSARIMA) — `msarima()`, `auto.msarima()` / `MSARIMA`, `AutoMSARIMA`. Stable. Multiple Seasonal ARIMA.
+- [SSARIMA](https://github.com/config-i1/smooth/wiki/SSARIMA) — `ssarima()`. R-only. Pure SSARIMA; use MSARIMA in Python.
+- [GUM](https://github.com/config-i1/smooth/wiki/GUM) — `gum()`. R-only. Generalised Univariate Model with user-supplied F / w / g.
+- [SMA](https://github.com/config-i1/smooth/wiki/SMA) — `sma()` / `SMA`. Stable. Simple Moving Average in state-space form.
+- [OM](https://github.com/config-i1/smooth/wiki/OM) — `om()`, `omg()`, `auto.om()`, `oes()` / `OM`, `OMG`, `AutoOM`. Stable. Occurrence model for intermittent demand.
+- [OES](https://github.com/config-i1/smooth/wiki/OES) — `oes()`. Stable. Older oETS entry point; the OM page is the current preferred reference.
+- [msdecompose](https://github.com/config-i1/smooth/wiki/msdecompose) — `msdecompose()` (R and Python). Stable. Multiple seasonal decomposition used for initialisation.
 
-## Parameter / configuration pages (shared across functions)
+## Parameter pages (shared across functions)
 
-Model-Specification;           parameter;  stable;  model=;                                             model=;                                             The `model` parameter, ETS taxonomy, automatic selection codes.
-Orders-and-Lags;               parameter;  stable;  orders=, lags=;                                     orders=, lags=, ar_order=, i_order=, ma_order=;     ARIMA orders and seasonal lags.
-Loss-Functions;                parameter;  stable;  loss=;                                              loss=;                                              Loss functions (MSE, MAE, likelihood, GTMSE, HAM, LASSO, RIDGE, ...).
-Bounds;                        parameter;  stable;  bounds=;                                            bounds=;                                            Parameter bounds: "usual", "admissible", "none".
-Initialisation;                parameter;  stable;  initial=;                                           initial=;                                           Initial state values: backcasting, optimal, two-stage, complete, provided.
-Persistence;                   parameter;  stable;  persistence=, phi=;                                 persistence=, phi=;                                 Smoothing parameters alpha/beta/gamma/delta and damping phi.
-Explanatory-Variables;         parameter;  stable;  formula=, xreg=, regressors=;                       X=, regressors=;                                    External regressors and the `regressors` mode.
-Model-Estimation;              parameter;  stable;  optimizer, ic, FI, ...;                             optimizer, ic, FI, ...;                             Optimiser, information criterion, Hessian, advanced estimation.
+- [Model-Specification](https://github.com/config-i1/smooth/wiki/Model-Specification) — the `model` parameter, ETS letter codes, automatic-selection codes (`ZZZ`/`ZXZ`/`XXX`/`YYY`/`FFF`/`PPP`/`SSS`/`CCC`), model-type extractors.
+- [Orders-and-Lags](https://github.com/config-i1/smooth/wiki/Orders-and-Lags) — `orders`, `lags`, and the Python scalar trio `ar_order` / `i_order` / `ma_order` for ARIMA components and seasonal periods.
+- [Loss-Functions](https://github.com/config-i1/smooth/wiki/Loss-Functions) — the `loss` parameter: likelihood, MSE, MAE, HAM, GTMSE, LASSO, RIDGE, custom callables, and multi-step variants.
+- [Bounds](https://github.com/config-i1/smooth/wiki/Bounds) — the `bounds` parameter: `"usual"`, `"admissible"`, `"none"`, and stability conditions on smoothing parameters.
+- [Initialisation](https://github.com/config-i1/smooth/wiki/Initialisation) — the `initial` parameter: backcasting, optimal, two-stage, complete, or user-provided initial states.
+- [Persistence](https://github.com/config-i1/smooth/wiki/Persistence) — smoothing parameters alpha / beta / gamma / delta and the damping `phi`.
+- [Explanatory-Variables](https://github.com/config-i1/smooth/wiki/Explanatory-Variables) — external regressors via `formula`/`xreg` (R) and `X` (Python); the `regressors` mode.
+- [Model-Estimation](https://github.com/config-i1/smooth/wiki/Model-Estimation) — optimiser, information criterion, Fisher Information / Hessian, advanced estimation options.
 
-## Method / extractor pages
+## Method / extractor pages (called on fitted models)
 
-Fitted-Values-and-Forecasts;   method;     stable;  fitted(), actuals(), forecast(), predict();         .fitted, .actuals, .predict();                      Fitted values and forecasts.
-Coefficients-and-Parameters;   method;     stable;  coef(), confint(), vcov(), coefbootstrap();         .coef, .confint(), .vcov(), .coefbootstrap();       Coefficient extraction, intervals, bootstrap.
-Residuals-and-Errors;          method;     stable;  residuals(), rstandard(), rmultistep(), ...;        .residuals, .rstandard(), .rmultistep(), ...;       Residuals, standardisation, multi-step errors, outliers.
-Likelihood-and-Information-Criteria; method; stable; logLik(), AIC(), BIC(), accuracy(), pls();         .loglik, .aic, .bic, .aicc, .bicc;                  Likelihood and IC functions.
-Model-Information;             method;     stable;  nobs(), nparam(), sigma(), modelType(), ...;        .nobs, .nparam, .sigma, .model_type, ...;           Dimensional and scale info on fitted models.
-Visualisation-and-Output;      method;     stable;  plot(), print(), summary(), xtable();              .plot(), print(), .summary();                       Print, plot, summary, LaTeX export (xtable R-only).
-Refitting-and-Reforecasting;   method;     stable;  reapply(), reforecast();                            .reapply(), .reforecast();                          Re-evaluation with parameter uncertainty.
-Scale-Model;                   method;     R-only;  sm(), implant();                                    -;                                                  Heteroscedasticity modelling for ADAM (R-only; see Roadmap).
-Simulation-Functions;          method;     stable;  sim.es(), sim.ssarima(), sim.ces(), sim.gum(), sim.sma(), sim.oes(); sim_es(), sim_ssarima(), sim_ces(), sim_gum(), sim_sma(), sim_oes(); Simulate from state-space models (standalone family) and `.simulate()` method on fitted ADAM/OM/OMG.
+- [Fitted-Values-and-Forecasts](https://github.com/config-i1/smooth/wiki/Fitted-Values-and-Forecasts) — `fitted()`, `actuals()`, `forecast()` / `predict()`.
+- [Coefficients-and-Parameters](https://github.com/config-i1/smooth/wiki/Coefficients-and-Parameters) — `coef()`, `confint()`, `vcov()`, `coefbootstrap()`.
+- [Residuals-and-Errors](https://github.com/config-i1/smooth/wiki/Residuals-and-Errors) — `residuals()`, `rstandard()`, `rstudent()`, `rmultistep()`, `multicov()`, `outlierdummy()`.
+- [Likelihood-and-Information-Criteria](https://github.com/config-i1/smooth/wiki/Likelihood-and-Information-Criteria) — `logLik()`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy()`, `pls()`.
+- [Model-Information](https://github.com/config-i1/smooth/wiki/Model-Information) — `nobs()`, `nparam()`, `sigma()`, `modelType()`, `modelName()`, `orders()`, `lags()`.
+- [Visualisation-and-Output](https://github.com/config-i1/smooth/wiki/Visualisation-and-Output) — `print()`, `summary()`, `plot()`, `xtable()` (R-only).
+- [Refitting-and-Reforecasting](https://github.com/config-i1/smooth/wiki/Refitting-and-Reforecasting) — `reapply()`, `reforecast()`.
+- [Scale-Model](https://github.com/config-i1/smooth/wiki/Scale-Model) — `sm()`. R-only. Models the scale (variance) of the error term dynamically.
+- [Simulation-Functions](https://github.com/config-i1/smooth/wiki/Simulation-Functions) — `sim.*` (R) / `sim_*` (Python) family plus the `.simulate()` method on fitted models.
