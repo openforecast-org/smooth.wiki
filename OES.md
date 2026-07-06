@@ -82,7 +82,7 @@ oesg(y, modelA="MNN", modelB="MNN", h=10, holdout=TRUE)
 om(y, model="NNN", orders=list(ar=1, i=0, ma=0), occurrence="odds-ratio")
 
 # With external regressors — not available via oes()
-om(y, model="MNN", formula=~x1+x2, occurrence="direct")
+om(y, model="MNN", formula=y~x1+x2, occurrence="direct")
 ```
 
 ### Full iETS Model with adam()

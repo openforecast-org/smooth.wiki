@@ -321,10 +321,10 @@ X <- matrix(runif(120), ncol=1)
 colnames(X) <- "x1"
 
 # oETSX — ETS with fixed regressor
-m <- om(y, model="MNN", occurrence="odds-ratio", formula=~x1, xreg=X)
+m <- om(y, model="MNN", occurrence="odds-ratio", formula=y~x1, xreg=X)
 
 # Automatic regressor selection
-m <- om(y, model="MNN", occurrence="odds-ratio", formula=~x1, xreg=X,
+m <- om(y, model="MNN", occurrence="odds-ratio", formula=y~x1, xreg=X,
         regressors="select")
 ```
 
