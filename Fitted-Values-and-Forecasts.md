@@ -97,8 +97,8 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `newdata` / `X` | matrix/data.frame | NDArray | NULL / None | Exogenous variables for forecast period |
 | `occurrence` | numeric vector | NDArray | NULL / None | Future occurrence probabilities (values in [0,1]) if known |
 | `interval` | character | str | "none" / "none" | Interval type (see table below) |
-| `level` | numeric | float or list | 0.95 / 0.95 | Confidence level(s); see [[#level-parameter|Level parameter]] below |
-| `side` | character | str | "both" / "both" | Interval side: "both", "upper", or "lower"; see [[#side-parameter|Side parameter]] below |
+| `level` | numeric | float or list | 0.95 / 0.95 | Confidence level(s); see [Level parameter](#level-parameter) below |
+| `side` | character | str | "both" / "both" | Interval side: "both", "upper", or "lower"; see [Side parameter](#side-parameter) below |
 | `cumulative` | logical | bool | FALSE / False | Produce cumulative forecasts (useful for inventory control) |
 | `nsim` | integer | int | NULL / 10000 | Number of simulations for simulation-based intervals |
 | `scenarios` | logical | bool | FALSE / False | Return simulated scenarios (only for interval="simulated") |
@@ -126,6 +126,7 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
 
+<a id="level-parameter"></a>
 ### Level parameter
 
 The `level` parameter specifies the confidence level(s) for prediction intervals. It can be a single value or (in both R and Python) a vector/list of values for producing multiple interval bands simultaneously.
@@ -148,6 +149,7 @@ Values above 1 are treated as percentages and automatically divided by 100 (e.g.
 
 In Python, `lower` and `upper` are separate DataFrames whose column names are the quantile values (floats). For `side="both"` and `level=X`, the lower column is `(1-X)/2` and the upper column is `(1+X)/2`.
 
+<a id="side-parameter"></a>
 ### Side parameter
 
 The `side` parameter controls which bounds of the prediction interval are returned.

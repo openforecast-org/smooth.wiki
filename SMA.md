@@ -89,6 +89,7 @@ plot(forecast(model, h=18, interval="empirical"))
 plot(forecast(model, h=18, interval="parametric"))
 ```
 
+<a id="python-usage"></a>
 ## Python Usage
 
 The Python examples below mirror the R ones one-to-one. The only structural
@@ -317,7 +318,7 @@ For trend or seasonal data, consider [[ES]] or [[ADAM]].
 
 ## Python
 
-SMA is available in Python via the `SMA` class — see [[#python-usage|Python Usage]] above.
+SMA is available in Python via the `SMA` class — see [Python Usage](#python-usage) above.
 It mirrors the R `sma()` function, including automatic order selection, multi-step
 forecasts, and prediction intervals. Unlike `pandas`' `y.rolling(window=n).mean()`
 (which only smooths in-sample), `SMA` produces proper recursive forecasts and

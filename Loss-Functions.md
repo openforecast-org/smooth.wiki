@@ -64,7 +64,7 @@ model = ADAM(model="AAA", lags=12, loss="MSE")
 | `"LASSO"` | L1 regularization | Shrink parameters toward zero, variable selection |
 | `"RIDGE"` | L2 regularization | Shrink parameters, prevent overfitting |
 
-See Pritularga et al. (2023) under [[#references|References]] for what LASSO/RIDGE mean in a dynamic-model context.
+See Pritularga et al. (2023) under [References](#references) for what LASSO/RIDGE mean in a dynamic-model context.
 
 When using LASSO/RIDGE, the `lambda` parameter controls regularization strength and can be passed via `...`:
 
@@ -214,6 +214,7 @@ others use the probability-scale residual `ot - p_combined`.
 | `"LASSO"` | Alternative to multistep losses, better controlled |
 | Custom | Domain-specific loss functions |
 
+<a id="references"></a>
 ## References
 
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/

@@ -101,7 +101,7 @@ pip install smooth
 
 ### Installing from Source (Development)
 
-> **Important**: This package includes C++ extensions that require compilation. You must have a C++ compiler, CMake, and Armadillo installed before running pip install. See [[#system-requirements-1|System Requirements]] below.
+> **Important**: This package includes C++ extensions that require compilation. You must have a C++ compiler, CMake, and Armadillo installed before running pip install. See [System Requirements](#system-requirements-python) below.
 
 ```bash
 pip install "git+https://github.com/config-i1/smooth.git@master#subdirectory=python"
@@ -130,6 +130,7 @@ pip install "git+https://github.com/config-i1/smooth.git@master#subdirectory=pyt
 - macOS: Xcode Command Line Tools (`xcode-select --install`)
 - Windows: Visual Studio Build Tools with C++ workload
 
+<a id="system-requirements-python"></a>
 ### System Requirements
 
 **Linux (Debian/Ubuntu):**

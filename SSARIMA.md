@@ -40,7 +40,7 @@ The function constructs ARIMA(p,d,q) models and their seasonal extensions SARIMA
 
 ## Mathematical Form
 
-The formulation was first introduced by Hyndman et al. (2008) and extended in Svetunkov (2023); see [[#references|References]].
+The formulation was first introduced by Hyndman et al. (2008) and extended in Svetunkov (2023); see [References](#references).
 
 ## R Usage
 
@@ -167,6 +167,7 @@ Returns an object of class "adam" containing (R only):
 
 For multiple seasonal frequencies, [[MSARIMA]] is more computationally efficient than SSARIMA. Consider using MSARIMA or [[ADAM]] directly for complex seasonal structures.
 
+<a id="references"></a>
 ## References
 
 - Svetunkov, I., & Boylan, J.E. (2019). State-space ARIMA for supply-chain forecasting. *International Journal of Production Research*, 58(3), 818-827. [DOI: 10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764).

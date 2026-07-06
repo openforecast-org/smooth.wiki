@@ -535,6 +535,7 @@ All `om()` / `OM` parameters apply and are forwarded to every candidate model (i
 
 ## Fitted Attributes
 
+<a id="om-fitted-attributes"></a>
 ### OM Fitted Attributes
 
 | Attribute (R) | Attribute (Python) | Type | Description |
@@ -563,9 +564,10 @@ All `om()` / `OM` parameters apply and are forwarded to every candidate model (i
 
 OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
+<a id="omg-omg-additional-fitted-attributes"></a>
 ### omg() / OMG — Additional Fitted Attributes
 
-`omg()` / `OMG` returns an object with all standard [[#OM-Fitted-Attributes|OM fitted attributes]] plus:
+`omg()` / `OMG` returns an object with all standard [OM fitted attributes](#om-fitted-attributes) plus:
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
@@ -577,7 +579,7 @@ OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
 ### auto.om() / AutoOM — Fitted Attributes
 
-`auto.om()` / `AutoOM.fit()` returns the best-fitting `om` / `OM` or `omg` / `OMG` object directly. All standard [[#OM-Fitted-Attributes|OM]] or [[#omg--OMG--Additional-Fitted-Attributes|OMG]] fitted attributes are available on the returned model. One additional attribute is set:
+`auto.om()` / `AutoOM.fit()` returns the best-fitting `om` / `OM` or `omg` / `OMG` object directly. All standard [OM](#om-fitted-attributes) or [OMG](#omg-omg-additional-fitted-attributes) fitted attributes are available on the returned model. One additional attribute is set:
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|

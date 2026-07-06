@@ -51,7 +51,7 @@ The print method displays:
 
 > **`print()` vs `summary()` (Python)**: `print(model)` / `str(model)` give the
 > concise report shown below. The detailed coefficient table with standard errors
-> and confidence intervals is produced by `model.summary()` (see [[#summary]] below),
+> and confidence intervals is produced by `model.summary()` (see [summary()](#summary) below),
 > mirroring R's separation between `print.adam` and `summary.adam`.
 
 ### Example Output
@@ -195,6 +195,7 @@ model.plot(which=list(range(1, 17)))
 model.plot(which=12)
 ```
 
+<a id="summary"></a>
 ## summary()
 
 Provides a detailed summary including parameter estimates with standard errors and confidence intervals.

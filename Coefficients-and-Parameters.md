@@ -228,8 +228,9 @@ isnan(FI)` in a row), but fires rarely with the relative-step rule.
 
 When the analytical FI is undeterminable (e.g. a non-PSD Hessian),
 `vcov(bootstrap=True)` provides the alternative — see
-[[#coefbootstrap|coefbootstrap()]] below.
+[coefbootstrap()](#coefbootstrap) below.
 
+<a id="coefbootstrap"></a>
 ## coefbootstrap()
 
 Generates bootstrap estimates of model coefficients for inference. R's method is defined in `greybox` and extended for `adam` / `om` / `omg`; the Python port mirrors the same API on the `ADAM`, `ES`, `MSARIMA`, `OM`, `OMG` classes (`method="cr"` only — see *Differences* below).

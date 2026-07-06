@@ -23,8 +23,9 @@ This page documents the estimation parameters shared across ADAM and related fun
 | `stepSize` (R) / `step_size` (Python) | numeric | `~1.22e-4` (= ε^(1/4)) | Positive float. | FI / vcov calculation. |
 | `nIterations` (R) / `n_iterations` (Python) | int | `2` | Positive int. | Backcasting refinement loops. |
 | `smoother` | string | `"global"` | `"global"`, `"lowess"`, `"ma"`, `"supsmu"` (R-only) | `adam` / `ADAM`, used by `msdecompose`. |
-| NLopt options | R: `...`. Python: `nlopt_kargs` dict. | Algorithm-specific. | See [[#nlopt-optimizer-parameters|NLopt Optimizer Parameters]] below. | All. |
+| NLopt options | R: `...`. Python: `nlopt_kargs` dict. | Algorithm-specific. | See [NLopt Optimizer Parameters](#nlopt-optimizer-parameters) below. | All. |
 
+<a id="nlopt-optimizer-parameters"></a>
 ## NLopt Optimizer Parameters
 
 The smooth package uses NLopt for numerical optimisation. These parameters control the optimisation behaviour:
