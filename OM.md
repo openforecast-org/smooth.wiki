@@ -36,7 +36,7 @@ om(data, model = "ZXZ", lags = c(frequency(data)),
    silent = TRUE, ...)
 ```
 
-`omg()` (general two-sub-model OM) and `auto.om()` (automatic occurrence-type selection) share the same parameter style; see [[#omg-general-occurrence-model|OMG]] and [[#autoom|AutoOM]] sections below.
+`omg()` (general two-sub-model OM) and `auto.om()` (automatic occurrence-type selection) share the same parameter style; see [OMG](#omg-general-occurrence-model) and [AutoOM](#autoom) sections below.
 
 ### Python
 
@@ -342,6 +342,7 @@ m = OM(model="MNN", occurrence="odds-ratio", regressors="select")
 m.fit(y, X=X)
 ```
 
+<a id="omg-general-occurrence-model"></a>
 ### omg() / OMG — General Model
 
 #### R
@@ -388,6 +389,7 @@ m.fit(y)
 
 `actuals(omg_obj)` (R) and `OMG.actuals` (Python) return the binary occurrence indicator (0/1) built from the original input series, with the **same class** (`ts` / `zoo` / numeric) as `actuals(om(y))` would on the same series. Previously the omg-level actuals lost the `ts`/`zoo` metadata; the top-level `omg` object now stores the input series under `$data` so the class is preserved.
 
+<a id="autoom"></a>
 ### auto.om() / AutoOM — Automatic Selection
 
 #### R
