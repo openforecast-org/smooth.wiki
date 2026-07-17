@@ -66,7 +66,7 @@ class OM(ADAM):
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
         bounds: Literal["usual", "admissible", "none"] = "usual",
         verbose: int = 0,
-        nlopt_kargs: dict | None = None,
+        nlopt_kwargs: dict | None = None,
         ets: Literal["conventional", "adam"] = "conventional",
         **kwargs,
     ) -> None: ...
@@ -497,7 +497,7 @@ g.model_b.fitted    # sub-model B probabilities
 | `h` | integer | int | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE / False | Hold out last `h` observations for validation |
 | `verbose` | - | int | 0 | Verbosity level (Python only; R uses `silent`) |
-| `nlopt_kargs` | `...` | Dict/None | NULL / None | Advanced NLopt options (Python) / extra `...` args (R) |
+| `nlopt_kwargs` | `...` | Dict/None | NULL / None | Advanced NLopt options (Python) / extra `...` args (R) |
 | `ets` | character | str | `"conventional"` | ETS formulation: `"conventional"` (Hyndman et al. 2008) or `"adam"` (ADAM reformulation). Experimental. |
 
 ### omg() / OMG — Additional Parameters

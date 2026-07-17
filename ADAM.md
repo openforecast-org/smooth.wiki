@@ -77,7 +77,7 @@ class ADAM:
         nlopt_initial: dict | None = None,
         nlopt_upper: dict | None = None,
         nlopt_lower: dict | None = None,
-        nlopt_kargs: dict | None = None,
+        nlopt_kwargs: dict | None = None,
         reg_lambda: float | None = None,
         gnorm_shape: float | None = None,
         smoother: Literal["lowess", "ma", "global"] = "global",

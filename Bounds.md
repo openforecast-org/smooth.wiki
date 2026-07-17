@@ -185,7 +185,7 @@ model <- adam(y, model="AAN", bounds="none",
 # Python: Custom bounds via lb / ub dicts
 model = ADAM(model="AAN", bounds="none",
              initial="optimal",
-             nlopt_kargs={"B": [0.3, 0.1, 100, 1],
+             nlopt_kwargs={"B": [0.3, 0.1, 100, 1],
                           "lb": [0.1, 0, 50, 0],
                           "ub": [0.5, 0.2, 150, 2])
 model.fit(y)

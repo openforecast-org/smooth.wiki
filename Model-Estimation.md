@@ -23,14 +23,14 @@ This page documents the estimation parameters shared across ADAM and related fun
 | `stepSize` (R) / `step_size` (Python) | numeric | `~1.22e-4` (= ε^(1/4)) | Positive float. | FI / vcov calculation. |
 | `nIterations` (R) / `n_iterations` (Python) | int | `2` | Positive int. | Backcasting refinement loops. |
 | `smoother` | string | `"global"` | `"global"`, `"lowess"`, `"ma"`, `"supsmu"` (R-only) | `adam` / `ADAM`, used by `msdecompose`. |
-| NLopt options | R: `...`. Python: `nlopt_kargs` dict. | Algorithm-specific. | See [NLopt Optimizer Parameters](#nlopt-optimizer-parameters) below. | All. |
+| NLopt options | R: `...`. Python: `nlopt_kwargs` dict. | Algorithm-specific. | See [NLopt Optimizer Parameters](#nlopt-optimizer-parameters) below. | All. |
 
 <a id="nlopt-optimizer-parameters"></a>
 ## NLopt Optimizer Parameters
 
 The smooth package uses NLopt for numerical optimisation. These parameters control the optimisation behaviour:
 
-| Parameter | R (via `...`) | Python (via `nlopt_kargs`) | Default | Description |
+| Parameter | R (via `...`) | Python (via `nlopt_kwargs`) | Default | Description |
 |-----------|---------------|--------|---------|-------------|
 | `algorithm` | Yes | Yes | `"NLOPT_LN_NELDERMEAD"` | Optimiser algorithm |
 | `maxeval` | Yes | Yes | 40×len(B) | Maximum evaluations |
@@ -58,8 +58,8 @@ model <- adam(y, model="AAN",
 ### Python Usage
 
 ```python
-# Pass NLopt parameters via nlopt_kargs dict
-model = ADAM(model="AAN", nlopt_kargs={
+# Pass NLopt parameters via nlopt_kwargs dict
+model = ADAM(model="AAN", nlopt_kwargs={
              "algorithm": "NLOPT_LN_SBPLX",
              "maxeval": 1000,
              "maxtime": 600,
@@ -107,12 +107,12 @@ If `B` is outside the supplied bounds, R adjusts the bounds slightly to accommod
 
 ### Python Usage
 
-In Python, pass `B_initial`, `lb`, and `ub` inside `nlopt_kargs`. When provided, they are used exactly as given — the internally computed starting point and bounds are not used.
+In Python, pass `B_initial`, `lb`, and `ub` inside `nlopt_kwargs`. When provided, they are used exactly as given — the internally computed starting point and bounds are not used.
 
 ```python
 # AAN with backcasting: B = [alpha, beta]
 model = ADAM(model="AAN",
-             nlopt_kargs={
+             nlopt_kwargs={
                  "B_initial": [0.3, 0.1],   # starting point: alpha=0.3, beta=0.1
                  "lb": [0, 0],              # lower bounds
                  "ub": [1, 1],              # upper bounds
@@ -121,7 +121,7 @@ model.fit(y)
 
 # ANA (no trend) with backcasting: B = [alpha, gamma]
 model = ES(model="ANA", lags=12,
-           nlopt_kargs={
+           nlopt_kwargs={
                "B_initial": [0.4, 0.2],
                "lb": [0.1, 0.05],
                "ub": [0.9, 0.5],
@@ -134,7 +134,7 @@ You can supply only some of the three — for example, set bounds without fixing
 ```python
 # Override only bounds, keep automatic starting point
 model = ADAM(model="AAN",
-             nlopt_kargs={"lb": [0.05, 0.01], "ub": [0.8, 0.4]})
+             nlopt_kwargs={"lb": [0.05, 0.01], "ub": [0.8, 0.4]})
 model.fit(y)
 ```
 

@@ -121,7 +121,7 @@ adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
 | `holdout` | logical | FALSE | Use holdout validation |
 | `bounds` | character | `"usual"` | Parameter bounds |
 
-Parameters **not** available in `oes()` (use `om()` instead): `orders`, `formula`, `regressors`, `arma`, `loss`, `verbose`, `nlopt_kargs`.
+Parameters **not** available in `oes()` (use `om()` instead): `orders`, `formula`, `regressors`, `arma`, `loss`, `verbose`, `nlopt_kwargs`.
 
 ## Model Notation
 
