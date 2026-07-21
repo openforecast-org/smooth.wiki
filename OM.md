@@ -28,7 +28,7 @@ om(data, model = "ZXZ", lags = c(frequency(data)),
    loss = c("likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE"),
    h = 0, holdout = FALSE,
    persistence = NULL, phi = NULL,
-   initial = c("backcasting", "optimal", "two-stage", "complete"),
+   initial = c("backcasting", "optimal", "two-stage", "complete", "gradient"),
    arma = NULL,
    ic = c("AICc", "AIC", "BIC", "BICc"),
    bounds = c("usual", "admissible", "none"),
@@ -430,7 +430,7 @@ Support for the inference/output methods differs between the R and Python implem
 |--------|:------:|:-------:|:-----------:|:------------:|
 | `print()` / `str()` | ✓ | ✓ | ✓ | ✓ |
 | `coef()` / `.coef` (+ `.coef_names`) | ✓ | ✓ | ✓ | ✓ |
-| `vcov()` | ✓ (`vcov.om`) | ✓ (`vcov.omg`) | ✓ (FI path overridden for the `plogis` link) | ✓ |
+| `vcov()` | ✓ (`vcov.om`) | ✓ (`vcov.omg`) | ✓ (Bernoulli / coupled score; FI path overridden for the `plogis` link) | ✓ |
 | `confint()` | ✓ (via `confint.adam`) | ✓ (`confint.omg`) | ✓ | ✓ |
 | `summary()` | ✓ (`summary.om`) | ✓ (`summary.omg`) | ✓ | ✓ |
 
@@ -442,7 +442,7 @@ y <- rbinom(120, 1, 0.6)
 # Single occurrence model
 m <- om(y, model="MNN", occurrence="odds-ratio")
 summary(m)          # estimates, standard errors, confidence intervals
-vcov(m)             # covariance matrix (inverted Fisher Information)
+vcov(m)             # covariance matrix (OPG / BHHH by default; type="hessian" for the observed FI)
 confint(m)          # 95% confidence intervals
 
 # General model: joint covariance / intervals over both sub-models
@@ -467,7 +467,24 @@ g.fit(y)
 print(g.model_name) # "oETS[G](MNN)(MNN)"
 g.model_a.fitted    # sub-model A probabilities
 g.model_b.fitted    # sub-model B probabilities
+
+# Covariance: OPG (default), the observed FI, or bootstrap
+g.vcov(type="opg")      # coupled-Bernoulli OPG (PSD by construction)
+g.vcov(type="hessian")  # observed Fisher Information
 ```
+
+> **Inference notes**: `vcov()` / `confint()` / `summary()` for `om` and `omg`
+> default to the **OPG / BHHH** covariance (`type="opg"`) — the outer product of
+> the per-observation Bernoulli scores (`pointLik.om`), positive semi-definite by
+> construction, so it gives finite standard errors even when a smoothing
+> parameter sits at a bound. Pass `type="hessian"` for the observed Fisher
+> Information or `type="bootstrap"` for the bootstrap. See
+> [[Coefficients-and-Parameters]].
+>
+> `initial="gradient"` is also supported for `om`/`omg`: it profiles the
+> occurrence loss over the initials (coupled over the shared probability for
+> `omg`), reaching optimal-quality initials at near-backcasting cost. See
+> [[Initialisation]].
 
 ## Parameters
 
@@ -488,7 +505,7 @@ g.model_b.fitted    # sub-model B probabilities
 | `regressors` | character | str | `"use"` | Regressor handling: `"use"`, `"select"`, or `"adapt"` |
 | `persistence` | vector | Dict[str,float]/None | NULL / None | Fixed smoothing parameters; keys `"alpha"`, `"beta"`, `"gamma"` |
 | `phi` | numeric | float/None | NULL / None | Damping parameter |
-| `initial` | character | str/Dict | `"backcasting"` | Initialisation: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"` |
+| `initial` | character | str/Dict | `"backcasting"` | Initialisation: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"` |
 | `arma` | list | Dict/None | NULL / None | Fixed ARMA coefficients |
 | `loss` | character / function | str / Callable | `"likelihood"` | Optimisation objective. Single-step strings: `"likelihood"` (Bernoulli on the predicted probability), `"MSE"`, `"MAE"`, `"HAM"` (on the probability-scale residual `ot - p_t`), `"LASSO"` / `"RIDGE"` (regularised — pair with `lambda` / `reg_lambda`). A callable `(actual, fitted, B) → scalar` is also accepted for a custom loss. See [[Loss-Functions]] for the full menu and formulas. |
 | `lambda` (R) / `reg_lambda` (Python) | numeric | float / None | 0 | Penalty weight for `"LASSO"` / `"RIDGE"` — `0` is unregularised, `1` is pure penalty. Acts on the parameter vector `B` (for [[OM]]) or the joint `concat(B_A, B_B)` (for [[OM#omg-general-occurrence-model]]). |

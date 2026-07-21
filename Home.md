@@ -102,7 +102,7 @@ model <- es(y, model="ZXZ", h=12)
 | [[Orders-and-Lags]] | `orders`, `lags`, `ar_order` / `i_order` / `ma_order` |
 | [[Loss-Functions]] | `loss` (likelihood, MSE, MAE, HAM, multi-step, LASSO, RIDGE, custom) |
 | [[Bounds]] | `bounds` and stability conditions on smoothing parameters |
-| [[Initialisation]] | `initial` (backcasting / optimal / two-stage / complete / provided) |
+| [[Initialisation]] | `initial` (backcasting / optimal / two-stage / complete / gradient / provided) |
 | [[Persistence]] | `persistence` (alpha, beta, gamma, delta), `phi` |
 | [[Explanatory-Variables]] | `formula`, `xreg`, `X`, `regressors` |
 | [[Model-Estimation]] | optimiser, IC, Hessian, advanced options |
@@ -112,7 +112,7 @@ model <- es(y, model="ZXZ", h=12)
 | Page | Methods documented |
 |---|---|
 | [[Fitted-Values-and-Forecasts]] | `fitted`, `actuals`, `forecast` / `predict` |
-| [[Coefficients-and-Parameters]] | `coef`, `confint`, `vcov`, `coefbootstrap` |
+| [[Coefficients-and-Parameters]] | `coef`, `confint`, `vcov` (`type="opg"`/`"hessian"`/`"bootstrap"`), `coefbootstrap` |
 | [[Residuals-and-Errors]] | `residuals`, `rstandard`, `rstudent`, `rmultistep`, `multicov`, `outlierdummy` |
 | [[Likelihood-and-Information-Criteria]] | `logLik`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy`, `pls` |
 | [[Model-Information]] | `nobs`, `nparam`, `sigma`, `modelType`, `modelName`, `orders`, `lags` |
@@ -152,4 +152,4 @@ model <- es(y, model="ZXZ", h=12)
 
 ## Numerical equivalence
 
-The R and Python implementations produce identical results to machine precision across most outputs (coefficients, log-likelihood, fitted values, residuals, forecasts, information criteria, and `vcov` / `confint` / `summary` for `OM`, `OMG`, and `ADAM` with `initial="backcasting"`). The remaining gap is on `vcov` for `initial="optimal"` / `"two-stage"` ADAM, at the finite-difference Hessian floor (~1e-3 relative). See [[R-Python-differences]].
+The R and Python implementations produce identical results to machine precision across most outputs (coefficients, log-likelihood, fitted values, residuals, forecasts, information criteria, `pointLik`, and `vcov` / `confint` / `summary` for `OM`, `OMG`, and `ADAM` with `initial="backcasting"`). Both languages default `vcov()` to the **OPG / BHHH** covariance (`type="opg"`), which matches across `adam`/`om`/`omg` to finite-difference tolerance (`om` ~1e-16; `adam`/`omg` ~1e-5). The `type="hessian"` path still sits at the finite-difference Hessian floor for `initial="optimal"` / `"two-stage"` ADAM (~1e-3 relative). See [[R-Python-differences]].

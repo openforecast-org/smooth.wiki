@@ -174,6 +174,13 @@ See [[msdecompose]] for more details on the decomposition process.
 
 The Fisher Information matrix can be computed for uncertainty quantification. R exposes it as a top-level argument to `adam()`; Python computes the FD-Hessian inside `vcov()` instead of as a separate argument (see [[R-Python-differences]] for the shared FD-Hessian implementation).
 
+> **`vcov()` defaults to OPG, not the Hessian.** For coefficient uncertainty,
+> `vcov()` / `confint()` / `summary()` now default to the **OPG / BHHH**
+> covariance (`type="opg"`) — positive semi-definite by construction, so it is
+> finite at boundary estimates where the observed Hessian is indefinite. The
+> observed Fisher Information described here is `type="hessian"`. See
+> [[Coefficients-and-Parameters]] for the full comparison.
+
 | Parameter | R | Default | Description |
 |-----------|---|---------|-------------|
 | `FI` | Yes | `FALSE` | Whether to compute the Fisher Information matrix. |

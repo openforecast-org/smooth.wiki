@@ -72,10 +72,18 @@ refitted.profile           # np.ndarray    (c, L, nsim)
 |-----------|----------|---------------|----------------------|-------------|
 | `object` | adam | `ADAM` (`self`) | – | Fitted ADAM model |
 | `nsim` | integer | `int` | 1000 / 1000 | Number of parameter draws |
-| `bootstrap` | logical | `bool` | FALSE / False | Use [[Coefficients-and-Parameters]]'s `coefbootstrap()` for the covariance matrix instead of the inverse Fisher information |
+| `type` | character | `str` / `None` | `"opg"` | Covariance for the parameter draws: `"opg"` (default), `"hessian"`, `"bootstrap"` — see [[Coefficients-and-Parameters]]'s `vcov()` |
+| `bootstrap` | logical | `bool` | FALSE / False | **Deprecated** alias for `type="bootstrap"` (warns) |
 | `heuristics` | numeric | `float` | NULL / None | Heuristic proportion for diagonal-only covariance (`vcov = diag(|coef|*heuristics)`) |
 | `seed` | – | `int` | – / None | RNG seed for reproducible draws (Python only — R uses the global RNG) |
 | `...` | – | `**vcov_kwargs` | – | Other parameters forwarded to `vcov()` (`step_size`, bootstrap kwargs) |
+
+> **Default covariance is now OPG.** Draws are sampled from the OPG / BHHH
+> covariance by default (was the inverse Fisher Information). Because OPG assigns
+> an *infinite* variance to a parameter the data does not identify (e.g. an
+> initial that washes out at a boundary smoothing parameter), such parameters are
+> **held at their estimate** for the resampling rather than perturbed — the draw
+> would otherwise be undefined. Pass `type="hessian"` for the previous behaviour.
 
 ### Output
 
@@ -223,7 +231,8 @@ fc = model.reforecast(h=12, nsim=200, interval="confidence", seed=42)
 | `side` | character | `str` | `"both"` / `"both"` | `"both"`, `"upper"`, or `"lower"` |
 | `cumulative` | logical | `bool` | FALSE / False | Sum the horizon into a single value |
 | `nsim` | integer | `int` | 100 / 100 | Number of parameter draws; the cube is `(h, nsim, nsim)` |
-| `bootstrap` | logical | `bool` | FALSE / False | Forwarded to `reapply()` / `vcov()` |
+| `type` | character | `str` / `None` | `"opg"` | Covariance for the parameter draws (`"opg"` default / `"hessian"` / `"bootstrap"`); forwarded to `reapply()` / `vcov()` |
+| `bootstrap` | logical | `bool` | FALSE / False | **Deprecated** alias for `type="bootstrap"`; forwarded to `reapply()` |
 | `heuristics` | numeric | `float` | NULL / None | Forwarded to `reapply()` / `vcov()` |
 | `trim` | numeric | `float` | 0.01 / 0.01 | Trim proportion for the point-forecast mean |
 | `seed` | – | `int` | – / None | RNG seed for reproducible draws |

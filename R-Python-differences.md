@@ -29,8 +29,10 @@ between R and Python on the same input series:
 | `forecast(m, h=…)` / `m.predict(h=…)` — point forecasts          | ✓ |
 | `sigma(m)` / `m.sigma` — empirical residual std (R formula)      | ✓ |
 | AIC / AICc / BIC / BICc                                          | ✓ |
+| `pointLik(m)` / `m.point_lik()` — per-observation log-likelihood (`ADAM`, `OM`, `OMG`) | ✓ (`om`/`omg` ~1e-16; `adam` ~1e-13) |
+| `vcov(m, type="opg")` — **the default** — OPG / BHHH covariance (`adam`, `om`, `omg`) | ≤1e-5 (FD-score floor; `om` ~1e-16) |
 | `vcov(m)`, `confint(m)`, `summary(m)` — `OM`, `OMG`, and ADAM with `initial="backcasting"` / `"complete"` | ✓ |
-| `vcov(m)` / SE — ADAM with `initial="optimal"` / `"two-stage"`, evaluated at the *same* `B` | ≤1e-3 (FD-Hessian discretisation floor) |
+| `vcov(m, type="hessian")` / SE — ADAM with `initial="optimal"` / `"two-stage"`, evaluated at the *same* `B` | ≤1e-3 (FD-Hessian discretisation floor) |
 | `coefbootstrap()` — structural parity (same coef cardinality, PSD vcov)  | ✓ |
 | `multicov(type="analytical")`                                    | ≤1e-10 (was ≤5% — shared `olsCore.h` closed the optimiser-drift cascade) |
 | `multicov(type="empirical")` — calls the same C++ `ferrors` backend on both sides | ✓ |

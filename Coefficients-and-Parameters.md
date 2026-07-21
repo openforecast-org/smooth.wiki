@@ -82,8 +82,11 @@ confint(model)
 # 99% confidence intervals
 confint(model, level=0.99)
 
+# Standard errors from the observed Fisher Information instead of the default OPG
+confint(model, type="hessian")
+
 # Bootstrap-based confidence intervals
-confint(model, bootstrap=TRUE, nsim=1000)
+confint(model, type="bootstrap", nsim=1000)
 ```
 
 ### Python Usage
@@ -100,14 +103,18 @@ model.confint()
 # 99% confidence intervals
 model.confint(level=0.99)
 
+# Standard errors from the observed Fisher Information instead of OPG
+model.confint(type="hessian")
+
 # Only selected parameters
 model.confint(parm=["alpha", "beta"])
 ```
 
 > **Note**: The Python `confint()` reproduces R's interval construction, including
 > the clamping of bounds to the admissible region for ETS smoothing parameters
-> (`alpha`, `beta`, `gamma`, `phi`) and ARIMA AR/MA coefficients. Bootstrap
-> intervals (`bootstrap=TRUE`) are **R-only**.
+> (`alpha`, `beta`, `gamma`, `phi`) and ARIMA AR/MA coefficients. The `type`
+> argument (`"opg"` default / `"hessian"` / `"bootstrap"`) selects the covariance
+> for the standard errors, same as `vcov()`.
 
 ### Parameters
 
@@ -116,9 +123,10 @@ model.confint(parm=["alpha", "beta"])
 | `object` / model | adam | `ADAM` (`self`) | - | Fitted model |
 | `parm` | character | `list` / `str` / `None` | NULL / `None` | Which parameters (NULL/None = all) |
 | `level` | numeric | `float` | 0.95 | Confidence level |
-| `bootstrap` | logical | *(R only)* | FALSE | Use bootstrap for intervals (passed to `vcov()`) |
-| `step_size` | - | `float` / `None` | - / `None` | Finite-difference step for the Fisher Information |
-| `...` | - | - | - | Additional parameters passed to `vcov()` if bootstrap=TRUE (R) |
+| `type` | character | `str` / `None` | `"opg"` | Covariance estimator for the SEs: `"opg"` (default), `"hessian"`, `"bootstrap"` |
+| `bootstrap` | logical | `bool` | FALSE | **Deprecated** alias for `type="bootstrap"` (warns) |
+| `step_size` | - | `float` / `None` | - / `None` | Finite-difference step for the OPG / Fisher Information |
+| `...` | - | - | - | Additional parameters passed to `vcov()` / `coefbootstrap()` |
 
 ### Output
 
@@ -129,20 +137,64 @@ model.confint(parm=["alpha", "beta"])
 
 ## vcov()
 
-Returns the variance-covariance matrix of the estimated parameters. It is obtained
-by inverting the observed Fisher Information matrix (the negative Hessian of the
-log-likelihood at the optimum).
+Returns the variance-covariance matrix of the estimated parameters. The estimator
+is selected by the `type` argument (R and Python):
+
+| `type` | Covariance | Notes |
+|---|---|---|
+| `"opg"` | OPG / BHHH: `J⁻¹` with `J = Σₜ sₜ sₜ'` (outer product of the per-observation scores) | **Default.** Positive semi-definite by construction, so it returns finite standard errors even at boundary estimates |
+| `"hessian"` | Observed Fisher Information: inverse negative Hessian of the log-likelihood at the optimum | The previous default; can be indefinite at active bounds |
+| `"bootstrap"` | Empirical covariance of `coefbootstrap()` replicates | Slow; see [coefbootstrap()](#coefbootstrap) |
+
+> **Deprecated**: the old `bootstrap=TRUE` switch still works but warns — use
+> `type="bootstrap"` instead.
+
+### What OPG is, and why it is the default
+
+The OPG (Outer Product of Gradients, a.k.a. BHHH) estimator builds the
+information matrix from the **per-observation scores** `sₜ = ∂ℓₜ/∂θ` (the
+gradient of each observation's log-likelihood contribution, obtained from
+`pointLik()`):
+
+```
+J = Σₜ sₜ sₜ'          →          vcov = J⁻¹
+```
+
+Because `J` is a sum of outer products, it is **positive semi-definite by
+construction**. This matters at the boundary of the parameter space: when a
+smoothing parameter is estimated at an active bound (e.g. a trend `beta = 0`),
+the observed Hessian is often *indefinite*, so its inverse is not a valid
+covariance and `type="hessian"` emits the *"Observed Fisher Information is not
+positive semi-definite"* warning. OPG returns finite, non-negative variances
+there. A parameter the data does not identify (e.g. an initial that washes out
+when its smoothing parameter sits at a bound) receives an **infinite** OPG
+variance — an honest "not identified" rather than a spurious number.
+
+Each perturbed re-fit is checked to reproduce the fitted log-likelihood before
+its scores are used; if it cannot (e.g. `regressors="select"` re-selects on
+refit), the OPG path falls back to `type="hessian"`. It covers every engine —
+`adam`, `ssarima`, `ces`, `gum`, `sparma`, and the occurrence models `om` /
+`omg` (Bernoulli / coupled-Bernoulli score).
+
+> Reference: Berndt, Hall, Hall & Hausman (1974), *Estimation and Inference in
+> Nonlinear Structural Models*.
+
+It is obtained by inverting the observed Fisher Information matrix (the negative
+Hessian of the log-likelihood at the optimum) when `type="hessian"`.
 
 ### R Usage
 
 ```r
 model <- adam(AirPassengers, "AAN", h=12, holdout=TRUE)
 
-# Get covariance matrix (Fisher Information based)
+# Get covariance matrix (OPG / BHHH — the default)
 V <- vcov(model)
 
+# Observed Fisher Information instead
+V <- vcov(model, type="hessian")
+
 # Bootstrap-based covariance matrix
-V <- vcov(model, bootstrap=TRUE, nsim=1000)
+V <- vcov(model, type="bootstrap", nsim=1000)
 
 # Heuristic estimation (fast approximation)
 V <- vcov(model, heuristics=0.1)
@@ -160,8 +212,11 @@ from smooth import ADAM
 model = ADAM(model="AAN")
 model.fit(y)
 
-# Covariance matrix (Fisher Information based) — pandas DataFrame
+# Covariance matrix (OPG / BHHH — the default) — pandas DataFrame
 V = model.vcov()
+
+# Observed Fisher Information instead
+V = model.vcov(type="hessian")
 
 # Heuristic estimation (fast diagonal approximation)
 V = model.vcov(heuristics=0.1)
@@ -170,9 +225,11 @@ V = model.vcov(heuristics=0.1)
 np.sqrt(np.diag(V))
 ```
 
-> **Note**: When the model was fitted with `fi=True`, the cached Fisher Information
-> is reused; otherwise it is computed on demand. Bootstrap covariance
-> (`bootstrap=True`) is supported in both R and Python — Python dispatches to
+> **Note**: `type="opg"` is the default in both R and Python and matches to
+> finite-difference tolerance across `adam`/`om`/`omg`. For `type="hessian"`,
+> when the model was fitted with `fi=True` the cached Fisher Information is
+> reused; otherwise it is computed on demand. Bootstrap covariance
+> (`type="bootstrap"`) is supported in both languages — Python dispatches to
 > [`.coefbootstrap()`](#coefbootstrap), `method="cr"` only.
 
 ### Parameters
@@ -180,10 +237,11 @@ np.sqrt(np.diag(V))
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
 | `object` / model | adam | `ADAM` (`self`) | - | Fitted model |
-| `bootstrap` | logical | `bool` | FALSE / False | Use bootstrap (delegates to `coefbootstrap()`). Python supports `method="cr"` only. |
+| `type` | character | `str` / `None` | `"opg"` | Covariance estimator: `"opg"` (default), `"hessian"`, or `"bootstrap"` |
+| `bootstrap` | logical | `bool` | FALSE / False | **Deprecated** alias for `type="bootstrap"` (warns). Python supports `method="cr"` only. |
 | `heuristics` | numeric | `float` / `None` | NULL / `None` | If set, variance equals `abs(coef)*heuristics`. Fast approximation |
-| `step_size` | - | `float` / `None` | - / `None` | Finite-difference step for the Fisher Information |
-| `...` | - | - | - | Additional parameters passed to `coefbootstrap()` if bootstrap=TRUE (R) |
+| `step_size` | - | `float` / `None` | - / `None` | Finite-difference step for the OPG / Fisher Information |
+| `...` | - | - | - | Additional parameters passed to `coefbootstrap()` for `type="bootstrap"` |
 
 ### Output
 
@@ -226,8 +284,9 @@ A post-hoc retry with `h = ε^(1/6) ≈ 7.4e-3` is kept as a safety
 net for genuinely ill-conditioned models (`all(FI==0)` or `any
 isnan(FI)` in a row), but fires rarely with the relative-step rule.
 
-When the analytical FI is undeterminable (e.g. a non-PSD Hessian),
-`vcov(bootstrap=True)` provides the alternative — see
+When the observed Hessian is undeterminable or non-PSD (the usual case at an
+active bound), the default `type="opg"` already returns a valid PSD covariance;
+`type="bootstrap"` provides a further alternative — see
 [coefbootstrap()](#coefbootstrap) below.
 
 <a id="coefbootstrap"></a>

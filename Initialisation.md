@@ -18,7 +18,7 @@ This page documents the `initial` parameter and initialisation methods used acro
 |---|---|
 | Argument name | `initial` |
 | Type | string, or list / dict of numeric vectors |
-| Valid values (string) | `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"` |
+| Valid values (string) | `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"` |
 | Valid values (provided) | R: `list(level=…, trend=…, seasonal=…, xreg=…, arima=…)`. Python: `dict` with the same keys. |
 | Default | `"backcasting"` |
 | Applies to | R: `adam`, `auto.adam`, `es`, `ces`, `msarima`, `ssarima`, `gum`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
@@ -55,6 +55,7 @@ model = ADAM(model="AAA", lags=12, initial="optimal")
 | `"optimal"` | Optimize all initial states | Slow | Short series, when accuracy is critical |
 | `"two-stage"` | Backcast first, then optimize | Slower | Refine the initials, gain in accuracy |
 | `"complete"` | Full backcasting including regressors | Fast | ETSX/ARIMAX models on large datasets |
+| `"gradient"` | Solve the initials by least squares / Gauss-Newton at the current dynamics | Fast | Optimal-quality initials at near-backcasting cost; seasonal-with-trend models where backcasting can diverge |
 
 ### Backcasting (`"backcasting"`)
 
@@ -178,6 +179,57 @@ model = ADAM(model="AAN", regressors="use", initial="complete")
 model.fit(y, X)
 ```
 
+### Gradient (`"gradient"`)
+
+Solves for the initial state directly instead of running the backcasting
+backward pass. Given the current dynamics (persistence / ARMA), the in-sample
+residuals are a known function of the initial state, so the initials are
+recovered by a single solve rather than optimised as free parameters:
+
+1. For **additive** single-source-of-error models (additive ETS, additive
+   ARIMA, `ces`/`gum`/`ssarima`/`sparma`) the residuals are an *affine*
+   function of the initial state. The design matrix is propagated analytically
+   alongside one forward pass and the initials are recovered by one pivoted-QR
+   least-squares solve — no backward pass, no per-initial iteration.
+2. For **multiplicative / mixed** ETS the map is smooth-nonlinear, solved by
+   Gauss-Newton with an analytic Jacobian (the state sensitivities propagated
+   by the chain rule in one forward pass) plus a Levenberg-Marquardt fallback.
+3. When persistence is estimated, the optimiser estimates it while the initials
+   are solved by gradient at each evaluation (nested — the backward pass is
+   never run).
+
+The whole solve runs in the shared C++ core (`adamCore::gradientSolve`), so R
+and Python return identical initials and fitted values to machine precision.
+
+**Advantages**:
+- Reaches **optimal-quality** initials at roughly backcasting cost
+- Avoids a divergence `"backcasting"` can exhibit for seasonal *additive*
+  models with a trend and a moderate/large seasonal smoothing parameter
+  (e.g. ETS(A,A,A) with `lags=12`), where backcasting could return badly wrong
+  initials and a large in-sample penalty
+- Genuinely *estimates* the initials, so they count as degrees of freedom (like
+  `"optimal"`) and the information criteria are comparable
+
+**Disadvantages**:
+- `xreg` and custom-loss specifications fall back to backcasting
+- Multiplicative-error ARIMA falls back to backcasting
+
+**When to use**: as a fast, robust alternative to `"optimal"`, and specifically
+when seasonal-with-trend backcasting looks unstable.
+
+```r
+model <- adam(y, model="AAA", lags=12, initial="gradient")
+```
+
+```python
+model = ADAM(model="AAA", lags=[12], initial="gradient").fit(y)
+```
+
+> **Occurrence models**: `initial="gradient"` also works for `om()`/`omg()`
+> (profiling the occurrence loss over the initials, coupled for `omg`), and for
+> the occurrence models with ARIMA/xreg components (finite-difference Jacobian).
+> See [[OM]].
+
 ## Providing Custom Initial Values
 
 Instead of using a character method, you can provide specific initial values.
@@ -278,10 +330,12 @@ model.initial_states_  # Initial state values
 ## Recommendations
 
 1. **Default**: Use `"backcasting"` - it's fast and usually sufficient
-2. **Short series**: Consider `"optimal"` if you don't like the model fit from "backcasting"
-3. **With regressors**: If the sample size is large and you don't want to wait, use `"complete"`
-4. **Domain knowledge**: If you know reasonable initial values, provide them
-5. **Numerical issues**: If estimation fails, try different initialization methods
+2. **Short series**: Consider `"optimal"` or `"gradient"` if you don't like the model fit from "backcasting"
+3. **Fast + accurate**: `"gradient"` gives optimal-quality initials at near-backcasting cost for additive / mixed models
+4. **Seasonal + trend instability**: If `"backcasting"` returns odd initials on ETS(A,A,A)-type models, use `"gradient"`
+5. **With regressors**: If the sample size is large and you don't want to wait, use `"complete"`
+6. **Domain knowledge**: If you know reasonable initial values, provide them
+7. **Numerical issues**: If estimation fails, try different initialization methods
 
 ## References
 
