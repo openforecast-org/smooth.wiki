@@ -210,9 +210,31 @@ and Python return identical initials and fitted values to machine precision.
 - Genuinely *estimates* the initials, so they count as degrees of freedom (like
   `"optimal"`) and the information criteria are comparable
 
-**Disadvantages**:
-- `xreg` and custom-loss specifications fall back to backcasting
-- Multiplicative-error ARIMA falls back to backcasting
+**Scope** — what `"gradient"` solves vs. where it falls back to backcasting:
+
+| Component | Additive error (`E="A"`) | Multiplicative error (`E="M"`) |
+|---|---|---|
+| ETS (level/trend/seasonal) | solved (affine / Gauss-Newton) | solved (Gauss-Newton) |
+| ARIMA | solved (exact affine least squares) | **falls back to backcasting** |
+| xreg (`regressors="use"`/`"adapt"`) | **solved** (exact affine least squares) | **falls back to backcasting** |
+
+- **Additive xreg** is solved exactly: the regression coefficients are just
+  more affine directions in the initial-state design, so the same one-pass
+  least-squares solve recovers them (matching `initial="optimal"` to numerical
+  precision). Both static (`"use"`) and time-varying (`"adapt"`) coefficients
+  are covered — the adaptive persistence stays in the optimiser, only the
+  initial coefficient is solved.
+- **Multiplicative-error ARIMA / xreg** fall back to backcasting. Although a
+  multiplicative-error ARIMA is an additive ARIMA in logs (so an exact
+  log-space solve is possible in principle), the only available multiplicative
+  path is a finite-difference Gauss-Newton whose noise makes the outer
+  persistence objective jagged and can converge poorly — so it is deliberately
+  routed to backcasting instead.
+- **Custom loss functions** fall back to backcasting for the initial solve. The
+  solve runs in C++ and can only profile the built-in loss families; a
+  user-supplied R/Python loss callable cannot be evaluated inside it. (The loss
+  is still used normally for estimating the persistence.) The occurrence
+  "fixed" type has no estimated initials and is likewise unaffected.
 
 **When to use**: as a fast, robust alternative to `"optimal"`, and specifically
 when seasonal-with-trend backcasting looks unstable.
