@@ -272,6 +272,33 @@ is its own column). `P` is *not* the identity in general: it is rectangular
 constants and every map is linear, `S_t` does not depend on the state *values* —
 one pass yields the whole design `D`, then one QR solves `v̂₀`.
 
+**The probe basis `P`.** The free initials `v₀` are a compact vector — one entry
+per estimated initial parameter — but the recursion needs a full state profile
+(every component × every head lag). `P` is the bridge: an `(state cells) ×
+(free initials)` `0/1` matrix with a `1` in column `j` on exactly the cells that
+parameter `j` sets. It embeds the compact vector into the profile,
+
+```
+initial profile = seed + reshape(P·v₀)
+```
+
+so turning one knob `v₀[j]` moves every cell in `P`'s column `j` together. Its
+columns follow the model structure:
+
+- **level** and **trend** — one column each, with `1`s across *all* `lagsModelMax`
+  head columns of their row (a single initial seeds the whole head, then is
+  walked forward), so these columns carry several `1`s;
+- each **seasonal** index, each **ARIMA** state-lag slot, and each **xreg**
+  coefficient — its own column with a single `1`.
+
+`P` is therefore generally rectangular (fewer free initials than cells) and not
+the identity. It appears **twice** in the solve. First as the **seed of the
+sensitivity**: since `∂(profile)/∂v₀ = P`, the sensitivity starts at `S₀ = P` and
+the recursion drags it forward to build the design `D`. Second as the **embedding
+that maps the answer back**: the least squares returns the compact `v̂₀`, and
+`reshape(P·v̂₀)` spreads it across the profile cells (added to the seed) to give
+the solved initial states.
+
 Each column of `D` is the **time-signature** of one initial parameter: the level
 signature decays like `(1−α)^{t−1}` (its grip fades as the level adapts), the
 trend signature ramps up (it compounds into the fitted path), a seasonal
