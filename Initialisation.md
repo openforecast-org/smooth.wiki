@@ -217,9 +217,14 @@ fixed linear amount:
 μ̂_t(v₀) = μ̂_t(0) + D_t·v₀
 ```
 
-where `D_t = ∂ŷ_t/∂v₀` (a row vector) is the **impact of the initial state on
-observation `t`** — how much `ŷ_t` moves per unit change in each initial. The
-term `D_t·v₀` is exactly the initial-induced bias in the estimate of `μ_t`.
+where `D_t = ∂ŷ_t/∂v₀` (a row vector, one entry per free initial) is the **linear
+map from the initial state to observation `t`'s fitted value** — it carries the
+initial state forward through the recursion and reads off how much of `ŷ_t` that
+initial is responsible for. Each entry says how strongly obs `t` "feels" one
+initial parameter; the product `D_t·v₀` is exactly the contribution of the
+initial state to the fitted value, i.e. the initial-induced bias in the estimate
+of `μ_t`. Observations early in the sample have large `D_t` (the initial still
+drives them); later ones have `D_t → 0` as the dynamics wash the initial out.
 
 So the residual after adjusting the initials by `v₀` is
 
@@ -258,12 +263,14 @@ update:       v_t = F·v_{t−1} + g·e_t  ⇒   S_t = F·S_{t−1} − g·D_t
                                            (since ∂e_t/∂v₀ = −D_t)
 ```
 
-starting from `S₀ = I` on the estimated initial cells (the *probe basis* — the
-0/1 map that says which state cells are free initials; level and trend span the
-whole head, each seasonal / ARIMA / xreg slot is its own column). Because `F`,
-`w`, `g` are fixed constants and every map is linear, `S_t` does not depend on
-the state *values* — one pass yields the whole design `D`, then one QR solves
-`v̂₀`.
+starting from `S₀ = P`, the **probe basis** — the (states × free-initials) `0/1`
+matrix `P = ∂v₀/∂(free initials)` that says which state cells each free initial
+controls (level and trend span the whole head, each seasonal / ARIMA / xreg slot
+is its own column). `P` is *not* the identity in general: it is rectangular
+(fewer free initials than state cells) and its level/trend columns carry several
+`1`s (one initial seeds every head column). Because `F`, `w`, `g` are fixed
+constants and every map is linear, `S_t` does not depend on the state *values* —
+one pass yields the whole design `D`, then one QR solves `v̂₀`.
 
 Each column of `D` is the **time-signature** of one initial parameter: the level
 signature decays like `(1−α)^{t−1}` (its grip fades as the level adapts), the
