@@ -201,6 +201,82 @@ recovered by a single solve rather than optimised as free parameters:
 The whole solve runs in the shared C++ core (`adamCore::gradientSolve`), so R
 and Python return identical initials and fitted values to machine precision.
 
+#### How it works — the affine solve
+
+Fix the smoothing parameters. There is a **true conditional mean**
+`μ_t = E[y_t | dynamics]` we would like to fit, but it depends on the true
+initial state `v₀`, which is unknown. From *any* chosen initial state the model
+produces a fitted value `ŷ_t` — an estimate `μ̂_t` of `μ_t` that is **biased by
+the wrong initial**.
+
+Because the additive single-source-of-error recursion is **linear in the initial
+state**, adjusting the initials by a vector `v₀` shifts every fitted value by a
+fixed linear amount:
+
+```
+μ̂_t(v₀) = μ̂_t(0) + D_t·v₀
+```
+
+where `D_t = ∂ŷ_t/∂v₀` (a row vector) is the **impact of the initial state on
+observation `t`** — how much `ŷ_t` moves per unit change in each initial. The
+term `D_t·v₀` is exactly the initial-induced bias in the estimate of `μ_t`.
+
+So the residual after adjusting the initials by `v₀` is
+
+```
+y_t − μ̂_t(v₀) = ( y_t − μ̂_t(0) ) − D_t·v₀ = e_t − D_t·v₀
+```
+
+where `e_t = y_t − μ̂_t(0)` is the residual at the **seed** initials (`v₀ = 0`).
+The residuals are therefore **affine in `v₀`**: after one forward pass gives
+`e_t` and `D_t`, the residual for *every* candidate `v₀` is known in closed form
+— no re-simulation. Writing `e = (e_t)` and stacking the rows `D_t` into a design
+matrix `D`, the seed residual decomposes as
+
+```
+e_t = ε_t + D_t·v₀*
+```
+
+— the true innovation `ε_t` plus the bias from the seed's initial-state error
+`v₀*`. Choosing `v₀` to minimise the in-sample SSE is then a plain linear least
+squares that regresses that bias out of the residuals:
+
+```
+v̂₀ = argmin_{v₀} Σ_t ( e_t − D_t·v₀ )²   ⇒   (DᵀD) v̂₀ = Dᵀe
+```
+
+What remains, `e_t − D_t·v̂₀ ≈ ε_t`, is the part no initial state can explain, so
+`μ̂_t(v̂₀)` is the best (least-squares) estimate of the true `μ_t` at these
+dynamics.
+
+**Getting `D_t`.** It is built in the *same* forward pass by propagating the
+state sensitivity `S_t = ∂v_t/∂v₀` through the linearised recursion:
+
+```
+measurement:  ŷ_t = w′·v_{t−1}        ⇒   D_t = w′·S_{t−1}
+update:       v_t = F·v_{t−1} + g·e_t  ⇒   S_t = F·S_{t−1} − g·D_t
+                                           (since ∂e_t/∂v₀ = −D_t)
+```
+
+starting from `S₀ = I` on the estimated initial cells (the *probe basis* — the
+0/1 map that says which state cells are free initials; level and trend span the
+whole head, each seasonal / ARIMA / xreg slot is its own column). Because `F`,
+`w`, `g` are fixed constants and every map is linear, `S_t` does not depend on
+the state *values* — one pass yields the whole design `D`, then one QR solves
+`v̂₀`.
+
+Each column of `D` is the **time-signature** of one initial parameter: the level
+signature decays like `(1−α)^{t−1}` (its grip fades as the level adapts), the
+trend signature ramps up (it compounds into the fitted path), a seasonal
+signature is periodic, and an xreg coefficient's signature is essentially the
+regressor series. The least squares projects the seed residuals onto these
+signatures and returns the initial adjustment that cancels the part they explain.
+
+For **multiplicative / mixed** models the residual is only *approximately* affine
+(the sensitivities depend on the state), so the same `D` is recomputed at each
+Gauss-Newton step (analytic Jacobian) and iterated to the minimum, with a
+Levenberg-Marquardt fallback.
+
 **Advantages**:
 - Reaches **optimal-quality** initials at roughly backcasting cost
 - Avoids a divergence `"backcasting"` can exhibit for seasonal *additive*
