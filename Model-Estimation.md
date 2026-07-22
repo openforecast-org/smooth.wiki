@@ -22,7 +22,7 @@ This page documents the estimation parameters shared across ADAM and related fun
 | `FI` (R only) | logical | `FALSE` | `TRUE`/`FALSE` | R `adam`, `om`, `omg`. Python computes the FD-Hessian inside `vcov()` automatically. |
 | `stepSize` (R) / `step_size` (Python) | numeric | `~1.22e-4` (= ε^(1/4)) | Positive float. | FI / vcov calculation. |
 | `nIterations` (R) / `n_iterations` (Python) | int | `2` | Positive int. | Backcasting refinement loops. |
-| `smoother` | string | `"global"` | `"global"`, `"lowess"`, `"ma"`, `"supsmu"` (R-only) | `adam` / `ADAM`, used by `msdecompose`. |
+| `smoother` | string | `"default"` | `"default"`, `"ma"`, `"lowess"`, `"global"`, `"supsmu"` (R-only) | `adam`/`ADAM`, `es`/`ES`, `om`/`OM`, `omg`/`OMG`, `oes`, `oesg`. A documented argument (no longer via `...`). `"default"` → `"ma"` for `initial="optimal"`, `"global"` otherwise. Used by `msdecompose`. |
 | NLopt options | R: `...`. Python: `nlopt_kwargs` dict. | Algorithm-specific. | See [NLopt Optimizer Parameters](#nlopt-optimizer-parameters) below. | All. |
 
 <a id="nlopt-optimizer-parameters"></a>
@@ -142,29 +142,32 @@ See [[Bounds]] for details on parameter boundaries and stability restrictions.
 
 ## Smoother Parameter
 
-The `smoother` parameter controls how `msdecompose` smooths the time series for initialisation. Available options:
+The `smoother` parameter controls how `msdecompose` obtains the initial states — the level and the trend, together with the initial seasonal indices (and the seasonal profiles for multiple-seasonal models). It is a documented argument of `adam`/`ADAM`, `es`/`ES`, `om`/`OM`, `omg`/`OMG` and (R-only) `oes`/`oesg`. Available options:
 
 | Value | R | Python | Description |
 |-------|---|--------|-------------|
-| `"global"` | Yes | Yes | Global mean (no smoothing) — **default** |
+| `"default"` | Yes | Yes | `"ma"` for `initial="optimal"`, `"global"` otherwise — **default** |
+| `"ma"` | Yes | Yes | Moving Average (the classical centred moving-average decomposition) |
 | `"lowess"` | Yes | Yes | LOcally WEighted Scatterplot Smoothing |
-| `"ma"` | Yes | Yes | Moving Average |
+| `"global"` | Yes | Yes | Global model fitted to the data |
 | `"supsmu"` | Yes | No | Friedman's SuperSmoother |
 
-**Note**: Starting from smooth for R v4.4.1 and Python v1.0.1, the default smoother has changed from `"lowess"` to `"global"`. This is needed to make the work of backcasting initialisation more efficient.
+**Note**: Starting from smooth for R v4.5.1 and Python v1.0.7, `smoother` is a documented argument (previously passed via `...`) and its default is `smoother="default"`, which resolves to `"ma"` for `initial="optimal"` and to `"global"` for every other initialisation method. Earlier versions used a fixed `"global"` default (which itself replaced the original `"lowess"` in R v4.4.1 / Python v1.0.1).
 
 ### R Usage
 
 ```r
-model <- adam(y, model="AAN")               # uses global by default
-model <- adam(y, model="AAN", smoother="lowess")
+model <- adam(y, model="AAN")                             # "default" -> "global" (backcasting)
+model <- adam(y, model="AAN", initial="optimal")         # "default" -> "ma"
+model <- adam(y, model="AAN", smoother="lowess")         # force lowess
 ```
 
 ### Python Usage
 
 ```python
-model = ADAM(model="AAN")                   # uses global by default
-model = ADAM(model="AAN", smoother="lowess")
+model = ADAM(model="AAN")                                # "default" -> "global" (backcasting)
+model = ADAM(model="AAN", initial="optimal")             # "default" -> "ma"
+model = ADAM(model="AAN", smoother="lowess")             # force lowess
 model.fit(y)
 ```
 

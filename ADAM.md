@@ -80,7 +80,7 @@ class ADAM:
         nlopt_kwargs: dict | None = None,
         reg_lambda: float | None = None,
         gnorm_shape: float | None = None,
-        smoother: Literal["lowess", "ma", "global"] = "global",
+        smoother: Literal["default", "ma", "lowess", "supsmu", "global"] = "default",
         ets: Literal["conventional", "adam"] = "conventional",
         **kwargs,
     ) -> None: ...
