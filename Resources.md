@@ -138,4 +138,4 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 - **OpenForecast Papers Archive**: https://openforecast.org/tag/papers/
 - **ADAM Online Book**: https://openforecast.org/adam/
 - **CRAN Documentation**: https://cran.r-project.org/web/packages/smooth/
-- **GitHub Repository**: https://github.com/config-i1/smooth
+- **GitHub Repository**: https://github.com/openforecast-org/smooth

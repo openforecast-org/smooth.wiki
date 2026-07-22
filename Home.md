@@ -20,13 +20,13 @@ The **smooth** package implements Single Source of Error (SSOE) state-space mode
 - [[R-Python-differences]] — numerical-parity status between the two implementations.
 - [[Installation]] — installation instructions.
 - [[Resources]] — academic references and DOIs.
-- [llms.txt](https://raw.githubusercontent.com/wiki/config-i1/smooth/llms.txt) — machine-readable index of every wiki page (markdown llms.txt spec, with full URLs).
+- [llms.txt](https://raw.githubusercontent.com/wiki/openforecast-org/smooth/llms.txt) — machine-readable index of every wiki page (markdown llms.txt spec, with full URLs).
 
 ## Quick Links
 
 - [CRAN Package](https://cran.r-project.org/package=smooth)
 - [PyPI Package](https://pypi.org/project/smooth/)
-- [GitHub Repository](https://github.com/config-i1/smooth)
+- [GitHub Repository](https://github.com/openforecast-org/smooth)
 - [ADAM Online Book](https://openforecast.org/adam/)
 
 ## Forecasting functions

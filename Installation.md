@@ -22,7 +22,7 @@ install.packages("smooth")
 
 ```r
 if (!require("remotes")) install.packages("remotes")
-remotes::install_github("config-i1/smooth")
+remotes::install_github("openforecast-org/smooth")
 ```
 
 ### Dependencies
@@ -104,7 +104,7 @@ pip install smooth
 > **Important**: This package includes C++ extensions that require compilation. You must have a C++ compiler, CMake, and Armadillo installed before running pip install. See [System Requirements](#system-requirements-python) below.
 
 ```bash
-pip install "git+https://github.com/config-i1/smooth.git@master#subdirectory=python"
+pip install "git+https://github.com/openforecast-org/smooth.git@master#subdirectory=python"
 ```
 
 ### Dependencies
