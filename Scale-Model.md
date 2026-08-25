@@ -2,229 +2,280 @@
 ---
 title: Scale Model (sm)
 slug: Scale-Model
-summary: `sm()` models the scale (variance) of the error term dynamically; R-only, see Roadmap.
-status: R-only
-applies_to: [adam]
-related: [ADAM, Roadmap]
+summary: `sm()` models the scale (variance) of the error term dynamically; available in both R and Python.
+status: stable
+applies_to: [r, python, adam]
+related: [ADAM, Likelihood-and-Information-Criteria, Residuals-and-Errors, Model-Information, Refitting-and-Reforecasting]
 ---
 -->
 # Scale Model (sm)
 
-The `sm()` function creates a model for the scale (variance) of the error term based on a fitted [[ADAM]] model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.
+`sm()` creates a model for the scale (variance) of the error term based on a fitted [[ADAM]] model. This allows modelling heteroscedasticity using ETS or ARIMA (with explanatory variables) structures for the scale parameter, similar to GARCH or GAMLSS approaches.
 
-> **Note**: The scale model currently only works with models estimated via maximum likelihood (`loss="likelihood"`).
+The scale model is a second ADAM, fitted to a transform of the location model's residuals and scored by the *location* model's log-likelihood, with the scale model's fitted values supplying the distribution's scale at each observation.
 
-> **Note**: This is not yet implemented in Python.
+> **Note**: The scale model only works with models estimated via maximum likelihood (`loss="likelihood"`).
+
+## Function signatures
+
+### R
+
+```r
+sm(object, model = "YYY", lags = NULL,
+   orders = list(ar = c(0), i = c(0), ma = c(0), select = FALSE),
+   constant = FALSE, formula = NULL,
+   regressors = c("use", "select", "adapt"), data = NULL,
+   persistence = NULL, phi = NULL,
+   initial = c("optimal", "backcasting"), arma = NULL,
+   ic = c("AICc", "AIC", "BIC", "BICc"),
+   bounds = c("usual", "admissible", "none"),
+   silent = TRUE, ...)
+```
+
+### Python
+
+```python
+def sm(
+    location,
+    model: str | None = None,
+    lags: list[int] | None = None,
+    orders: dict | None = None,
+    constant: bool | None = None,
+    regressors: str | None = None,
+    X=None,
+    **kwargs,
+): ...
+```
+
+Also available as a method: `model.sm(...)`, which is the usual way to call it.
+
+Only arguments passed explicitly are forwarded to `adam()`/`ADAM`. This mirrors R, where the matched call means `sm()`'s own signature defaults never reach `adam()` — so the scale model is fitted with `initial="backcasting"` (ADAM's default) unless told otherwise, despite `"optimal"` heading R's formal.
 
 ## Overview
 
-In many time series, the variance of errors changes over time (heteroscedasticity). The scale model extends ADAM by:
-- Modelling the scale parameter dynamically over time
-- Supporting ETS and ARIMA structures for scale dynamics
-- Allowing explanatory variables to affect variance
-- Enabling automatic model selection for the scale component
+In many time series the variance of errors changes over time. The scale model extends ADAM by:
 
-The function prepares the data and then calls `adam()` to fit the scale model.
+- modelling the scale parameter dynamically over time
+- supporting ETS and ARIMA structures for scale dynamics
+- allowing explanatory variables to affect the variance
+- enabling automatic model selection for the scale component
 
-## Mathematical Framework
+## Mathematical framework
 
 For a location model:
+
 ```
-y_t = μ_t + σ_t × ε_t
+y_t = mu_t + sigma_t * e_t
 ```
 
-The scale model estimates `σ_t` dynamically:
+the scale model estimates `sigma_t` dynamically:
+
 ```
-σ_t = f(states, regressors)
+sigma_t = f(states, regressors)
 ```
 
 where `f()` can follow ETS, ARIMA, or regression structures.
 
-## R Usage
+## `implant()` is not needed in Python
 
-### Basic Scale Model
+R needs a separate `implant()` verb because it cannot modify a fitted object in place — `sm()` returns a scale model, and `implant()` returns a *new* merged object. Python assigns instead:
 
-```r
-# Step 1: Fit location model
-locationModel <- adam(AirPassengers, "MMM", h=12, holdout=TRUE)
-
-# Step 2: Fit scale model
-scaleModel <- sm(locationModel, model="YYY")
-
-# Step 3: Examine results
-scaleModel
-```
-
-### With Explanatory Variables
+### R
 
 ```r
-# Fit location model with regressors
-data <- cbind(y, x1, x2)
-locationModel <- adam(data, "AAN", h=12, holdout=TRUE)
-
-# Scale model with regressor selection
-scaleModel <- sm(locationModel, model="NNN",
-                 formula=~x1+x2,
-                 regressors="select")
-```
-
-### Integrating Scale with Location Model
-
-```r
-# After fitting both models separately
-locationModel <- adam(AirPassengers, "MMM", lags=12)
-scaleModel <- sm(locationModel, model="YYY")
-
-# Merge them
+scaleModel <- sm(locationModel)
 mergedModel <- implant(locationModel, scaleModel)
-
-# New output in comparison with just location model
-mergedModel
-
-# Access scale information
-mergedModel$scale
-extractScale(mergedModel)
 ```
+
+### Python
+
+```python
+scale_model = location.sm()
+location.scale_model = scale_model
+```
+
+The assignment does everything `implant()` does: it validates that what is being attached really is a scale model, and switches the location model's log-likelihood and parameter count over to it. Setting `location.scale_model = None` detaches it again, which R has no equivalent for.
+
+`sm()` still returns the scale model rather than attaching it, so the two-step control R gives you is preserved — inspect the scale model first, adopt it only if you want it.
+
+## At a glance
+
+| Operation | R | Python |
+|-----------|---|--------|
+| Fit a scale model | `sm(model)` | `model.sm()` |
+| Attach it | `implant(location, scale)` | `location.scale_model = scale` |
+| Detach it | — | `location.scale_model = None` |
+| Is one attached? | `is.scale(model$scale)` | `model.scale_model is not None` |
+| The scale, per observation | `extractScale(model)` | `model.extract_scale()` |
+| The implied standard deviation | `extractSigma(model)` | `model.extract_sigma()` |
+| Where the scale lives | `model$scale` holds either a number or a model | `model.scale` stays a float; the model lives in `model.scale_model` |
+| Explanatory variables | `formula=` with `data=` | `X=` |
+
+R overloads a single `$scale` slot to hold either a number or a model and tells them apart with `is.scale()`. Python keeps `scale` a float and gives the model its own attribute, so the return type never changes underfoot. See [[R-Python-differences]].
 
 ## Parameters
 
-> **R-only.** `sm()` is not yet ported to Python — see [[Roadmap]]. All parameters below are R-side only.
+| Parameter | Type | Default | Description | R | Python |
+|-----------|------|---------|-------------|---|--------|
+| `object` / `location` | `adam` / `ADAM` | — | Fitted location model. | Yes | Yes |
+| `model` | character / `str` | `"YYY"` | ETS model for the scale (`"NNN"` for no dynamics). | Yes | Yes |
+| `lags` | numeric vector / `list[int]` | location model's | Lags for seasonal scale components. | Yes | Yes |
+| `orders` | list / `dict` | no ARIMA | ARIMA orders for the scale. | Yes | Yes |
+| `constant` | logical / `bool` | `FALSE` | Include a constant. | Yes | Yes |
+| `regressors` | character / `str` | `"use"` | `"use"`, `"select"`, `"adapt"`. | Yes | Yes |
+| `formula` / `X` | formula / array | none | Explanatory variables for the scale. | `formula=` | `X=` |
+| `initial` | character / `str` | `"backcasting"` | Initialisation method. See [[Initialisation]]. | Yes | Yes |
+| `ic` | character / `str` | `"AICc"` | Information criterion. | Yes | Yes |
+| `bounds` | character / `str` | `"usual"` | Parameter bounds. See [[Bounds]]. | Yes | Yes |
+| `persistence`, `phi`, `arma` | numeric | `NULL` | Fixed parameters. | Yes | via `**kwargs` |
+| `silent` | logical | `TRUE` | Suppress output. | Yes | `verbose=` |
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `object` | `adam` | — | Fitted ADAM model. |
-| `model` | character | `"YYY"` | ETS model for scale (`"NNN"` for no dynamics). |
-| `lags` | numeric vector | `NULL` | Lags for seasonal scale components. |
-| `orders` | list | `NULL` | ARIMA orders for scale. |
-| `formula` | formula | `NULL` | Formula for explanatory variables. |
-| `regressors` | character | `"use"` | How to handle regressors: `"use"`, `"select"`, `"adapt"`. |
-| `persistence` | numeric vector | `NULL` | Fixed smoothing parameters. |
-| `phi` | numeric | `NULL` | Fixed damping parameter. |
-| `initial` | character | `"backcasting"` | Initialisation method. |
-| `ic` | character | `"AICc"` | Information criterion. |
-| `bounds` | character | `"usual"` | Parameter bounds. |
-| `silent` | logical | `TRUE` | Suppress output. |
+## Supported distributions
+
+`sm()` errors rather than silently mis-scoring an unsupported distribution.
+
+| Distribution | Supported | Scale response fitted |
+|--------------|-----------|-----------------------|
+| `dnorm` | Yes | `e^2` |
+| `dlaplace` | Yes | `abs(e)` |
+| `ds` | Yes | `0.5 * abs(e)^0.5` |
+| `dgnorm` | Yes | `(beta * abs(e)^beta)^(1/beta)` |
+| `dlnorm` | Yes | `log(e)^2` |
+| `dgamma` | Yes | `(e - 1)^2` |
+| `dinvgauss` | Yes | `(e - 1)^2 / e` |
+| `dalaplace`, `dlogis`, `dt`, log-variants | No | R's loss function has no branch for them either |
+
+For `dgamma`, `dinvgauss` and the log-domain distributions `e` is the ratio `y / fitted`, which is what `residuals()` returns for those — see [[Residuals-and-Errors]].
 
 ## Output
 
-The `sm()` function returns an object of class "adam" with additional scale-specific components:
+`sm()` returns a fitted model of the same class as the location model, with these additions:
 
-| Element | Type (R) | Description |
-|---------|----------|-------------|
-| `model` | character | Scale model specification |
-| `scale` | numeric vector | Estimated scale values over time |
-| `fitted` | numeric vector | Fitted scale values |
-| `forecast` | numeric vector | Scale forecasts |
-| `states` | matrix | Scale states |
-| `persistence` | numeric vector | Scale smoothing parameters |
-| `logLik` | numeric | Log-likelihood |
+| Element | R | Python | Description |
+|---------|---|--------|-------------|
+| Model name | `$model` | `.model_name` | Scale model specification |
+| Fitted scale | `fitted()` | `.fitted` | Fitted scale values, in the space they were fitted in |
+| Standardised residuals | `residuals()` | `.residuals` | Location model's residuals, rescaled to the unit distribution |
+| Scale forecast | `$forecast` | `.predict(h=...)` | Scale forecasts |
+| States | `$states` | `.states` | Scale states |
+| Log-likelihood | `logLik()` | `.loglik` | The location model's likelihood at the fitted scale |
 
-## Examples
+`extractScale()` / `extract_scale()` is not the same as the scale model's fitted values: `sm()` fits squared residuals for `dnorm`, so the scale is their square root.
 
-### Example 1: Automatic Scale Model Selection
+## Effect on the location model
+
+Once attached, the scale model changes:
+
+- **Log-likelihood** — becomes the scale model's, which is the location model's likelihood evaluated at the time-varying scale.
+- **Parameter count** — gains the scale model's parameters and loses the single constant scale they replace. Information criteria account for this automatically, so `AICc` before and after is directly comparable. See [[Likelihood-and-Information-Criteria]].
+- **Prediction intervals** — widen and narrow with the estimated scale instead of being flat. This applies to the analytical, simulated and reforecast paths alike; see [[Refitting-and-Reforecasting]].
+
+## Usage
+
+### R
 
 ```r
-# Fit location model
+# 1. Fit the location model
 locationModel <- adam(AirPassengers, "MMM", lags=12, h=12, holdout=TRUE)
 
-# Automatic selection among multiplicative ETS for scale
+# 2. Fit the scale model
 scaleModel <- sm(locationModel, model="YYY")
-scaleModel
 
-# View scale estimates
-plot(scaleModel$scale, type="l", main="Estimated Scale Over Time")
+# 3. Merge them
+mergedModel <- implant(locationModel, scaleModel)
+
+# 4. Forecast with the time-varying scale
+forecast(mergedModel, h=24, interval="prediction")
+
+extractScale(mergedModel)
 ```
 
-### Example 2: Scale Model with Regressors
+### Python
+
+```python
+from smooth import ADAM
+
+# 1. Fit the location model
+location = ADAM(model="MMM", lags=[1, 12], h=12, holdout=True)
+location.fit(y)
+
+# 2. Fit the scale model
+scale_model = location.sm(model="YYY")
+
+# 3. Attach it — no implant() needed
+location.scale_model = scale_model
+
+# 4. Forecast with the time-varying scale
+location.predict(h=24, interval="prediction")
+
+location.extract_scale()
+```
+
+### With explanatory variables
+
+#### R
 
 ```r
-# Prepare data with explanatory variables
-library(datasets)
-data <- cbind(Seatbelts[,"DriversKilled"],
-              Seatbelts[,c("law","PetrolPrice")])
-colnames(data)[1] <- "drivers"
-
-# Fit location model
-locationModel <- adam(data, "AAN", h=12, holdout=TRUE)
-
-# Scale model with regressor selection
 scaleModel <- sm(locationModel, model="NNN",
                  formula=drivers~law+PetrolPrice,
                  regressors="select")
-scaleModel
 ```
 
-### Example 3: Complete Workflow
+#### Python
+
+```python
+scale_model = location.sm(model="NNN", X=X, regressors="select")
+```
+
+### ARIMA scale model
+
+#### R
 
 ```r
-# 1. Fit location model
-locationModel <- adam(AirPassengers, "MMM", lags=12)
-summary(locationModel)
-
-# 2. Check for heteroscedasticity
-plot(locationModel, which=8)  # Squared residuals vs Fitted
-
-# 3. Fit scale model
-scaleModel <- sm(locationModel, model="MNM", lags=12)
-
-# 4. Merge models
-fullModel <- implant(locationModel, scaleModel)
-
-# 5. Generate forecasts with scale
-fullModelForecast <- forecast(fullModel, h=24, interval="prediction")
-plot(fullModelForecast)
+scaleModel <- sm(locationModel, model="NNN", orders=list(ar=1, i=0, ma=1))
 ```
 
-### Example 4: ARIMA Scale Model
+#### Python
 
-```r
-# Location model
-locationModel <- adam(BJsales, "AAN", h=12, holdout=TRUE)
-
-# ARIMA(1,0,1) for scale
-scaleModel <- sm(locationModel, model="NNN",
-                 orders=list(ar=1, i=0, ma=1))
-scaleModel
+```python
+scale_model = location.sm(model="NNN", orders={"ar": 1, "i": 0, "ma": 1})
 ```
 
-## Model Selection Guidelines
+## Model selection guidelines
 
-### When to Use Scale Models
+### When to use a scale model
 
 - Residual variance appears to change over time
-- Squared residuals show patterns (check `plot(model, which=8)`)
-- ACF of squared residuals shows significant autocorrelation (check `plot(model, which=9)`)
+- Squared residuals show patterns
+- ACF of squared residuals shows significant autocorrelation
 - You need prediction intervals that adapt to changing variance
 
-### Choosing Scale Model Type
+### Choosing the scale model type
 
-| Pattern | Recommended Model |
+| Pattern | Recommended model |
 |---------|-------------------|
 | Constant variance | No scale model needed |
 | Slowly changing variance | `model="MNN"` |
 | Seasonal variance | `model="MNM"` |
 | Variance depends on level | `model="YYY"` (automatic selection) |
-| Variance depends on covariates | `model="NNN"` with `formula` |
+| Variance depends on covariates | `model="NNN"` with regressors |
 
 ## Comparison with GARCH
 
-| Feature | sm() | Traditional GARCH |
-|---------|------|-------------------|
+| Feature | `sm()` | Traditional GARCH |
+|---------|--------|-------------------|
 | Framework | State space (ETS/ARIMA) | ARMA for variance |
 | Seasonality | Native support | Requires extensions |
 | Regressors | Supported | Limited |
 | Forecasting | Integrated with location | Separate |
 | Interpretation | Smoothing parameters | ARCH/GARCH coefficients |
 
-## Important Notes
+## Important notes
 
-1. **Likelihood estimation required**: Scale models only work when `loss="likelihood"` was used for the location model.
-
-2. **Estimation order**: Always fit the location model first, then the scale model.
-
-3. **Model complexity**: Adding a scale model increases the number of estimated parameters. Use information criteria to check if it improves the model.
-
-4. **Multiplicative errors**: Scale models are particularly useful for multiplicative error models where variance is proportional to level.
+1. **Likelihood estimation required**: the location model must have been fitted with `loss="likelihood"`.
+2. **Estimation order**: fit the location model first, then the scale model.
+3. **Model complexity**: a scale model adds parameters. Compare information criteria to check that it earns them.
+4. **Multiplicative errors**: scale models are particularly useful for multiplicative error models, where variance is proportional to level.
 
 ## References
 
@@ -233,7 +284,9 @@ scaleModel
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Refitting-and-Reforecasting]] - Uncertainty analysis
-- [[Model-Information]] - Extracting model components
-- [[Likelihood-and-Information-Criteria]] - Model comparison
+- [[ADAM]] — Main ADAM function
+- [[Likelihood-and-Information-Criteria]] — How attaching a scale model changes the ICs
+- [[Residuals-and-Errors]] — What `residuals()` returns per distribution
+- [[Refitting-and-Reforecasting]] — Uncertainty analysis with a time-varying scale
+- [[Model-Information]] — Extracting model components
+- [[R-Python-differences]] — Numerical parity status

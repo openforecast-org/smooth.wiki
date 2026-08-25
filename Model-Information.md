@@ -19,7 +19,9 @@ This page documents methods for extracting dimensional and scale information fro
 | `nobs()` | Number of observations | `nobs(model)` | `model.nobs` |
 | `nparam()` | Parameter counts | `nparam(model)` | `model.nparam` |
 | `sigma()` | Residual standard deviation | `sigma(model)` | `model.sigma` |
-| `extractScale()` | Scale parameter(s) — only meaningful with [[Scale-Model]]. | `extractScale(model)` | — (see [[Roadmap]]) |
+| `extractScale()` | Scale parameter(s) — a vector when a [[Scale-Model]] is attached, a scalar otherwise. | `extractScale(model)` | `model.extract_scale()` |
+| `extractSigma()` | Standard deviation implied by that scale. | `extractSigma(model)` | `model.extract_sigma()` |
+| `is.scale()` | Whether a scale model is attached. | `is.scale(model$scale)` | `model.scale_model is not None` |
 
 For model type methods (`modelType()`, `modelName()`, `errorType()`), see [[Model-Specification]].
 

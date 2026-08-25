@@ -29,7 +29,6 @@ For the runtime-numerical comparison between R and Python on already-implemented
 |---|---|---|---|---|
 | Generalised Univariate Model | `gum()`, `auto.gum()` | — | Planned | Whole function. See [[GUM]]. |
 | State Space ARIMA | `ssarima()`, `auto.ssarima()` | — | Planned | Whole function. See [[SSARIMA]]. The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
-| Scale model | `sm()`, `implant()` | — | Planned | Heteroscedasticity modelling for ADAM. See [[Scale-Model]]. |
 
 ## Simulation functions
 
@@ -57,8 +56,8 @@ These extractor methods exist on R model objects but are not yet on Python `ADAM
 | `pAIC()` / `pBIC()` | Yes | Planned | Point information criteria. |
 | `accuracy()` | Yes | Planned | Forecast accuracy measures. |
 | `pls()` | Yes | Planned | Prediction-likelihood score. |
-| `extractScale()` | Yes | Planned | Only meaningful once `sm()` is in. |
-| `implant()` | Yes | Planned | Merges location and scale models — needs `sm()`. |
+| `extractScale()` | Yes | Yes | `model.extract_scale()`. See [[Scale-Model]]. |
+| `implant()` | Yes | Not needed | Python assigns instead: `location.scale_model = scale`. See [[Scale-Model]]. |
 | `xtable()` | Yes | Not planned | LaTeX table output; R-only. |
 
 ## Parameter coverage

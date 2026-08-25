@@ -118,7 +118,7 @@ model <- es(y, model="ZXZ", h=12)
 | [[Model-Information]] | `nobs`, `nparam`, `sigma`, `modelType`, `modelName`, `orders`, `lags` |
 | [[Visualisation-and-Output]] | `print`, `summary`, `plot`, `xtable` |
 | [[Refitting-and-Reforecasting]] | `reapply`, `reforecast` |
-| [[Scale-Model]] | `sm` — R-only ([[Roadmap]]) |
+| [[Scale-Model]] | `sm` (R) / `.sm()` (Python); `implant` is R-only — Python assigns to `.scale_model` |
 | [[Simulation-Functions]] | `sim.*` (R) / `sim_*` (Python) family and the `.simulate()` method on fitted models |
 
 ## Functionality matrix
@@ -146,7 +146,7 @@ model <- es(y, model="ZXZ", h=12)
 | Outlier detection (use all) | [[AutoADAM]], [[ADAM]] |
 | Outlier detection (stepwise) | [[AutoADAM]], [[ADAM]] |
 | Occurrence model (intermittent demand) | [[OM]] |
-| Scale model (heteroscedasticity) | [[Scale-Model]] — R-only |
+| Scale model (heteroscedasticity) | [[Scale-Model]] |
 | Diagnostic plots | [[Visualisation-and-Output]] |
 | Multi-step forecast errors | [[Residuals-and-Errors]] |
 

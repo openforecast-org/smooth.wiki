@@ -54,5 +54,5 @@ in Python but missing features compared to R.
 - [Model-Information](https://github.com/openforecast-org/smooth/wiki/Model-Information) — `nobs()`, `nparam()`, `sigma()`, `modelType()`, `modelName()`, `orders()`, `lags()`.
 - [Visualisation-and-Output](https://github.com/openforecast-org/smooth/wiki/Visualisation-and-Output) — `print()`, `summary()`, `plot()`, `xtable()` (R-only).
 - [Refitting-and-Reforecasting](https://github.com/openforecast-org/smooth/wiki/Refitting-and-Reforecasting) — `reapply()`, `reforecast()`.
-- [Scale-Model](https://github.com/openforecast-org/smooth/wiki/Scale-Model) — `sm()`. R-only. Models the scale (variance) of the error term dynamically.
+- [Scale-Model](https://github.com/openforecast-org/smooth/wiki/Scale-Model) — `sm()` / `.sm()`. R and Python. Models the scale (variance) of the error term dynamically; `implant()` is R-only, Python assigns to `.scale_model`.
 - [Simulation-Functions](https://github.com/openforecast-org/smooth/wiki/Simulation-Functions) — `sim.*` (R) / `sim_*` (Python) family plus the `.simulate()` method on fitted models.

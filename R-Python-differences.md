@@ -85,7 +85,17 @@ The shared C++ core and the matching call sites:
    shape as optimal; both R (`R/adam.R` near the `initialTypeFI` block)
    and Python treat them identically when computing the Hessian.
 
-8. **Shared C++ OLS for `msdecompose`** — `src/headers/olsCore.h`
+8. **Scale model ([[Scale-Model]])**. `sm()` agrees with R across the
+   seven distributions it supports: the fitted scale to 2e-13, the
+   analytical prediction-interval bounds to 6e-13 and the simulator's
+   per-horizon scale to 7e-15. Python has no `implant()` — assigning
+   `location.scale_model = scale` does the same job, since Python can
+   modify a fitted object in place and R cannot. R stores either a
+   number or a model in one `$scale` slot and disambiguates with
+   `is.scale()`; Python keeps `scale` a float and puts the model in
+   `scale_model`, so the return type is stable.
+
+9. **Shared C++ OLS for `msdecompose`** — `src/headers/olsCore.h`
    exposes `olsCore(X, y, tol)` (pivoted QR with a LINPACK-`dqrls`-
    style scale-invariant rank cutoff: a column is dropped when
    `|R(i,i)| / ‖X.col(P(i))‖ < tol`, default `1e-7`). It is the
