@@ -35,6 +35,8 @@ sm(object, model = "YYY", lags = NULL,
 ### Python
 
 ```python
+from smooth import sm
+
 def sm(
     location,
     model: str | None = None,
@@ -47,7 +49,7 @@ def sm(
 ): ...
 ```
 
-Also available as a method: `model.sm(...)`, which is the usual way to call it.
+Also available as a method: `model.sm(...)`, which is the usual way to call it. The two are the same function — `sm(model, ...)` mirrors R's call form.
 
 Only arguments passed explicitly are forwarded to `adam()`/`ADAM`. This mirrors R, where the matched call means `sm()`'s own signature defaults never reach `adam()` — so the scale model is fitted with `initial="backcasting"` (ADAM's default) unless told otherwise, despite `"optimal"` heading R's formal.
 
