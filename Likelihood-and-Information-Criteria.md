@@ -2,7 +2,7 @@
 ---
 title: Likelihood, Information Criteria et al.
 slug: Likelihood-and-Information-Criteria
-summary: Log-likelihood, AIC, BIC, AICc, BICc, accuracy measures, prediction-likelihood score.
+summary: Log-likelihood, point log-likelihoods, AIC, BIC, AICc, BICc, accuracy measures, prediction-likelihood score.
 status: stable
 applies_to: [all]
 related: [ADAM, AutoADAM, Model-Estimation]
@@ -12,7 +12,7 @@ related: [ADAM, AutoADAM, Model-Estimation]
 
 This page documents methods for evaluating model fit, comparing models, and assessing forecast accuracy in smooth models.
 
-> **Note**: In Python, `loglik`, `aic`, `aicc`, `bic`, and `bicc` are available as properties. Other methods (pointLik, pAIC, pBIC, accuracy) are not yet implemented.
+> **Note**: In Python, `loglik`, `aic`, `aicc`, `bic`, and `bicc` are available as properties, and `pointLik()` as the `point_lik()` method. `pAIC()`, `pBIC()` and `accuracy()` are not yet implemented — see [[Roadmap]].
 
 ## Likelihood Functions
 
@@ -63,7 +63,7 @@ Returns a vector of point log-likelihoods for each in-sample observation. Useful
 
 Read the paper about this: [DOI 10.1080/01605682.2026.2620516](https://doi.org/10.1080/01605682.2026.2620516) or [on github](https://github.com/trnnick/working_papers/blob/fd1973624e97fc755a9c2401f05c78b056780e34/Kourentzes_2026_Incorporating%20risk%20preferences%20in%20forecast%20selectionk.pdf).
 
-> **Python**: Not yet implemented.
+Available in both languages: R's `pointLik()` and Python's `point_lik()` method, on `ADAM`, `ES`, `MSARIMA`, `SMA`, `OM` and `OMG`. `CES` does not have it.
 
 #### R Usage
 
@@ -85,6 +85,30 @@ which.min(pll)  # Worst fitting observation
 # Plot
 plot(pll, type="h", main="Point Log-Likelihoods")
 abline(h=0, col="red")
+```
+
+#### Python Usage
+
+```python
+import numpy as np
+from smooth import ADAM
+
+model = ADAM(model="MMM", lags=[1, 12]).fit(y)
+
+# Point log-likelihoods — a NumPy array, one value per in-sample observation
+pll = model.point_lik()
+
+# Sum equals total log-likelihood
+np.sum(pll)      # -525.894876722066
+model.loglik     # -525.894876722066
+
+# Identify problematic observations
+int(np.argmin(pll))   # worst-fitting observation
+
+# Plot
+import matplotlib.pyplot as plt
+plt.stem(pll)
+plt.axhline(0, color="red")
 ```
 
 #### Use Cases

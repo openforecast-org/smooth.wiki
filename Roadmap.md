@@ -48,11 +48,11 @@ See [[Simulation-Functions]] for the R-side documentation and notes on how the P
 
 ## Methods missing in Python
 
-These extractor methods exist on R model objects but are not yet on Python `ADAM` / `ES` / `CES` / etc.
+Extractor methods that exist on R model objects, and where the Python `ADAM` / `ES` / `CES` / etc. equivalents stand.
 
 | Method | R | Status | Notes |
 |---|---|---|---|
-| `pointLik()` | Yes | Planned | Point log-likelihoods per observation. |
+| `pointLik()` | Yes | Yes | `model.point_lik()`, on `ADAM`, `ES`, `MSARIMA`, `SMA`, `OM`, `OMG`. Not on `CES`. See [[Likelihood-and-Information-Criteria]]. |
 | `pAIC()` / `pBIC()` | Yes | Planned | Point information criteria. |
 | `accuracy()` | Yes | Planned | Forecast accuracy measures. |
 | `pls()` | Yes | Planned | Prediction-likelihood score. |
