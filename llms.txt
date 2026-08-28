@@ -16,7 +16,7 @@ in Python but missing features compared to R.
 - [Home](https://github.com/openforecast-org/smooth/wiki/Home): wiki landing page with the function index, parameter index, and R↔Python parity matrix.
 - [Glossary](https://github.com/openforecast-org/smooth/wiki/Glossary): disambiguation of overloaded terms (`ar` vs `ar_order` vs `AR` vs `"ar"`, ETS letter codes, state-component names).
 - [Roadmap](https://github.com/openforecast-org/smooth/wiki/Roadmap): functionality that exists in R smooth but is not yet in the Python port.
-- [R-Python-differences](https://github.com/openforecast-org/smooth/wiki/R-Python-differences): numerical-parity status between the R and Python implementations.
+- [R-Python-differences](https://github.com/openforecast-org/smooth/wiki/R-Python-differences): current numerical and behavioural differences between R smooth and the Python port, with runnable scripts that reproduce every measurement.
 - [Installation](https://github.com/openforecast-org/smooth/wiki/Installation): install instructions for R (CRAN) and Python (PyPI), plus build-from-source notes.
 - [Resources](https://github.com/openforecast-org/smooth/wiki/Resources): academic references and DOIs.
 
