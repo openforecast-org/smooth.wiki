@@ -112,6 +112,12 @@ distribution is `dgamma`; the ARIMA, `es`, `ces` and `sma` rows default to
 CES — is bit-identical in its level, trend, seasonal indices, states and fitted
 values.
 
+`multicov()` is bit-identical too, for both `type="analytical"` and
+`type="empirical"` and for every error type. A multiplicative-error ETS on a
+log or positive distribution has no usable closed form for the off-diagonal, so
+both languages return the per-horizon variances on the diagonal there — the
+same thing their prediction intervals use — and the full matrix otherwise.
+
 ### Across 5315 competition series
 
 `python/tests/notebooks/run_parity_sweep.R` and `run_parity_sweep.py` fit every
@@ -248,37 +254,7 @@ body; Python takes the callable itself.
 
 See [[Simulation-Functions]] for the full family.
 
-### 2.3 `multicov(type="analytical")` on multiplicative errors
-
-```r
-round(multicov(adam(y, "MNN", lags = c(1, 12)), h = 4, type = "analytical"), 6)
-#>          h1       h2       h3       h4
-#> h1 0.011811 0.011811 0.011811 0.011811
-#> h2 0.011811 0.023622 0.023622 0.023622
-#> h3 0.011811 0.023622 0.035433 0.035433
-#> h4 0.011811 0.023622 0.035433 0.047243
-```
-
-```python
-np.round(ADAM(model="MNN", lags=[1, 12]).fit(y).multicov(h=4, type="analytical"), 6)
-#>           h1        h2        h3        h4
-#> h1  0.011811  0.000000  0.000000  0.000000
-#> h2  0.000000  0.023761  0.000000  0.000000
-#> h3  0.000000  0.000000  0.035853  0.000000
-#> h4  0.000000  0.000000  0.000000  0.048087
-```
-
-For a multiplicative error Python deliberately returns only the diagonal, built
-from the per-horizon variance, on the grounds that the log/positive
-distributions have no meaningful off-diagonal in that space; R returns the full
-matrix. The diagonals themselves also part company, by up to 1.8 % at `h4`.
-
-Additive-error models agree exactly, off-diagonals included — `ANN`, `AAN` and
-`ANA` on this series reproduce R's matrix bit for bit in all sixteen cells.
-`type="empirical"` calls the same `ferrors` backend on both sides and is
-bit-identical for every error type, `MNN` and `MAM` included.
-
-### 2.4 Finite-difference covariance
+### 2.3 Finite-difference covariance
 
 `vcov()` defaults to `type="opg"` on both sides. On the `MAM` /
 `initial="optimal"` fit above:
@@ -307,28 +283,6 @@ reproduces `solve(vcov(m, type = "hessian"))` to 2.7e-11.
 `type="opg"` and `type="hessian"` are different estimators and agree only
 asymptotically; comparing one against the other across languages will show
 differences of tens of percent that mean nothing.
-
-### 2.5 Distributions Python does not implement
-
-Python's `ADAM` accepts `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`,
-`dinvgauss` and `dgamma`. R accepts those plus `dalaplace`, `dllaplace`, `dls`
-and `dlgnorm`. Anything outside the Python list is currently replaced by the
-model's default distribution without an error, so
-
-```python
-ADAM(model="MAM", lags=[1, 12], distribution="dalaplace").fit(y).distribution_
-#> 'dgamma'
-```
-
-returns a `dgamma` fit. Check `model.distribution_` after fitting if the
-distribution matters.
-
-### 2.6 Functions that are not ported
-
-`ssarima()`, `auto.ssarima()`, `gum()` and `auto.gum()` are R-only. `implant()`
-has no Python counterpart because assigning `location.scale_model = scale` does
-the same job — R needs a verb only because it cannot mutate a fitted object in
-place. See [[Roadmap]] and [[Scale-Model]].
 
 ## 3. The parity test suite
 
@@ -359,8 +313,7 @@ Tolerances the suite enforces:
 | OM / OMG / backcasting-ADAM `vcov`, S.E., confidence bounds | 1e-4 | 1e-6 |
 | ADAM `optimal` / `two-stage` `vcov` and S.E. at the same `B` | 1e-3 | 1e-6 |
 | ADAM `optimal` / `two-stage` confidence bounds, each side fitting | 2e-2 | 1e-2 |
-| `multicov(type="empirical")`, all error types | 1e-10 | 1e-12 |
-| `multicov(type="analytical")` — additive-error ADAM and OM only; §2.3 is not covered | 1e-10 | 1e-12 |
+| `multicov(type="analytical")` and `multicov(type="empirical")` | 1e-10 | 1e-12 |
 | `sim_*` and `OMG.simulate` via a supplied error vector | — | 1e-9 … 1e-10 |
 | `coefbootstrap` | structural only (stochastic) | — |
 
