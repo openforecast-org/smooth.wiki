@@ -2,7 +2,7 @@
 ---
 title: Roadmap
 slug: Roadmap
-summary: Items that exist in R smooth but are not yet available in the Python port. Tracked here so the reference pages stay focused on what is implemented.
+summary: Items that exist in R smooth but are not yet available in the Python port, plus the few that are planned for both languages. Tracked here so the reference pages stay focused on what is implemented.
 status: stable
 applies_to: [python]
 related: [Home, R-Python-differences]
@@ -11,7 +11,7 @@ related: [Home, R-Python-differences]
 
 # Roadmap
 
-This page tracks functionality that exists in the R `smooth` package but is **not yet implemented in the Python port**, plus methods that are partially implemented. It exists so the per-function reference pages can stay focused on what currently works rather than carrying `TBA` markers throughout.
+This page tracks functionality that exists in the R `smooth` package but is **not yet implemented in the Python port**, methods that are partially implemented, and the handful of items still to be built in **both** languages. It exists so the per-function reference pages can stay focused on what currently works rather than carrying `TBA` markers throughout.
 
 Status legend:
 
@@ -29,6 +29,15 @@ For the runtime-numerical comparison between R and Python on already-implemented
 |---|---|---|---|---|
 | Generalised Univariate Model | `gum()`, `auto.gum()` | — | Planned | Whole function. See [[GUM]]. |
 | State Space ARIMA | `ssarima()`, `auto.ssarima()` | — | Planned | Whole function. See [[SSARIMA]]. The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
+
+## Not implemented in either language
+
+Planned work that is missing on both sides, so it does not belong in the
+per-function tables.
+
+| Item | R | Python | Status | Notes |
+|---|---|---|---|---|
+| Analytical multi-step estimators — `aMSEh`, `aTMSE`, `aGTMSE`, `aMSCE`, `aGPL` | Accepted, not computed | Rejected | Planned (both) | Closed-form counterparts of the simulated multi-step losses `MSEh` / `TMSE` / `GTMSE` / `MSCE` / `GPL`: the multi-step error covariance would come from the state-space matrices instead of the `ferrors()` error matrix, which removes the `T − h` sample loss and the simulation cost. R currently accepts the five names and its cost function returns a constant `0` for them, so a fit under one of them is meaningless; Python raises. See [[Loss-Functions]]. |
 
 ## Simulation functions
 

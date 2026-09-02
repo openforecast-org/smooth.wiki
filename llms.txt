@@ -15,7 +15,7 @@ in Python but missing features compared to R.
 
 - [Home](https://github.com/openforecast-org/smooth/wiki/Home): wiki landing page with the function index, parameter index, and R↔Python parity matrix.
 - [Glossary](https://github.com/openforecast-org/smooth/wiki/Glossary): disambiguation of overloaded terms (`ar` vs `ar_order` vs `AR` vs `"ar"`, ETS letter codes, state-component names).
-- [Roadmap](https://github.com/openforecast-org/smooth/wiki/Roadmap): functionality that exists in R smooth but is not yet in the Python port.
+- [Roadmap](https://github.com/openforecast-org/smooth/wiki/Roadmap): functionality that exists in R smooth but is not yet in the Python port, plus items still to be built in both languages.
 - [R-Python-differences](https://github.com/openforecast-org/smooth/wiki/R-Python-differences): current numerical and behavioural differences between R smooth and the Python port, with runnable scripts that reproduce every measurement.
 - [Installation](https://github.com/openforecast-org/smooth/wiki/Installation): install instructions for R (CRAN) and Python (PyPI), plus build-from-source notes.
 - [Resources](https://github.com/openforecast-org/smooth/wiki/Resources): academic references and DOIs.
@@ -38,7 +38,7 @@ in Python but missing features compared to R.
 
 - [Model-Specification](https://github.com/openforecast-org/smooth/wiki/Model-Specification) — the `model` parameter, ETS letter codes, automatic-selection codes (`ZZZ`/`ZXZ`/`XXX`/`YYY`/`FFF`/`PPP`/`SSS`/`CCC`), model-type extractors.
 - [Orders-and-Lags](https://github.com/openforecast-org/smooth/wiki/Orders-and-Lags) — `orders`, `lags`, and the Python scalar trio `ar_order` / `i_order` / `ma_order` for ARIMA components and seasonal periods.
-- [Loss-Functions](https://github.com/openforecast-org/smooth/wiki/Loss-Functions) — the `loss` parameter: likelihood, MSE, MAE, HAM, GTMSE, LASSO, RIDGE, custom callables, and multi-step variants.
+- [Loss-Functions](https://github.com/openforecast-org/smooth/wiki/Loss-Functions) — the `loss` parameter: likelihood, MSE/MAE/HAM, the twelve multi-step estimators, GPL (Generalised Predictive Likelihood), LASSO/RIDGE and custom callables, with the R/Python differences.
 - [Bounds](https://github.com/openforecast-org/smooth/wiki/Bounds) — the `bounds` parameter: `"usual"`, `"admissible"`, `"none"`, and stability conditions on smoothing parameters.
 - [Initialisation](https://github.com/openforecast-org/smooth/wiki/Initialisation) — the `initial` parameter: backcasting, optimal, two-stage, complete, or user-provided initial states.
 - [Persistence](https://github.com/openforecast-org/smooth/wiki/Persistence) — smoothing parameters alpha / beta / gamma / delta and the damping `phi`.

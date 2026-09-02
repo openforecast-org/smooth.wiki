@@ -2,228 +2,310 @@
 ---
 title: Loss Functions
 slug: Loss-Functions
-summary: The `loss` parameter: likelihood, MSE, MAE, GTMSE, HAM, LASSO, RIDGE, and custom callables.
+summary: The `loss` parameter — likelihood, MSE/MAE/HAM, the twelve multi-step estimators, GPL, LASSO/RIDGE and custom callables, in R and Python.
 status: stable
-applies_to: [adam, es, om]
-related: [ADAM, Model-Estimation]
+applies_to: [r, python, adam, es, ces, msarima, om]
+related: [ADAM, Model-Estimation, Likelihood-and-Information-Criteria, Explanatory-Variables]
 ---
 -->
 # Loss Functions
 
-This page documents the `loss` parameter used across smooth functions for model estimation.
+`loss` selects the cost function the optimiser minimises. This page lists every
+value both implementations accept, what each one computes, and where the two
+languages part company.
 
 ## At a glance
 
-| Field | Value |
-|---|---|
-| Argument name | `loss` |
-| Type | string, or user-supplied callable `(actual, fitted, B) -> scalar` |
-| Valid strings (R / Python ADAM) | `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"`, `"MSEh"`, `"TMSE"`, `"GTMSE"`, `"MSCE"`, `"GPL"` plus absolute / half-moment analogues (`"MAEh"`, `"HAMh"`, `"TMAE"`, `"THAM"`, `"GTMAE"`, `"GTHAM"`, `"MACE"`, `"CHAM"`) |
-| Valid strings ([[OM]] / OMG) | Single-step subset only: `"likelihood"`, `"MSE"`, `"MAE"`, `"HAM"`, `"LASSO"`, `"RIDGE"` + custom callable |
-| Default | `"likelihood"` |
-| Companion arguments | R: `lambda` (LASSO/RIDGE weight), `h` (horizon for multi-step). Python: `reg_lambda` / `lambda_param` (LASSO/RIDGE), `loss_horizon` or `h` |
-| Applies to | R: `adam`, `auto.adam`, `es`, `ces`, `msarima`, `ssarima`, `gum`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
+| Field | R | Python |
+|---|---|---|
+| Argument | `loss` | `loss` |
+| Type | character, or a function `(actual, fitted, B)` | `str`, or a callable `(actual, fitted, B)` |
+| Default | `"likelihood"` | `"likelihood"` |
+| Regularisation weight | `lambda` | `lambda_param`, or `**{"lambda": …}`. `OM` / `OMG` use `reg_lambda` |
+| Multi-step horizon | `h` | `h` |
+| Unknown value | error from `match.arg()` | `ValueError` |
 
-## The `loss` Parameter
+## Which losses each function accepts
 
-The `loss` parameter specifies the loss (or cost) function minimized during model estimation.
+| Loss | `adam` / `es` / `msarima` and their `auto.*` | `ces` / `auto.ces` | `om` / `omg` |
+|---|---|---|---|
+| `likelihood`, `MSE`, `MAE`, `HAM` | R ✓ · Python ✓ | R ✓ · Python ✓ | R ✓ · Python ✓ |
+| `LASSO`, `RIDGE` | R ✓ · Python ✓ | R ✗ · Python ✗ | R ✓ · Python ✓ |
+| `MSEh`, `TMSE`, `GTMSE`, `MSCE`, `GPL` | R ✓ · Python ✓ | R ✓ · Python ✓ | ✗ |
+| `MAEh`, `TMAE`, `GTMAE`, `MACE` | R ✓ · Python ✓ | ✗ | ✗ |
+| `HAMh`, `THAM`, `GTHAM`, `CHAM` | R ✓ · Python ✓ | ✗ | ✗ |
+| custom callable | R ✓ · Python ✓ | ✗ | R ✓ · Python ✓ |
 
-### Basic Usage
+`sma()` / `SMA` have no `loss` argument. `ssarima()` and `gum()` take the same
+nine as `ces()` and are R-only — see [[Roadmap]].
+
+R's *formals* advertise fewer values than R accepts. `adam()` lists eleven and
+`es()` / `msarima()` list nine, but all of them resolve `loss` through the same
+`match.arg()` over the full set, so `es(y, loss="CHAM")` and
+`msarima(y, loss="LASSO")` both work.
+
+The analytical multi-step estimators (`aMSEh`, `aTMSE`, `aGTMSE`, `aMSCE`,
+`aGPL`) are not implemented in either language — see [[Roadmap]].
+
+## Single-step losses
+
+With `e_t` the one-step error, `T` the number of in-sample observations, `B` the
+estimated parameter vector and `d` the mean of the explanatory variables:
+
+| Loss | Formula | Notes |
+|---|---|---|
+| `"likelihood"` | depends on `distribution` | Default. The only loss under which model selection, combination and Fisher information are valid. |
+| `"MSE"` | `Σ e² / T` | Minimised by the mean. |
+| `"MAE"` | `Σ \|e\| / T` | Minimised by the median; robust to outliers. |
+| `"HAM"` | `Σ √\|e\| / T` | Half Absolute Moment. Minimised by the mode; very robust. |
+| `"LASSO"` | `(1−λ)·√(Σ(e/d)²/T) + λ·Σ\|B\|` | L1 shrinkage of the parameter vector. |
+| `"RIDGE"` | `(1−λ)·√(Σ(e/d)²/T) + λ·√(Σ B²)` | L2 shrinkage. |
+
+For a multiplicative error the first term becomes `(1−λ)·√(Σ log(1+e)²/T)` in
+both languages.
+
+### R
 
 ```r
-# R: Maximum likelihood estimation (default)
-model <- adam(y, model="AAA", lags=12, loss="likelihood")
+library(smooth)
+y <- as.numeric(AirPassengers)
 
-# R: Mean Squared Error
-model <- adam(y, model="AAA", lags=12, loss="MSE")
+adam(y, "AAN", lags = 1, loss = "likelihood")
+adam(y, "AAN", lags = 1, loss = "MAE")
 ```
+
+### Python
 
 ```python
-# Python: Maximum likelihood (default)
-model = ADAM(model="AAA", lags=12, loss="likelihood")
+import numpy as np
+from smooth import ADAM
 
-# Python: Mean Squared Error
-model = ADAM(model="AAA", lags=12, loss="MSE")
+ADAM(model="AAN", lags=[1], loss="likelihood").fit(y)
+ADAM(model="AAN", lags=[1], loss="MAE").fit(y)
 ```
 
-## Available Loss Functions
+## Multi-step losses
 
-### Standard Loss Functions
+These optimise against forecast errors over a horizon rather than one-step
+errors. `E` is the `(T−h) × h` matrix of multi-step errors, `e_{t,j}` its
+entries; every denominator is `T−h`.
 
-| Loss | Full Name | Description | Formula |
-|------|-----------|-------------|---------|
-| `"likelihood"` | Maximum Likelihood | Default. Uses the distribution specified in `distribution` parameter | Depends on distribution |
-| `"MSE"` | Mean Squared Error | Minimizes average squared errors | `mean((y - fitted)^2)` |
-| `"MAE"` | Mean Absolute Error | Minimizes average absolute errors, robust to outliers | `mean(abs(y - fitted))` |
-| `"HAM"` | Half Absolute Moment | Focuses on small errors, super robust to outliers | `mean(sqrt(abs(y - fitted)))` |
+| Squared | Absolute | Half | Reduction | Formula (squared column) |
+|---|---|---|---|---|
+| `"MSEh"` | `"MAEh"` | `"HAMh"` | horizon `h` only | `Σ_t e²_{t,h} / (T−h)` |
+| `"TMSE"` | `"TMAE"` | `"THAM"` | trace: sum over horizons | `Σ_j Σ_t e²_{t,j} / (T−h)` |
+| `"GTMSE"` | `"GTMAE"` | `"GTHAM"` | geometric trace | `Σ_j log(Σ_t e²_{t,j} / (T−h))` |
+| `"MSCE"` | `"MACE"` | `"CHAM"` | cumulative over horizons | `Σ_t (Σ_j e_{t,j})² / (T−h)` |
 
-### Regularization Loss Functions
+The absolute column replaces `e²` with `|e|`, the half column with `√|e|`.
 
-| Loss | Description | Use Case |
-|------|-------------|----------|
-| `"LASSO"` | L1 regularization | Shrink parameters toward zero, variable selection |
-| `"RIDGE"` | L2 regularization | Shrink parameters, prevent overfitting |
+`"GPL"` — **Generalised Predictive Likelihood** — is the thirteenth, and the only
+one that uses the covariance between horizons rather than a per-horizon
+reduction:
 
-See Pritularga et al. (2023) under [References](#references) for what LASSO/RIDGE mean in a dynamic-model context.
+```
+GPL = log det( Eᵀ E / (T − h) )
+```
 
-When using LASSO/RIDGE, the `lambda` parameter controls regularization strength and can be passed via `...`:
+`h` must be set, and must be positive. R raises *"The horizon "h" needs to be
+specified and be positive in order for the multistep loss to work"*; Python
+currently surfaces a `TypeError` from the C++ `ferrors()` call instead.
+
+### R
 
 ```r
-model <- adam(y, model="AAA", lags=12, loss="LASSO", lambda=0.1)
+adam(y, "AAN", lags = 1, loss = "GPL", h = 3)
+adam(y, "AAN", lags = 1, loss = "GTMSE", h = 12)
 ```
+
+### Python
 
 ```python
-model = ADAM(model="AAA", lags=12, loss="LASSO", lambda_param=0.1)
+ADAM(model="AAN", lags=[1], loss="GPL", h=3).fit(y)
+ADAM(model="AAN", lags=[1], loss="GTMSE", h=12).fit(y)
 ```
 
-lambda parameter is restricted with (0, 1) region, defining whether to give more weight to MSE or to the parameter shrinkage (closer to 1 => higher shrinkage).
+## Regularisation
 
-### Multi-step Loss Functions
+`lambda` lies in `[0, 1]` and splits the objective between fit and shrinkage —
+`0` is unregularised, `1` is pure penalty. Variables are not normalised before
+estimation; the parameters are divided by the mean values of the explanatory
+variables instead.
 
-Multi-step loss functions optimize the model based on forecast errors at horizon `h`, not just one-step-ahead errors. The `h` parameter must be specified.
+The argument has a different name on each side, and on `ADAM` it is not the one
+the name suggests: `reg_lambda` exists in the signature but is not read by the
+cost function, so passing it leaves the penalty weight unset and the fit returns
+`inf`. Use `lambda_param` (or `**{"lambda": …}`). `OM` and `OMG` do use
+`reg_lambda`.
 
-| Loss | Full Name | Description |
-|------|-----------|-------------|
-| `"MSEh"` | h-step MSE | Only uses h-steps ahead forecast error |
-| `"TMSE"` | Trace MSE | Sum of MSE for horizons 1 to h |
-| `"GTMSE"` | Geometric Trace MSE | Geometric mean of MSE across horizons |
-| `"MSCE"` | Mean Squared Cumulative Error | MSE of cumulative forecasts |
+### R
 
 ```r
-# R: Optimize for 12-step ahead forecasts
-model <- adam(y, model="AAA", lags=12, loss="GTMSE", h=12)
+adam(y, "AAN", lags = 1, loss = "LASSO", lambda = 0.3)
+om(y, model = "MNN", occurrence = "odds-ratio", loss = "RIDGE", lambda = 0.3)
 ```
+
+### Python
 
 ```python
-# Python: Multi-step optimization
-model = ADAM(model="AAA", lags=12, loss="GTMSE", h=12)
+ADAM(model="AAN", lags=[1], loss="LASSO", lambda_param=0.3).fit(y)
+OM(model="MNN", occurrence="odds-ratio", loss="RIDGE", reg_lambda=0.3).fit(y)
 ```
 
-### Absolute and Half Analogues
+## Custom losses
 
-For completeness, absolute and half-moment versions of multi-step losses exist:
+A callable taking `actual`, `fitted` and `B` — the full estimated parameter
+vector — and returning a scalar.
 
-| Squared | Absolute | Half |
-|---------|----------|------|
-| `MSEh` | `MAEh` | `HAMh` |
-| `TMSE` | `TMAE` | `THAM` |
-| `GTMSE` | `GTMAE` | `GTHAM` |
-| `MSCE` | `MACE` | `CHAM` |
-
-## Custom Loss Functions
-
-You can provide your own loss function. It must accept three parameters:
-- `actual`: Vector of actual values
-- `fitted`: Vector of fitted values
-- `B`: Vector of all estimated parameters
-
-### R Example
+### R
 
 ```r
-# Custom loss: Mean Absolute Percentage Error
 customLoss <- function(actual, fitted, B) {
     return(mean(abs((actual - fitted) / actual)))
 }
 
-model <- adam(y, model="AAA", lags=12, loss=customLoss)
+adam(y, "AAN", lags = 1, loss = customLoss)
 ```
 
-### Python Example
+### Python
 
 ```python
-import numpy as np
-
-# Custom loss: Mean Absolute Percentage Error
 def custom_loss(actual, fitted, B):
     return np.mean(np.abs((actual - fitted) / actual))
 
-model = ADAM(model="AAA", lags=12, loss=custom_loss)
+ADAM(model="AAN", lags=[1], loss=custom_loss).fit(y)
 ```
 
-The same `(actual, fitted, B) → scalar` callable interface is accepted
-by [[OM]] / [[OM#omg-general-occurrence-model|OMG]] / `om()` / `omg()`. In an occurrence model
-context, `actual` is the binary 0/1 indicator and `fitted` is the
-predicted probability `p_t ∈ (0, 1)`.
+The same signature is accepted by `om()` / `omg()` and `OM` / `OMG`, where
+`actual` is the binary 0/1 indicator and `fitted` the predicted probability
+`p_t ∈ (0, 1)`.
 
-## Loss functions for OM and OMG
+## Losses for OM and OMG
 
-R `om()` and `omg()` plus Python `OM` and `OMG` accept the same single-
-step menu as ADAM **minus the multi-step losses** (which are meaningless
-for a binary Bernoulli target):
+Occurrence models take the single-step menu only — multi-step losses are
+meaningless for a binary target.
 
-| Loss            | OM / OMG | Description                                                                 |
-|-----------------|----------|-----------------------------------------------------------------------------|
-| `"likelihood"`  | ✓        | Bernoulli log-likelihood on the predicted probability (default)             |
-| `"MSE"`         | ✓        | Mean squared `(ot - p_t)`                                                   |
-| `"MAE"`         | ✓        | Mean absolute `(ot - p_t)`                                                  |
-| `"HAM"`         | ✓        | Mean √absolute `(ot - p_t)`                                                 |
-| `"LASSO"`       | ✓        | `(1 - λ) · sqrt(mean(errors²)) + λ · sum(\|B\|)` — L1 on the parameter vector |
-| `"RIDGE"`       | ✓        | `(1 - λ) · sqrt(mean(errors²)) + λ · sqrt(sum(B²))` — L2 on the parameter vector |
-| custom callable | ✓        | User function `(actual, fitted, B) → scalar`                                |
-| multistep (`MSEh`/`TMSE`/`GTMSE`/`MSCE`/`GPL`) | ✗ | Not supported — single-step only            |
+| Loss | Meaning on the probability scale |
+|---|---|
+| `"likelihood"` | Bernoulli log-likelihood of the predicted probability (default) |
+| `"MSE"` / `"MAE"` / `"HAM"` | The corresponding reduction of `o_t − p_t` |
+| `"LASSO"` / `"RIDGE"` | Same penalty as `adam()`, acting on the full parameter vector |
+| custom callable | `(actual, fitted, B) → scalar` |
 
-For LASSO/RIDGE pass `lambda` (R) / `reg_lambda` (Python) to control the
-penalty weight (`0 → unregularised`, `1 → pure penalty`). The penalty
-mirrors `adam()` exactly: it acts on the full parameter vector `B`. For
-**OMG**, `B` is the joint vector `concat(B_A, B_B)` so the penalty is
-shared across both sub-models.
+For **OMG** the penalty acts on the joint vector `concat(B_A, B_B)`, so it is
+shared across both sub-models. The C++ `omfitGeneral` state-space step always
+runs first, producing the combined probability `p = p_A / (p_A + p_B)`; the loss
+then decides what scalar reaches the optimiser. `"likelihood"` is the joint
+Bernoulli, the others use the residual `o_t − p_combined`.
 
 ```r
-# R
-om(y, model="MNN", occurrence="odds-ratio", loss="LASSO", lambda=0.3)
-omg(y, modelA="ANN", modelB="ANN", loss="RIDGE", lambda=0.3)
-omg(y, modelA="ANN", modelB="ANN",
-    loss=function(actual, fitted, B) sum(abs(actual - fitted)^3))
+om(y, model = "MNN", occurrence = "odds-ratio", loss = "LASSO", lambda = 0.3)
+omg(y, modelA = "ANN", modelB = "ANN",
+    loss = function(actual, fitted, B) sum(abs(actual - fitted)^3))
 ```
 
 ```python
-# Python
 OM(model="MNN", occurrence="odds-ratio", loss="LASSO", reg_lambda=0.3).fit(y)
-OMG(model_a="ANN", model_b="ANN", loss="RIDGE", reg_lambda=0.3).fit(y)
 OMG(model_a="ANN", model_b="ANN",
     loss=lambda actual, fitted, B: np.sum(np.abs(actual - fitted) ** 3)).fit(y)
 ```
 
-For the **OMG joint-likelihood path**, the C++ `omfitGeneral`
-state-space step always runs first (producing the combined probability
-`p = p_A / (p_A + p_B)`); the chosen loss then decides what scalar to
-hand to the optimiser. `"likelihood"` is the joint Bernoulli; the
-others use the probability-scale residual `ot - p_combined`.
+## What the loss implies for the likelihood
 
-## Important Notes
+When `loss != "likelihood"` the log-likelihood and the information criteria are
+still reported, computed from the distribution each loss corresponds to. R's
+mapping, applied when `distribution="default"`:
 
-1. **Model selection**: Model selection and combination work properly only for `loss="likelihood"`. Other loss functions may produce suboptimal model selection.
+| Loss | Assumed distribution |
+|---|---|
+| `"likelihood"` | `dnorm` (additive error) / `dgamma` (multiplicative) |
+| `"MAE"`, `"MAEh"`, `"TMAE"`, `"GTMAE"`, `"MACE"` | `dlaplace` |
+| `"HAM"`, `"HAMh"`, `"THAM"`, `"GTHAM"`, `"CHAM"` | `ds` |
+| everything else | `dnorm` |
 
-2. **Information criteria**: When `loss!="likelihood"`, the log-likelihood and information criteria (AIC, BIC) are calculated based on the connection between losses and distributions (if one exists). e.g. in case of `loss="MAE"`, distribution is assumed to be Laplace. Only works for ADAM.
+Every absolute-error loss maps to the Laplace distribution and every
+half-moment loss to the S distribution, whatever the reduction over horizons.
+Both languages report the same value in `m$distribution` / `model.distribution_`.
 
-3. **Multi-step loss**: Always specify `h` when using multi-step loss functions.
+## R / Python parity
 
-4. **LASSO/RIDGE normalization**: Variables are not normalized prior to estimation, but parameters are divided by the mean values of explanatory variables.
+Measured on R 4.6.1 / smooth 4.5.1 against CPython 3.14.4 / smooth 1.0.8,
+fitting `ETS(AAN)` to `AirPassengers` with `lags = 1`, `h = 3` and
+`lambda = 0.3`, once per loss:
 
-5. **Parameter uncertainty**: Fisher Information can only be calculated in case of `loss="likelihood"`. In all the other case, when using `summary()`, `vcov()`, `confint()`, `reapply()` or `reforecast()`, use `bootstrap=TRUE`. *(Bootstrap inference is **R-only**; the Python `vcov()`/`confint()`/`summary()` are Fisher-Information based and do not accept a `bootstrap` argument.)*
+| Quantity | Result |
+|---|---|
+| `coef` | bit-identical for all 19 losses |
+| `logLik` | bit-identical for all 19 losses |
+| Assumed distribution | identical for all 19 losses |
+| Loss value | bit-identical for 17; `LASSO` and `RIDGE` differ by 1 ulp (1.1e-16) |
 
-## When to Use Each Loss
+The `LASSO` / `RIDGE` ulp is a grouping difference in the same formula: R writes
+`sqrt(sum(x^2)/T)`, Python `np.linalg.norm(x)/sqrt(T)`.
 
-| Loss | Best For |
-|------|----------|
+```r
+losses <- c("likelihood","MSE","MAE","HAM","LASSO","RIDGE",
+            "MSEh","MAEh","HAMh","TMSE","TMAE","THAM",
+            "GTMSE","GTMAE","GTHAM","MSCE","MACE","CHAM","GPL")
+for (l in losses) {
+    m <- adam(y, "AAN", lags = 1, loss = l, h = 3, lambda = 0.3, silent = TRUE)
+    cat(sprintf("%-11s %.17g\n", l, m$lossValue))
+}
+```
+
+```python
+losses = ["likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE",
+          "MSEh", "MAEh", "HAMh", "TMSE", "TMAE", "THAM",
+          "GTMSE", "GTMAE", "GTHAM", "MSCE", "MACE", "CHAM", "GPL"]
+for loss in losses:
+    kwargs = {"lambda_param": 0.3} if loss in ("LASSO", "RIDGE") else {}
+    m = ADAM(model="AAN", lags=[1], loss=loss, h=3, **kwargs).fit(y)
+    print(f"{loss:<11} {m.loss_value:.17g}")
+```
+
+## Notes and gotchas
+
+1. **Model selection and combination are only valid under `loss="likelihood"`.**
+   Other losses give the selector information criteria that are not comparable
+   in the way it assumes.
+2. **Fisher information requires `loss="likelihood"`.** For anything else, R's
+   `summary()`, `vcov()`, `confint()`, `reapply()` and `reforecast()` need
+   `bootstrap=TRUE`. Bootstrap inference is R-only; Python's `vcov()` /
+   `confint()` / `summary()` are Fisher-Information based and take no
+   `bootstrap` argument.
+3. **An unrecognised loss name is an error in both languages.** R stops in
+   `match.arg()`; Python raises `ValueError` listing the accepted values. The
+   accepted set is per function, so `CES(loss="LASSO")` and
+   `CES(loss="MAEh")` are rejected on both sides even though `ADAM` takes them.
+4. **Multi-step losses need `h`.** See the error messages above.
+5. **LASSO/RIDGE do not normalise the data.** Parameters are divided by the mean
+   values of the explanatory variables instead.
+
+## When to use each
+
+| Loss | Best for |
+|---|---|
 | `"likelihood"` | General use, model selection, prediction intervals |
-| `"MSE"` | Minimizing squared errors, produces mean forecasts |
-| `"MAE"` | Robust estimation, minimised by median |
-| `"HAM"` | Super robust estimation |
-| `"GTMSE"` | Optimizing multi-horizon forecasts |
-| `"LASSO"` | Alternative to multistep losses, better controlled |
-| Custom | Domain-specific loss functions |
+| `"MSE"` | Squared-error accuracy; produces mean forecasts |
+| `"MAE"` | Robust estimation; minimised by the median |
+| `"HAM"` | Very robust estimation; minimised by the mode |
+| `"TMSE"` / `"GTMSE"` | Multi-horizon accuracy across the whole trace |
+| `"MSCE"` | Cumulative-total accuracy over the horizon, e.g. inventory |
+| `"GPL"` | Multi-horizon accuracy accounting for correlation between horizons |
+| `"LASSO"` / `"RIDGE"` | Shrinkage; a better-controlled alternative to multi-step losses |
+| custom | Domain-specific objectives |
 
 <a id="references"></a>
 ## References
 
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/
     - Loss functions: [Chapter 11](https://openforecast.org/adam/ADAMETSEstimation.html).
-- Svetunkov, I., Kourentzes, N., Killick, R., (2023). *Multi-step Estimators and Shrinkage Effect in Time Series Models*. Computational Statistics. [DOI: 10.1007/s00180-023-01377-x](https://doi.org/10.1007/s00180-023-01377-x).
-- Pritularga, K., Svetunkov, I., Kourentzes, N. (2023). *Shrinkage Estimator for Exponential Smoothing Models*. International Journal of Forecasting, 39, NA. [DOI: 10.1016/j.ijforecast.2022.07.005](https://doi.org/10.1016/j.ijforecast.2022.07.005).
+- Svetunkov, I., Kourentzes, N., Killick, R. (2023). *Multi-step Estimators and Shrinkage Effect in Time Series Models*. Computational Statistics. [DOI: 10.1007/s00180-023-01377-x](https://doi.org/10.1007/s00180-023-01377-x).
+- Pritularga, K., Svetunkov, I., Kourentzes, N. (2023). *Shrinkage Estimator for Exponential Smoothing Models*. International Journal of Forecasting, 39. [DOI: 10.1016/j.ijforecast.2022.07.005](https://doi.org/10.1016/j.ijforecast.2022.07.005).
 
 ## See Also
 
-- [[ADAM]] - Main ADAM function
-- [[Likelihood-and-Information-Criteria]] - Information criteria for model selection
-- [[Explanatory-Variables]] - Using regressors with regularization
+- [[ADAM]] — main ADAM function
+- [[Model-Estimation]] — optimiser, information criterion, Fisher information
+- [[Likelihood-and-Information-Criteria]] — how the criteria are computed
+- [[Explanatory-Variables]] — regressors, which LASSO and RIDGE shrink
