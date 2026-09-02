@@ -248,44 +248,7 @@ body; Python takes the callable itself.
 
 See [[Simulation-Functions]] for the full family.
 
-### 2.3 `confint()` on multiplicative seasonal states
-
-```r
-m <- adam(y, "MAM", lags = c(1, 12), initial = "optimal")
-round(confint(m)[6:9, ], 6)
-#>                S.E.     2.5%    97.5%
-#> seasonal_1 0.077757 0.860404 1.069453
-#> seasonal_2 0.051711 0.915179 1.124228
-#> seasonal_3 0.046639 1.028126 1.237176
-#> seasonal_4 0.052234 0.981496 1.190545
-```
-
-```python
-m = ADAM(model="MAM", lags=[1, 12], initial="optimal").fit(y)
-m.confint().iloc[5:9].round(6)
-#>                 S.E.      2.5%     97.5%
-#> seasonal_1  0.077757  0.762030  1.069453
-#> seasonal_2  0.051711  0.868347  1.072791
-#> seasonal_3  0.046639  0.991330  1.175722
-#> seasonal_4  0.052234  0.933628  1.140141
-```
-
-The standard errors match to 3e-10 and the coefficients are bit-identical, but
-the bounds differ by up to 0.098. The R side applies the positivity restriction
-on multiplicative seasonal initials with a scalar `max()` rather than an
-elementwise one (`R/adam.R`, the seasonality block of `confint.adam`), so the
-whole vector of corrections collapses to two numbers and every seasonal row
-receives the same offsets: `−t·min(S.E.)` below and `+t·max(S.E.)` above. Every
-R seasonal interval on this fit is therefore 0.209049 wide regardless of its own
-standard error. Python applies the restriction per element, so each row keeps
-`coef ± t·S.E.`.
-
-The five non-seasonal rows (`alpha`, `beta`, `gamma`, `level`, `trend`) agree to
-3e-10 absolute on both bounds. An additive-seasonal fit is unaffected — the
-restriction only applies to multiplicative seasonality — and `adam(y, "AAA",
-lags = c(1, 12), initial = "optimal")` agrees on every row to 5e-10 relative.
-
-### 2.4 `multicov(type="analytical")` on multiplicative errors
+### 2.3 `multicov(type="analytical")` on multiplicative errors
 
 ```r
 round(multicov(adam(y, "MNN", lags = c(1, 12)), h = 4, type = "analytical"), 6)
@@ -315,7 +278,7 @@ Additive-error models agree exactly, off-diagonals included — `ANN`, `AAN` and
 `type="empirical"` calls the same `ferrors` backend on both sides and is
 bit-identical for every error type, `MNN` and `MAM` included.
 
-### 2.5 Finite-difference covariance
+### 2.4 Finite-difference covariance
 
 `vcov()` defaults to `type="opg"` on both sides. On the `MAM` /
 `initial="optimal"` fit above:
@@ -326,7 +289,14 @@ bit-identical for every error type, `MNN` and `MAM` included.
 | `vcov(type="opg")` | 1.2e-6 |
 | `vcov(type="hessian")` | 9.3e-5 |
 | `sqrt(abs(diag(vcov())))` — the reported S.E. | 2.9e-10 |
+| `confint()` — S.E. and both bounds | 4.4e-10 |
 | `pointLik()` / `point_lik()` | 9.1e-14 |
+
+`confint()` agrees on every row, seasonal states included, across `MAM`,
+`MAdM`, `MMM` and `AAA`. It reaches the same finite-difference floor as the
+standard errors it is built from, because both languages truncate the
+multiplicative initial-state bounds the same way — elementwise, one floor per
+state.
 
 Both covariance types are computed by the shared `src/headers/hessianCore.h`
 with the same relative step `hᵢ = ε^(1/4)·max(|xᵢ|, 1)`, so what is left is the
@@ -338,7 +308,7 @@ reproduces `solve(vcov(m, type = "hessian"))` to 2.7e-11.
 asymptotically; comparing one against the other across languages will show
 differences of tens of percent that mean nothing.
 
-### 2.6 Distributions Python does not implement
+### 2.5 Distributions Python does not implement
 
 Python's `ADAM` accepts `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`,
 `dinvgauss` and `dgamma`. R accepts those plus `dalaplace`, `dllaplace`, `dls`
@@ -353,7 +323,7 @@ ADAM(model="MAM", lags=[1, 12], distribution="dalaplace").fit(y).distribution_
 returns a `dgamma` fit. Check `model.distribution_` after fitting if the
 distribution matters.
 
-### 2.7 Functions that are not ported
+### 2.6 Functions that are not ported
 
 `ssarima()`, `auto.ssarima()`, `gum()` and `auto.gum()` are R-only. `implant()`
 has no Python counterpart because assigning `location.scale_model = scale` does
@@ -390,7 +360,7 @@ Tolerances the suite enforces:
 | ADAM `optimal` / `two-stage` `vcov` and S.E. at the same `B` | 1e-3 | 1e-6 |
 | ADAM `optimal` / `two-stage` confidence bounds, each side fitting | 2e-2 | 1e-2 |
 | `multicov(type="empirical")`, all error types | 1e-10 | 1e-12 |
-| `multicov(type="analytical")` — additive-error ADAM and OM only; §2.4 is not covered | 1e-10 | 1e-12 |
+| `multicov(type="analytical")` — additive-error ADAM and OM only; §2.3 is not covered | 1e-10 | 1e-12 |
 | `sim_*` and `OMG.simulate` via a supplied error vector | — | 1e-9 … 1e-10 |
 | `coefbootstrap` | structural only (stochastic) | — |
 
