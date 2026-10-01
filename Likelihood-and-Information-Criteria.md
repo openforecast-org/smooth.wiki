@@ -52,7 +52,7 @@ ll = model.loglik
 
 **R**: Returns an object of class "logLik" containing:
 - The log-likelihood value
-- Degrees of freedom (number of estimated parameters)
+- Degrees of freedom: the number of estimated parameters, `nparam()` — what it counts is in [[Model-Information#the-number-of-parameters]]
 - Number of observations
 
 **Python**: Returns a float with the log-likelihood value.

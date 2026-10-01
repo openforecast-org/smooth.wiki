@@ -195,7 +195,7 @@ The `sma()` function internally uses `adam()` with `model="NNN"` and AR coeffici
 
 | Element | Type (R) | Type (Python) | Description |
 |---------|----------|---------------|-------------|
-| `s2` | numeric | `float` | Residual variance, adjusted for degrees of freedom (`model.sigma ** 2`) |
+| `scale` | numeric | `float` | Scale of the error, σ² (maximum likelihood, `model.scale`); the de-biased standard deviation is `sigma(model)` / `model.sigma`. See [[Model-Information]] |
 | `logLik` | numeric | `float` | Log-likelihood value (`model.loglik`) |
 | `lossValue` | numeric | `float` | Cost function value (`model.loss_value`) |
 | `loss` | character | `str` | Type of loss function used (`model.loss_`) |

@@ -67,16 +67,16 @@ In many time series the variance of errors changes over time. The scale model ex
 For a location model:
 
 ```
-y_t = mu_t + sigma_t * e_t
+y_t = mu_t + epsilon_t,   epsilon_t ~ distribution(0, scale_t)
 ```
 
-the scale model estimates `sigma_t` dynamically:
+the scale model estimates the scale dynamically:
 
 ```
-sigma_t = f(states, regressors)
+scale_t = f(states, regressors)
 ```
 
-where `f()` can follow ETS, ARIMA, or regression structures.
+where `f()` can follow ETS, ARIMA, or regression structures. The scale is the distribution's parameter as in the ADAM monograph ([Chapter 17](https://openforecast.org/adam/ADAMscaleModelFormulation.html)): `sigma_t^2` for `dnorm` (so the model is fitted to the squared residuals), `s_t` for `dlaplace`, `ds`, `dgnorm` and so on — the same quantity as the constant scale of the location model, see [[Model-Information#the-scale]].
 
 ## `implant()` is not needed in Python
 
@@ -145,7 +145,8 @@ R overloads a single `$scale` slot to hold either a number or a model and tells 
 | `dlnorm` | Yes | `log(e)^2` |
 | `dgamma` | Yes | `(e - 1)^2` |
 | `dinvgauss` | Yes | `(e - 1)^2 / e` |
-| `dalaplace`, `dlogis`, `dt`, log-variants | No | R's loss function has no branch for them either |
+| `dalaplace` | R only | `e * (alpha - (e <= 0))` |
+| `dlogis`, `dt`, log-variants | No | R's loss function has no branch for them either |
 
 For `dgamma`, `dinvgauss` and the log-domain distributions `e` is the ratio `y / fitted`, which is what `residuals()` returns for those — see [[Residuals-and-Errors]].
 
@@ -156,13 +157,15 @@ For `dgamma`, `dinvgauss` and the log-domain distributions `e` is the ratio `y /
 | Element | R | Python | Description |
 |---------|---|--------|-------------|
 | Model name | `$model` | `.model_name` | Scale model specification |
-| Fitted scale | `fitted()` | `.fitted` | Fitted scale values, in the space they were fitted in |
+| Fitted scale | `fitted()` | `.fitted` | Fitted scale values: σ²ₜ for `dnorm`, sₜ for `dlaplace` etc. |
 | Standardised residuals | `residuals()` | `.residuals` | Location model's residuals, rescaled to the unit distribution |
 | Scale forecast | `$forecast` | `.predict(h=...)` | Scale forecasts |
 | States | `$states` | `.states` | Scale states |
 | Log-likelihood | `logLik()` | `.loglik` | The location model's likelihood at the fitted scale |
 
-`extractScale()` / `extract_scale()` is not the same as the scale model's fitted values: `sm()` fits squared residuals for `dnorm`, so the scale is their square root.
+`extractScale()` / `extract_scale()` of the location model returns the scale model's fitted values as they are: they are the scale itself, in the same parameterisation as the constant scale (σ² for `dnorm`). `extractSigma()` / `extract_sigma()` converts them to standard deviations.
+
+The standardised residuals follow the unit distributions of [Chapter 17](https://openforecast.org/adam/ADAMscaleModelFormulation.html): N(0, 1), Laplace(0, 1), S(0, 1), GN(0, 1, β), logN(−1/2, 1) and Gamma(σ⁻², 1).
 
 ## Effect on the location model
 
@@ -170,7 +173,7 @@ Once attached, the scale model changes:
 
 - **Log-likelihood** — becomes the scale model's, which is the location model's likelihood evaluated at the time-varying scale.
 - **Parameter count** — gains the scale model's parameters and loses the single constant scale they replace. Information criteria account for this automatically, so `AICc` before and after is directly comparable. See [[Likelihood-and-Information-Criteria]].
-- **Prediction intervals** — widen and narrow with the estimated scale instead of being flat. This applies to the analytical, simulated and reforecast paths alike; see [[Refitting-and-Reforecasting]].
+- **Prediction intervals** — widen and narrow with the estimated scale instead of being flat. This applies to the analytical, simulated and reforecast paths alike; see [[Refitting-and-Reforecasting]]. The scale model's forecasts are de-biased as the constant scale is, with the scale model's parameters counted as the scale ones; see [[Model-Information#degrees-of-freedom-and-de-biasing]]. A flat scale model sitting on the estimated scale reproduces the intervals of the model without it.
 
 ## Usage
 

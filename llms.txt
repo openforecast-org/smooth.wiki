@@ -51,7 +51,7 @@ in Python but missing features compared to R.
 - [Coefficients-and-Parameters](https://github.com/openforecast-org/smooth/wiki/Coefficients-and-Parameters) — `coef()`, `confint()`, `vcov()`, `coefbootstrap()`.
 - [Residuals-and-Errors](https://github.com/openforecast-org/smooth/wiki/Residuals-and-Errors) — `residuals()`, `rstandard()`, `rstudent()`, `rmultistep()`, `multicov()`, `outlierdummy()`.
 - [Likelihood-and-Information-Criteria](https://github.com/openforecast-org/smooth/wiki/Likelihood-and-Information-Criteria) — `logLik()`, `pointLik()` / `point_lik()`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy()`, `pls()`.
-- [Model-Information](https://github.com/openforecast-org/smooth/wiki/Model-Information) — `nobs()`, `nparam()`, `sigma()`, `modelType()`, `modelName()`, `orders()`, `lags()`.
+- [Model-Information](https://github.com/openforecast-org/smooth/wiki/Model-Information) — `nobs()`, `nparam()`, `sigma()`, the scale (σ² for `dnorm`/`dlnorm`, as in the ADAM monograph), `extractScale()` / `extractSigma()`, and how the degrees of freedom and the de-biasing of the scale are computed for the prediction intervals, `simulate()`, `reforecast()` and `rstandard()`.
 - [Visualisation-and-Output](https://github.com/openforecast-org/smooth/wiki/Visualisation-and-Output) — `print()`, `summary()`, `plot()`, `xtable()` (R-only).
 - [Refitting-and-Reforecasting](https://github.com/openforecast-org/smooth/wiki/Refitting-and-Reforecasting) — `reapply()`, `reforecast()`.
 - [Scale-Model](https://github.com/openforecast-org/smooth/wiki/Scale-Model) — `sm()` / `.sm()`. R and Python. Models the scale (variance) of the error term dynamically; `implant()` is R-only, Python assigns to `.scale_model`.

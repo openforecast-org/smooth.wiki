@@ -114,7 +114,7 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `"approximate"` | Analytical formulae for conditional variance | Fast, additive models | Yes | Yes |
 | `"simulated"` | Monte Carlo simulation | Multiplicative models | Yes | Yes |
 | `"semiparametric"` | Based on multi-step forecast errors and assumed distribution | When residuals are not i.i.d. | Yes | Yes |
-| `"nonparametric"` | Quantile regression (Taylor & Bunn, 1999) | Distribution-free | Yes | Yes |
+| `"nonparametric"` | Power-law quantile regression of the multistep errors (Taylor & Bunn, 1999) | Distribution-free | Yes | Yes |
 | `"empirical"` | Empirical quantiles of multi-step forecast errors | Distribution and model free | Yes | Yes |
 | `"confidence"` | Confidence intervals for point forecast via `reforecast()` | Uncertainty in the forecast line | Yes | Yes |
 | `"complete"` | Accounts for parameter uncertainty via `reforecast()` | Full uncertainty quantification | Yes | Yes |
@@ -123,6 +123,10 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 > languages — see [[Refitting-and-Reforecasting]] for the per-replicate
 > kernel mechanics, the default `nsim=100`, and the ARIMA / xreg
 > caveats on the Python side.
+
+> **Note**: the analytical intervals (`"approximate"`, and `"semiparametric"` at h=1) and the simulated ones use the same estimate of the error distribution: the maximum likelihood scale, de-biased with the model's degrees of freedom (the analytical ones through the variance it implies, not `sigma()`). For the details, see [[Model-Information#degrees-of-freedom-and-de-biasing]].
+
+> **Note**: `"nonparametric"` fits the quantile `A1 · j^A2` (j = 1..h) of the multistep errors by minimising the pinball loss: for a given `A2` the best `A1` is a weighted quantile, so only `A2` is optimised, with NLopt's Nelder-Mead, in both languages.
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
 

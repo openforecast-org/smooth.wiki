@@ -115,7 +115,7 @@ model <- es(y, model="ZXZ", h=12)
 | [[Coefficients-and-Parameters]] | `coef`, `confint`, `vcov` (`type="opg"`/`"hessian"`/`"bootstrap"`), `coefbootstrap` |
 | [[Residuals-and-Errors]] | `residuals`, `rstandard`, `rstudent`, `rmultistep`, `multicov`, `outlierdummy` |
 | [[Likelihood-and-Information-Criteria]] | `logLik`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy`, `pls` |
-| [[Model-Information]] | `nobs`, `nparam`, `sigma`, `modelType`, `modelName`, `orders`, `lags` |
+| [[Model-Information]] | `nobs`, `nparam`, `sigma`, the scale, `extractScale`, `extractSigma`; degrees of freedom and de-biasing |
 | [[Visualisation-and-Output]] | `print`, `summary`, `plot`, `xtable` |
 | [[Refitting-and-Reforecasting]] | `reapply`, `reforecast` |
 | [[Scale-Model]] | `sm` (R) / `.sm()` (Python); `implant` is R-only — Python assigns to `.scale_model` |

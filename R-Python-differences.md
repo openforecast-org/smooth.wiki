@@ -118,6 +118,14 @@ log or positive distribution has no usable closed form for the off-diagonal, so
 both languages return the per-horizon variances on the diagonal there — the
 same thing their prediction intervals use — and the full matrix otherwise.
 
+The analytical, semiparametric, nonparametric and empirical prediction
+intervals agree to about 1e-13 (relative) as well: `test_ces.py` compares them
+with R for every CES case, and on 34 CES fits over M1, M3 and Tourism the
+largest relative difference was 7.5e-14. Both languages de-bias the scale by the
+same rule (see [[Model-Information#degrees-of-freedom-and-de-biasing]]) and fit
+the nonparametric quantiles with the same NLopt profile search. The simulated
+intervals agree in distribution only, since the random draws differ (see below).
+
 ### Across 5315 competition series
 
 `python/tests/notebooks/run_parity_sweep.R` and `run_parity_sweep.py` fit every

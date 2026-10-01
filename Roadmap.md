@@ -65,7 +65,8 @@ Extractor methods that exist on R model objects, and where the Python `ADAM` / `
 | `pAIC()` / `pBIC()` | Yes | Planned | Point information criteria. |
 | `accuracy()` | Yes | Planned | Forecast accuracy measures. |
 | `pls()` | Yes | Planned | Prediction-likelihood score. |
-| `extractScale()` | Yes | Yes | `model.extract_scale()`. See [[Scale-Model]]. |
+| `extractScale()` | Yes | Yes | `model.extract_scale()`. See [[Scale-Model]] and [[Model-Information]]. |
+| `extractSigma()` | Yes | Yes | `model.extract_sigma()`. See [[Model-Information]]. |
 | `implant()` | Yes | Not needed | Python assigns instead: `location.scale_model = scale`. See [[Scale-Model]]. |
 | `xtable()` | Yes | Not planned | LaTeX table output; R-only. |
 

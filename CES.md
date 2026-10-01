@@ -110,6 +110,9 @@ model = CES(seasonality="none", h=8, holdout=True)
 model.fit(y)
 fc = model.predict(h=8)
 
+# Prediction intervals, through ADAM's forecaster as R's forecast() does
+fc = model.predict(h=8, interval="prediction", level=[0.8, 0.95])
+
 # CES with simple seasonality
 model = CES(seasonality="simple", lags=[1, 12], h=18, holdout=True)
 model.fit(y)
@@ -244,7 +247,7 @@ The interplay between real and imaginary parts allows CES to capture both trendi
 | `forecast` | `predict()` result | vector | NDArray (via `.mean`) | Point forecasts |
 | `logLik` | `loglik` | numeric | float | Log-likelihood |
 | `AIC` / `AICc` / `BIC` / `BICc` | `aic` / `aicc` / `bic` / `bicc` | numeric | float | Information criteria |
-| `scale` | `scale_` | numeric | float | Residual scale |
+| `scale` | `scale_` | numeric | float | Scale of the error, σ² (see [[Model-Information]]) |
 | `B` | `B` / `coef` | vector | NDArray | All estimated parameters |
 | `nParam` | `n_param` | numeric | int | Number of estimated parameters |
 | `ICs` (auto.ces) | `ICs` (AutoCES) | numeric vector | Dict[str, float] | Information criteria for each candidate seasonality |

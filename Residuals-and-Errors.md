@@ -67,16 +67,18 @@ This extracts the specific value aligning with the model.
 
 ### rstandard()
 
-Returns standardised residuals. The scaling formula is distribution-specific and corrects for degrees of freedom `df = nobs - nparam`:
+Returns standardised residuals: the residuals divided by the scale (`extractScale()`), de-biased with the model's degrees of freedom, `s_df = scale · (n/df)^(1/p)`. How `df` and the power `p` are defined is explained in [[Model-Information#degrees-of-freedom-and-de-biasing]].
 
 | Distribution | Formula |
 |---|---|
-| Normal (`dnorm`) | `(e − ē) / (σ √(n/df))` |
-| Laplace (`dlaplace`) | `e / σ · n/df` |
-| S (`ds`) | `(e − ē) / (σ · n/df)²` |
-| Gen. Normal (`dgnorm`) | `(e − ē) / (σ^β · n/df)^(1/β)` |
-| Log-Normal (`dlnorm`) | `exp((log(e) + σ²/2 − mean(·)) / (σ √(n/df)))` |
+| Normal (`dnorm`, scale σ²) | `(e − ē) / √s_df` |
+| Laplace, ALaplace (`dlaplace`, `dalaplace`) | `e / s_df` |
+| S (`ds`) | `(e − ē) / s_df²` |
+| Gen. Normal (`dgnorm`) | `(e − ē) / s_df` |
+| Log-Normal (`dlnorm`, scale σ²) | `exp((log(e) + σ²/2 − mean(·)) / √s_df)` |
 | Inv. Gaussian / Gamma | `e / ē` |
+
+With a [[Scale-Model]] attached, each residual is divided by its own scale.
 
 #### Python Usage
 
