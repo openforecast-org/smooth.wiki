@@ -27,6 +27,7 @@ in Python but missing features compared to R.
 - [ES](https://github.com/openforecast-org/smooth/wiki/ES) — `es()` / `ES`. Stable. Exponential Smoothing wrapper for ADAM (pure ETS, no ARIMA).
 - [CES](https://github.com/openforecast-org/smooth/wiki/CES) — `ces()`, `auto.ces()` / `CES`, `AutoCES`. Stable. Complex Exponential Smoothing.
 - [MSARIMA](https://github.com/openforecast-org/smooth/wiki/MSARIMA) — `msarima()`, `auto.msarima()` / `MSARIMA`, `AutoMSARIMA`. Stable. Multiple Seasonal ARIMA.
+- [TBATS](https://github.com/openforecast-org/smooth/wiki/TBATS) — `tbats()` / `TBATS`. Stable. Trigonometric seasonality, Box-Cox and ARMA in SSOE form, for long, multiple and fractional seasonal periods; selects the harmonics, trend, ARMA orders and distribution.
 - [SSARIMA](https://github.com/openforecast-org/smooth/wiki/SSARIMA) — `ssarima()`. R-only. Pure SSARIMA; use MSARIMA in Python.
 - [GUM](https://github.com/openforecast-org/smooth/wiki/GUM) — `gum()`. R-only. Generalised Univariate Model with user-supplied F / w / g.
 - [SMA](https://github.com/openforecast-org/smooth/wiki/SMA) — `sma()` / `SMA`. Stable. Simple Moving Average in state-space form.
@@ -51,7 +52,7 @@ in Python but missing features compared to R.
 - [Coefficients-and-Parameters](https://github.com/openforecast-org/smooth/wiki/Coefficients-and-Parameters) — `coef()`, `confint()`, `vcov()`, `coefbootstrap()`.
 - [Residuals-and-Errors](https://github.com/openforecast-org/smooth/wiki/Residuals-and-Errors) — `residuals()`, `rstandard()`, `rstudent()`, `rmultistep()`, `multicov()`, `outlierdummy()`.
 - [Likelihood-and-Information-Criteria](https://github.com/openforecast-org/smooth/wiki/Likelihood-and-Information-Criteria) — `logLik()`, `pointLik()` / `point_lik()`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy()`, `pls()`.
-- [Model-Information](https://github.com/openforecast-org/smooth/wiki/Model-Information) — `nobs()`, `nparam()`, `sigma()`, the scale (σ² for `dnorm`/`dlnorm`, as in the ADAM monograph), `extractScale()` / `extractSigma()`, and how the degrees of freedom and the de-biasing of the scale are computed for the prediction intervals, `simulate()`, `reforecast()` and `rstandard()`.
+- [Model-Information](https://github.com/openforecast-org/smooth/wiki/Model-Information) — `nobs()`, `nparam()`, `sigma()`, `modelType()`, `modelName()`, `orders()`, `lags()`.
 - [Visualisation-and-Output](https://github.com/openforecast-org/smooth/wiki/Visualisation-and-Output) — `print()`, `summary()`, `plot()`, `xtable()` (R-only).
 - [Refitting-and-Reforecasting](https://github.com/openforecast-org/smooth/wiki/Refitting-and-Reforecasting) — `reapply()`, `reforecast()`.
 - [Scale-Model](https://github.com/openforecast-org/smooth/wiki/Scale-Model) — `sm()` / `.sm()`. R and Python. Models the scale (variance) of the error term dynamically; `implant()` is R-only, Python assigns to `.scale_model`.

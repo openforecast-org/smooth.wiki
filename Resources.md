@@ -60,6 +60,13 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 
 ---
 
+### TBATS - Trigonometric Box-Cox ARMA Trend Seasonal model
+
+**References:**
+- De Livera, A.M., Hyndman, R.J., & Snyder, R.D. (2011). Forecasting time series with complex seasonal patterns using exponential smoothing. *Journal of the American Statistical Association*, 106(496), 1513-1527. [DOI: 10.1198/jasa.2011.tm09771](https://doi.org/10.1198/jasa.2011.tm09771)
+
+---
+
 ### SMA - Simple Moving Average
 
 **Reference:**
@@ -125,6 +132,7 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 | ES | Exponential Smoothing | [10.1007/978-3-540-71918-2](https://doi.org/10.1007/978-3-540-71918-2) |
 | CES | Complex Exponential Smoothing | [10.1002/nav.22074](https://doi.org/10.1002/nav.22074) |
 | SSARIMA | State Space ARIMA | [10.1080/00207543.2019.1600764](https://doi.org/10.1080/00207543.2019.1600764) |
+| TBATS | Trigonometric seasonality, long/multiple/fractional periods | [10.1198/jasa.2011.tm09771](https://doi.org/10.1198/jasa.2011.tm09771) |
 | SMA | Simple Moving Average | [10.1080/00207543.2017.1380326](https://doi.org/10.1080/00207543.2017.1380326) |
 | OES | Intermittent Demand | [10.1016/j.ijpe.2023.109013](https://doi.org/10.1016/j.ijpe.2023.109013) |
 | GUM | Generalised Univariate Model | [OR Society 60 Conference](https://openforecast.org/wp-content/uploads/2018/09/2018-OR60-Svetunkov-GUM.pdf) |

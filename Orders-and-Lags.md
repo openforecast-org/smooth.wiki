@@ -299,6 +299,7 @@ For pure ETS models, `orders()` returns zero orders.
 | ES | ETS only | Only `lags` | Only `lags` |
 | MSARIMA | ARIMA | Full `orders` list | `orders` dict |
 | CES | CES | Only `lags` | Only `lags` |
+| TBATS | ARMA errors (no `i`), harmonics per lag | `orders=list(ar, ma, select)`; `lags` may be fractional | `orders` dict; `lags` may be fractional |
 | SSARIMA | ARIMA | Full `orders` list | — (R-only; see [[Roadmap]]) |
 | GUM | GUM | `orders` = states per lag | — (R-only; see [[Roadmap]]) |
 

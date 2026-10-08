@@ -38,6 +38,7 @@ The **smooth** package implements Single Source of Error (SSOE) state-space mode
 | [[ES]] | `es()` | `ES` | Exponential Smoothing wrapper for ADAM. |
 | [[CES]] | `ces()`, `auto.ces()` | `CES`, `AutoCES` | Complex Exponential Smoothing. |
 | [[MSARIMA]] | `msarima()`, `auto.msarima()` | `MSARIMA`, `AutoMSARIMA` | Multiple Seasonal ARIMA. |
+| [[TBATS]] | `tbats()` | `TBATS` | Trigonometric seasonality, Box-Cox and ARMA: long, multiple and fractional seasonal periods. |
 | [[SSARIMA]] | `ssarima()` | — | State Space ARIMA. *R-only — see [[Roadmap]].* |
 | [[GUM]] | `gum()` | — | Generalised Univariate Model. *R-only — see [[Roadmap]].* |
 | [[SMA]] | `sma()` | `SMA` | Simple Moving Average. |
@@ -115,7 +116,7 @@ model <- es(y, model="ZXZ", h=12)
 | [[Coefficients-and-Parameters]] | `coef`, `confint`, `vcov` (`type="opg"`/`"hessian"`/`"bootstrap"`), `coefbootstrap` |
 | [[Residuals-and-Errors]] | `residuals`, `rstandard`, `rstudent`, `rmultistep`, `multicov`, `outlierdummy` |
 | [[Likelihood-and-Information-Criteria]] | `logLik`, `AIC` / `BIC` / `AICc` / `BICc`, `accuracy`, `pls` |
-| [[Model-Information]] | `nobs`, `nparam`, `sigma`, the scale, `extractScale`, `extractSigma`; degrees of freedom and de-biasing |
+| [[Model-Information]] | `nobs`, `nparam`, `sigma`, `modelType`, `modelName`, `orders`, `lags` |
 | [[Visualisation-and-Output]] | `print`, `summary`, `plot`, `xtable` |
 | [[Refitting-and-Reforecasting]] | `reapply`, `reforecast` |
 | [[Scale-Model]] | `sm` (R) / `.sm()` (Python); `implant` is R-only — Python assigns to `.scale_model` |
@@ -133,6 +134,7 @@ model <- es(y, model="ZXZ", h=12)
 | ADAMX (stepwise regressor selection) | [[Explanatory-Variables]] |
 | ADAMX (adaptive — time-varying regressor coefficients) | [[Explanatory-Variables]] |
 | Multiple seasonal ETS (e.g. daily + weekly) | [[ADAM]], [[ES]] |
+| Trigonometric seasonality (long, multiple or fractional periods) | [[TBATS]] |
 | Point forecasts (mean / median) | [[Fitted-Values-and-Forecasts]] |
 | Prediction intervals (analytical / simulated / semiparametric) | [[Fitted-Values-and-Forecasts]] |
 | Cumulative forecasts | [[Fitted-Values-and-Forecasts]] |
@@ -142,7 +144,7 @@ model <- es(y, model="ZXZ", h=12)
 | ETS + ARIMA combined | [[ADAM]], [[AutoADAM]] |
 | Advanced loss functions | [[Loss-Functions]] |
 | Fixed error distribution | [[ADAM]], [[ES]] |
-| Automatic distribution selection | [[AutoADAM]] |
+| Automatic distribution selection | [[AutoADAM]], [[TBATS]] |
 | Outlier detection (use all) | [[AutoADAM]], [[ADAM]] |
 | Outlier detection (stepwise) | [[AutoADAM]], [[ADAM]] |
 | Occurrence model (intermittent demand) | [[OM]] |
