@@ -21,7 +21,7 @@ languages part company.
 | Argument | `loss` | `loss` |
 | Type | character, or a function `(actual, fitted, B)` | `str`, or a callable `(actual, fitted, B)` |
 | Default | `"likelihood"` | `"likelihood"` |
-| Regularisation weight | `lambda` | `lambda_param`, or `**{"lambda": …}`. `OM` / `OMG` use `reg_lambda` |
+| Regularisation weight | `lambda` | `lambda_param`, or `**{"lambda": …}` |
 | Multi-step horizon | `h` | `h` |
 | Unknown value | error from `match.arg()` | `ValueError` |
 
@@ -132,11 +132,10 @@ ADAM(model="AAN", lags=[1], loss="GTMSE", h=12).fit(y)
 estimation; the parameters are divided by the mean values of the explanatory
 variables instead.
 
-The argument has a different name on each side, and on `ADAM` it is not the one
-the name suggests: `reg_lambda` exists in the signature but is not read by the
-cost function, so passing it leaves the penalty weight unset and the fit returns
-`inf`. Use `lambda_param` (or `**{"lambda": …}`). `OM` and `OMG` do use
-`reg_lambda`.
+The argument is `lambda` in R and `lambda_param` (or `**{"lambda": …}`) in
+Python, in `ADAM`, its wrappers, `OM` and `OMG` alike. Python does not reject an
+unknown keyword such as `reg_lambda`: it is swallowed by `**kwargs` and the
+penalty weight stays at zero.
 
 ### R
 
@@ -149,7 +148,7 @@ om(y, model = "MNN", occurrence = "odds-ratio", loss = "RIDGE", lambda = 0.3)
 
 ```python
 ADAM(model="AAN", lags=[1], loss="LASSO", lambda_param=0.3).fit(y)
-OM(model="MNN", occurrence="odds-ratio", loss="RIDGE", reg_lambda=0.3).fit(y)
+OM(model="MNN", occurrence="odds-ratio", loss="RIDGE", lambda_param=0.3).fit(y)
 ```
 
 ## Custom losses
@@ -205,7 +204,7 @@ omg(y, modelA = "ANN", modelB = "ANN",
 ```
 
 ```python
-OM(model="MNN", occurrence="odds-ratio", loss="LASSO", reg_lambda=0.3).fit(y)
+OM(model="MNN", occurrence="odds-ratio", loss="LASSO", lambda_param=0.3).fit(y)
 OMG(model_a="ANN", model_b="ANN",
     loss=lambda actual, fitted, B: np.sum(np.abs(actual - fitted) ** 3)).fit(y)
 ```
