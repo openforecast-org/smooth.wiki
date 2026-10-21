@@ -24,6 +24,7 @@ RNGs differ, so individual paths won't match call-for-call, but the
 distributional summaries (means, quantiles, intervals) converge to the
 same limits.
 
+<a id="reapply"></a>
 ## reapply()
 
 Resamples the model's parameter vector from the multivariate normal
