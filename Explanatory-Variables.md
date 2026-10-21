@@ -32,7 +32,7 @@ Smooth models support explanatory variables (exogenous regressors) that can impr
 |-----------|---|--------|-------------|
 | `formula` | Yes | — (use `formula()` from `greybox`) | Formula for variable relationships |
 | `xreg` / `X` | Yes | Yes (`X` arg to `fit()`) | External regressors matrix |
-| `regressors` | Yes | Partial (`"use"` / `"select"`; **`"adapt"` not yet enforced** — see note below) | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
+| `regressors` | Yes | Yes (`"use"`, `"select"`, `"adapt"` in `ADAM` / `MSARIMA`; see the table at the bottom for the others) | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
 
 **Note**: In R, `formula` is not a compulsory argument and can be skipped if no variables transformation is required and the response variable is in the first column.
 
@@ -155,7 +155,7 @@ model.fit(y, X)
 # Pass X as a DataFrame — column names are preserved
 X_df = pd.DataFrame({"promo": promo_data, "holiday": holiday_dummy})
 model.fit(y, X_df)
-print(model._explanatory["xreg_names"])   # ['promo', 'holiday']
+print(model.coef_names)   # [..., 'promo', 'holiday']
 ```
 
 Row count rules:
@@ -207,24 +207,16 @@ coef(model)
 ```python
 model = ADAM(model="AAN", regressors="select")
 model.fit(y, X)    # X may have more columns than needed
-# Check which variables were kept
-print(model._explanatory["xreg_names"])
-print(model._explanatory["xreg_number"])
+# Check which variables were kept: they are among the estimated parameters
+print(model.coef_names)
+print(model.model_name)   # "ETSX(...)" if any was kept, "ETS(...)" if none
 ```
 
 ### `regressors="adapt"`
 
 Regressor coefficients are updated over time using a smoothing mechanism similar to ETS states. Useful when the effect of a regressor changes (e.g., promotional effect changes over time).
 
-> **Python: not yet wired up.** The `regressors="adapt"` path is on the
-> Python `ADAM` API surface, but the cost-function bounds check that
-> R applies to the regressor persistence (`vec_g[components_ets + components_arima + 1:xreg_number]` must lie in `[0, 1]`) is **not yet implemented** in
-> `python/src/smooth/adam_general/core/utils/cost_functions.py` (the
-> equivalent branch is commented out around lines 498–515). Until that
-> guard is added, fitting an ADAMX model in Python with `regressors="adapt"` can let the regressor persistence drift outside `[0, 1]` without penalty,
-> giving silently-wrong fits relative to the R implementation. Track
-> for fix; use `regressors="use"` or `regressors="select"` in the
-> meantime.
+The smoothing parameters of the coefficients (`delta1`, `delta2`, …) are estimated and kept in `[0, 1]` in both languages. They are reported with the other persistence parameters (R: `model$persistence`; Python: `model.persistence_vector`, `model.persistence_xreg_`).
 
 #### R
 
@@ -235,10 +227,9 @@ model <- adam(data, model="AAN", formula=y ~ x1 + x2, regressors="adapt")
 #### Python
 
 ```python
-# regressors="adapt" is not yet enforced in Python — see note above.
-# Until the bounds check lands, prefer "use" or "select".
-model = ADAM(model="AAN", regressors="use")
+model = ADAM(model="AAN", regressors="adapt")
 model.fit(y, X)
+model.persistence_xreg_   # [delta1, delta2]
 ```
 
 ## Initial Values
@@ -251,6 +242,7 @@ There are several options for initialisation of models:
 | `"optimal"` | Yes | ETS states also optimised |
 | `"two-stage"` | Yes | Two-stage optimisation |
 | `"complete"` | No | Complete backcasting, only smoothing parameters are estimated |
+| `"gradient"` | No | The coefficients are solved with the initial states by least squares for additive-error models; multiplicative-error models fall back to backcasting (see [[Initialisation]]) |
 
 ### R
 
@@ -278,7 +270,7 @@ model = ADAM(model="AAN", regressors="use",
 model.fit(y, X)
 ```
 
-The length of `initial["xreg"]` must match the number of regressors; a `ValueError` is raised otherwise. All four initialisation modes (`"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`) work correctly with regressors.
+The length of `initial["xreg"]` must match the number of regressors; a `ValueError` is raised otherwise. All five initialisation modes (`"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"`) work with regressors.
 
 ## Forecasting with Explanatory Variables
 
@@ -314,12 +306,12 @@ If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to
 | ADAM | Yes | — | Yes | `"use"`, `"select"`, `"adapt"` |
 | ES | — | Yes | Yes | `"use"`, `"select"` |
 | MSARIMA | — | Yes | Yes | `"use"`, `"select"`, `"adapt"` |
-| CES | — | Yes | Yes | `"use"`, `"select"` |
+| CES | — | Yes | Yes | R: `"use"`, `"select"`, `"adapt"`; Python: `"use"`, `"select"` |
 | OM / OMG | Yes (`formula`) | — | Yes | `"use"`, `"select"`, `"adapt"` |
 | SSARIMA (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"` |
 | GUM (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"`, `"integrate"` |
 
-Cells marked "Roadmap" reference [[Roadmap]]: the function is implemented in Python but external regressors are not yet wired through. Cells marked "—" mean the surface does not exist on that function.
+Cells marked "—" mean the surface does not exist on that function. In R, `ces()` also accepts `"adapt"`; Python `CES` accepts `"use"` and `"select"`.
 
 ### GUM Special Option
 
@@ -342,6 +334,6 @@ GUM supports an additional `regressors="integrate"` option, which applies integr
 ## See Also
 
 - [[ADAM]] - Main ADAM function
-- [[Loss-Functions]] - Including LASSO/RIDGE regularization
+- [[Loss-Functions]] - Including LASSO/RIDGE regularisation
 - [[Initialisation]] - Setting initial values for regressors
 - [[Model-Information]] - Extracting model components
