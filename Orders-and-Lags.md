@@ -168,7 +168,7 @@ model = ADAM(model="NNN",
 model.fit(y)
 ```
 
-> **Python constraint**: in `ADAM` and `MSARIMA`, `"select": True` (or `arima_select=True`) currently fits the maximum orders instead of selecting them. Use `AutoADAM` or `AutoMSARIMA` for order selection in Python.
+With `"select": True` (or `arima_select=True`), `ADAM` and `MSARIMA` select the orders up to these maxima as `AutoADAM` does, as R's `adam()` hands the selection to `auto.adam()`.
 
 When `orders` is supplied, it takes precedence and the scalar `ar_order` / `i_order` / `ma_order` arguments are **ignored** (a `UserWarning` is emitted). Use `orders` for the full dict-style spec or use the three scalar arguments alone — never both. See [[ADAM]] § *ARIMA Components* and [[AutoADAM]] § *ARIMA orders precedence* for the full rule.
 

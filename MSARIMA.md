@@ -155,7 +155,7 @@ model = MSARIMA(
 model.fit(y)
 ```
 
-> **Python constraint**: `arima_select=True` (and `"select": True` in `orders`) in `MSARIMA` and `ADAM` currently fits the maximum orders instead of selecting them: on AirPassengers the call above returns `SARIMA(2,1,2)[1](1,1,1)[12]`, while R's `msarima(..., orders=list(..., select=TRUE))` and both languages' `auto.msarima()` / `AutoMSARIMA` return `SARIMA(0,1,1)[1](0,1,1)[12]`. Use `AutoMSARIMA` for order selection in Python.
+With `arima_select=True` (or `"select": True` in `orders`) the orders are the maximum ones, and `MSARIMA` and `ADAM` select them as `AutoMSARIMA` / `AutoADAM` do, as R's `msarima()` and `adam()` hand the selection to `auto.adam()`: on AirPassengers the call above returns `SARIMA(0,1,1)[1](0,1,1)[12]`, as R.
 
 ## R Usage
 

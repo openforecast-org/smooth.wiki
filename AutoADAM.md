@@ -60,7 +60,7 @@ class AutoADAM(ADAM):
     ) -> None:
 ```
 
-`**kwargs` are forwarded to every internal `ADAM` fit, as R's ellipsis is passed to every `adam()`: `occurrence`, `arma`, `persistence`, `phi`, `n_iterations`, `head_length`, `fast`, `smoother`, `nlopt_kwargs` (without `B`, `lb`, `ub`), `lambda_param`, `gnorm_shape`, `step_size`.
+`**kwargs` are forwarded to every internal `ADAM` fit, as R's ellipsis is passed to every `adam()`: `occurrence`, `arma`, `persistence`, `phi`, `n_iterations`, `head_length`, `fast`, `smoother`, `nlopt_kwargs` (without `B`, `lb`, `ub`), `lambda_param`, `gnorm_shape`, `step_size`. Any other keyword raises a `TypeError` naming it.
 
 ## Overview
 
@@ -69,7 +69,7 @@ While `ADAM`/`adam()` allows selecting ETS components and explanatory variables,
 In comparison with `ADAM`/`adam()`, `AutoADAM`/`auto.adam()` supports:
 
 1. **Distribution selection**: Testing multiple probability distributions (Normal, Laplace, S, Generalised Normal, Log-Normal, Inverse Gaussian, Gamma) and selecting the best one based on IC
-2. **ARIMA order selection**: When `arima_select=True` (Python) or `orders=list(..., select=TRUE)` (R/Python), automatically selecting optimal AR, I, and MA orders. See *ARIMA orders precedence* below.
+2. **ARIMA order selection**: By default, or with `orders={..., "select": True}` / `orders=list(..., select=TRUE)`, automatically selecting optimal AR, I, and MA orders. See *ARIMA orders precedence* below.
 3. **Outlier detection**: Optionally detecting and handling outliers
 4. **Parallel processing**: Supporting parallel estimation for faster computation (R only)
 
@@ -100,9 +100,9 @@ model.fit(y)
 
 1. **`orders` (dict) takes precedence.** When supplied, the scalar `ar_order` / `i_order` / `ma_order` parameters are **ignored** and a `UserWarning` is emitted. Order selection runs iff `orders.get("select", arima_select)` is true.
 2. **Otherwise, the scalar triplet is used** (when any of `ar_order` / `i_order` / `ma_order` carries a non-zero value). The scalars are treated as **upper search bounds** when `arima_select=True`, or as **fixed** orders when `arima_select=False`.
-3. **Otherwise** (no `orders` dict and no scalar values) the model is pure ETS — no ARIMA selection runs.
+3. **Otherwise** (no `orders` dict and none of the scalars given) `AutoADAM` selects the orders up to R's `auto.adam()` defaults, `{"ar": [3, 3], "i": [2, 1], "ma": [3, 3], "select": True}`, while `ADAM` fits no ARIMA part.
 
-The default for `arima_select` in `AutoADAM` is **`False`**: ARIMA order selection runs only when requested, either by `arima_select=True` or by `orders={..., "select": True}`. This differs from R, where `auto.adam()`'s default `orders` contains `select=TRUE`.
+Pass `orders={"ar": 0, "i": 0, "ma": 0}` to `AutoADAM` (or `orders=list(ar=0, i=0, ma=0)` to `auto.adam()`) for no ARIMA. `ADAM` and `MSARIMA` with `orders={..., "select": True}` (or `arima_select=True`) select the orders as `AutoADAM` does, with the distribution of the model, as R's `adam()` hands the selection to `auto.adam()`.
 
 `lags` accepts either a scalar (`lags=12`) or a list (`lags=[12]`); both are equivalent.
 
@@ -265,11 +265,11 @@ model <- auto.adam(BJData, "AAN",
 | `data` | vector/ts/matrix | ndarray/Series | - | Time series data (or matrix with response + regressors) |
 | `model` | character | str/List[str] | "ZXZ" | ETS model specification (see [[ADAM]]) |
 | `lags` | numeric vector | int / List[int] / None | `frequency(data)` / `None` | Seasonal lags. Python accepts either a scalar (`lags=12`) or a list (`lags=[12]`). |
-| `orders` | list | dict / None | see description / `None` | ARIMA max orders. R default: `list(ar=c(3,3),i=c(2,1),ma=c(3,3),select=TRUE)`. R: list with `ar`, `i`, `ma`, `select`. Python: dict with `"ar"`, `"i"`, `"ma"`, optionally `"select"`. **When provided, the scalar `ar_order`/`i_order`/`ma_order` parameters below are ignored and a `UserWarning` is emitted.** |
+| `orders` | list | dict / None | see description / `None` | ARIMA max orders. Default in both languages (Python: when no orders are given): `list(ar=c(3,3),i=c(2,1),ma=c(3,3),select=TRUE)` / `{"ar": [3, 3], "i": [2, 1], "ma": [3, 3], "select": True}`. R: list with `ar`, `i`, `ma`, `select`. Python: dict with `"ar"`, `"i"`, `"ma"`, optionally `"select"`. **When provided, the scalar `ar_order`/`i_order`/`ma_order` parameters below are ignored and a `UserWarning` is emitted.** |
 | `ar_order` | - | int / List[int] / None | - / `None` | Alternative to `orders`. Used only when `orders=None`. Interpreted as upper bounds for selection when `arima_select=True`, or as fixed orders when `arima_select=False`. |
 | `i_order` | - | int / List[int] / None | - / `None` | Alternative to `orders` (see `ar_order`). |
 | `ma_order` | - | int / List[int] / None | - / `None` | Alternative to `orders` (see `ar_order`). |
-| `arima_select` | - | bool | - / `False` | Whether to run ARIMA order selection when only the scalar triplet is supplied. With `orders={...}`, `orders.get("select", arima_select)` decides. With no ARIMA specification, `AutoADAM(...)` runs as pure ETS. |
+| `arima_select` | - | bool | - / `False` | Whether to run ARIMA order selection when only the scalar triplet is supplied. With `orders={...}`, `orders.get("select", arima_select)` decides. With no ARIMA specification, `AutoADAM(...)` selects the orders up to the defaults of `orders`. |
 | `constant` | in `...` | bool/float | `FALSE` / `False` | Constant (drift) term |
 | `loss` | in `...` | str | `"likelihood"` | Loss function (see [[Loss-Functions]]) |
 | `formula` | formula | - | `NULL` | Formula for explanatory variables. Not in Python — pass `X` matrix directly to `.fit()`. |
