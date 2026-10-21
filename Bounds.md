@@ -19,9 +19,10 @@ This page documents the `bounds` parameter used across smooth functions to contr
 | Argument name | `bounds` |
 | Type | string |
 | Valid values | `"usual"`, `"admissible"`, `"none"` |
-| Default (most functions) | `"usual"` |
-| Default ([[CES]], [[SSARIMA]], [[OM]] for some occurrences) | `"admissible"` |
-| Applies to | R: all forecasting functions. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`. |
+| Default (most functions) | `"usual"`; switched to `"admissible"` when the model has no ETS component (pure ARIMA, e.g. `msarima()`) |
+| Default ([[CES]], [[SSARIMA]]) | `"admissible"` |
+| Valid values for [[CES]] | `"admissible"`, `"none"` only |
+| Applies to | R: all forecasting functions except `sma()`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `AutoCES`, `MSARIMA`, `AutoMSARIMA`, `OM`, `OMG`. |
 
 ## The bounds Parameter
 
@@ -76,7 +77,7 @@ Guarantees model stability by ensuring the eigenvalues of the discount matrix ar
 - Ensures that the impact of initial observations diminishes with the increase of the sample size
 - More flexible than usual bounds
 - Allows negative smoothing parameters in some cases
-- Default for ARIMA-based models (SSARIMA, MSARIMA)
+- Default for SSARIMA, and used for any model without ETS components (pure ARIMA in ADAM / MSARIMA)
 
 #### R
 
@@ -141,15 +142,16 @@ model.fit(y)
 | Model | Default Bounds | Recommended |
 |-------|---------------|-------------|
 | SSARIMA | `"admissible"` | `"admissible"` |
-| MSARIMA | `"admissible"` | `"admissible"` |
-| ADAM with ARIMA | `"usual"`, but switched to `"admissible"` for ARIMA | `"admissible"` |
+| MSARIMA | `"usual"`, switched to `"admissible"` (no ETS) | `"admissible"` |
+| ADAM, pure ARIMA (`model="NNN"`) | `"usual"`, switched to `"admissible"` | `"admissible"` |
+| ADAM, ETS + ARIMA | `"usual"` | `"admissible"` |
 
 ### Other Models
 
 | Model | Default Bounds | Notes |
 |-------|---------------|-------|
 | CES | `"admissible"` | Complex parameter stability |
-| GUM | `"admissible"` | Transition matrix stability |
+| GUM | `"usual"` | `"admissible"` checks the stability of the transition matrix |
 | SMA | N/A | No smoothing parameters |
 
 ## Support by Function
@@ -159,9 +161,9 @@ model.fit(y)
 | ADAM | Yes (default) | Yes | Yes |
 | ES | Yes (default) | Yes | Yes |
 | SSARIMA | Yes | Yes (default) | Yes |
-| MSARIMA | Yes | Yes (default) | Yes |
-| CES | Yes | Yes (default) | Yes |
-| GUM | Yes | Yes (default) | Yes |
+| MSARIMA | Yes (default; switched to `"admissible"`) | Yes | Yes |
+| CES | No | Yes (default) | Yes |
+| GUM | Yes (default) | Yes | Yes |
 
 
 ## Custom Bounds
@@ -182,16 +184,16 @@ model <- adam(y, model="AAN", bounds="none",
 ### Python
 
 ```python
-# Python: Custom bounds via lb / ub dicts
+# Python: Custom bounds via the nlopt_kwargs dict
 model = ADAM(model="AAN", bounds="none",
              initial="optimal",
              nlopt_kwargs={"B": [0.3, 0.1, 100, 1],
-                          "lb": [0.1, 0, 50, 0],
-                          "ub": [0.5, 0.2, 150, 2])
+                           "lb": [0.1, 0, 50, 0],
+                           "ub": [0.5, 0.2, 150, 2]})
 model.fit(y)
 ```
 
-The order of parameters in `lb` and `ub` follows:
+The order of parameters in `B`, `lb` and `ub` follows that of the estimated parameters (R: `names(model$B)`, Python: `model.coef_names`):
 1. Smoothing parameters (α, β, γ, δ)
 2. Damping parameter (φ)
 3. ARMA parameters

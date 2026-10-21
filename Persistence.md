@@ -18,9 +18,10 @@ This page documents the `persistence` parameter used in smooth models to control
 |---|---|
 | Argument name | `persistence` (smoothing) plus `phi` (damping) |
 | Type | R: named list. Python: dict (or scalar for single-parameter cases). |
-| Valid keys | `alpha`, `beta`, `gamma` (vector if multiple seasonalities), `delta` (vector with `regressors="adapt"`), `xreg`. For `phi`: a single float in (0, 1]. |
+| Valid keys | `alpha`, `beta`, `gamma` (vector if multiple seasonalities), `xreg` or `delta` (vector with `regressors="adapt"`). The aliases `level`, `trend`, `seasonal` are accepted too. For `phi`: a single float in [0, 1]. |
 | Default | `NULL` / `None` for both — fully estimated. Any key not supplied is estimated. |
-| Applies to | R: `adam`, `auto.adam`, `es`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `OM`, `OMG`. |
+| Applies to | R: `adam`, `auto.adam`, `es`, `om`, `omg` (`gum` takes a numeric vector). Python: `ADAM`, `AutoADAM`, `ES`, `OM`, `OMG`. |
+| Fitted values | R: `model$persistence`, a named vector (`alpha`, `beta`, `gamma`/`gamma1`…, `delta1`…). Python: `model.persistence_vector`, a dict with the same names. |
 | Bounds interaction | Constraints depend on the `bounds=` argument — see [[Bounds]]. |
 
 ## Overview
@@ -93,18 +94,28 @@ model <- adam(data, model="AAN", formula=y ~ x1 + x2,
               persistence=list(
                   alpha=0.3,
                   beta=0.05,
-                  xreg=c(0.1, 0.15)  # deltas for x1 and x2
+                  xreg=c(0.1, 0.15)  # deltas for x1 and x2; `delta=` works too
               ))
+model$persistence  # alpha, beta, delta1, delta2
 ```
+
+> **Python constraint**: `ADAM` accepts `persistence={"xreg": [...]}` (or `"delta"`)
+> without an error but does not fix the deltas: they are still estimated. Only
+> `alpha`, `beta` and `gamma` can be fixed in Python.
 
 ### As a Vector
 
-In R, persistence can be provided as an unnamed vector in the order: level, trend, seasonal(s), xreg:
+In R, persistence can be provided as an unnamed vector in the order: level, trend, seasonal(s), xreg. In Python a single float is taken as `alpha`:
 
 ```r
 # R: Vector notation for AAdA[12] model
 # Order: alpha, beta, gamma
 model <- adam(y, model="AAdA", lags=12, persistence=c(0.3, 0.05, 0.1))
+```
+
+```python
+# Python: a scalar fixes alpha only
+model = ADAM(model="ANN", persistence=0.3)
 ```
 
 
@@ -116,7 +127,7 @@ model <- adam(y, model="AAdA", lags=12, persistence=c(0.3, 0.05, 0.1))
 model <- adam(y, model="AAA", lags=12)
 
 # Named vector of all persistence values
-model$persistence
+model$persistence   # alpha, beta, gamma
 ```
 
 ### Python
@@ -125,10 +136,14 @@ model$persistence
 model = ADAM(model="AAA", lags=12)
 model.fit(y)
 
+# All persistence values
+model.persistence_vector      # {"alpha": ..., "beta": ..., "gamma": ...}
+
 # Individual persistence values
 model.persistence_level_      # alpha
 model.persistence_trend_      # beta
-model.persistence_seasonal_   # gamma (list for multiple seasonalities)
+model.persistence_seasonal_   # gamma, always a list (one per seasonal lag)
+model.persistence_xreg_       # deltas (regressors="adapt")
 ```
 
 ## Relationship to Bounds
