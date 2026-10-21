@@ -78,12 +78,13 @@ refitted.profile           # np.ndarray    (c, L, nsim)
 | `seed` | – | `int` | – / None | RNG seed for reproducible draws (Python only — R uses the global RNG) |
 | `...` | – | `**vcov_kwargs` | – | Other parameters forwarded to `vcov()` (`step_size`, bootstrap kwargs) |
 
-> **Default covariance is now OPG.** Draws are sampled from the OPG / BHHH
-> covariance by default (was the inverse Fisher Information). Because OPG assigns
+> **Default covariance is OPG.** Draws are sampled from the OPG / BHHH
+> covariance by default. Because OPG assigns
 > an *infinite* variance to a parameter the data does not identify (e.g. an
 > initial that washes out at a boundary smoothing parameter), such parameters are
 > **held at their estimate** for the resampling rather than perturbed — the draw
-> would otherwise be undefined. Pass `type="hessian"` for the previous behaviour.
+> would otherwise be undefined. Pass `type="hessian"` to sample from the inverse
+> Fisher Information instead.
 
 ### Output
 
@@ -104,6 +105,7 @@ camelCase ↔ Python's snake_case convention).
 | `persistence` | matrix | `pd.DataFrame` | (c, nsim) | Persistence vector per draw |
 | `profile` | array | `np.ndarray` | (c, L, nsim) | Final profile per draw |
 | `randomParameters` / `random_parameters` | matrix | `pd.DataFrame` | (nsim, k) | The sampled-from-MVN parameter matrix |
+| — / `nsim` | – | `int` | scalar | Python only: number of draws |
 
 ### Example
 
@@ -176,14 +178,15 @@ Uses [`reapply()`](#reapply) to obtain per-draw state-space matrices,
 samples future errors from the fitted error distribution, then runs
 the C++ kernel forward `h` steps for every parameter × error
 combination. The resulting `(h, nsim, nsim)` cube is reduced to a
-point forecast (trimmed mean across all paths) plus either prediction
-or confidence intervals.
+point forecast (by default the skeleton of the model; with `point="mean"` or
+`"median"` the trimmed mean or the median across all paths) plus either
+prediction or confidence intervals.
 
 | Interval | What it captures | Reduction |
 |----------|------------------|-----------|
 | `"prediction"` | Parameter + future-error uncertainty | Quantile across all `nsim*nsim` paths per `h`-step |
 | `"confidence"` | Parameter uncertainty only (line is uncertain, future errors are marginalised) | Mean across error draws first, then quantile across parameter draws |
-| `"none"` | Point forecast only | Trimmed mean |
+| `"none"` | Point forecast only | As defined by `point` |
 
 ### R Usage
 
@@ -224,8 +227,8 @@ fc = model.reforecast(h=12, nsim=200, interval="confidence", seed=42)
 |-----------|----------|---------------|----------------------|-------------|
 | `object` | adam | `ADAM` (`self`) | – | Fitted ADAM model |
 | `h` | integer | `int` | 10 / 10 | Forecast horizon |
-| `newdata` / `X` | matrix/data.frame | `NDArray` | NULL / None | Future xreg values (Python: `NotImplementedError` for now) |
-| `occurrence` | numeric | `NDArray` | NULL / None | Future occurrence probabilities |
+| `newdata` / `X` | matrix/data.frame | `NDArray` | NULL / None | Future xreg values |
+| `occurrence` | numeric | `NDArray` | NULL / None | Future occurrence probabilities (Python: models with an occurrence part raise `NotImplementedError`) |
 | `interval` | character | `str` | `"prediction"` / `"prediction"` | `"prediction"`, `"confidence"`, or `"none"` |
 | `level` | numeric or vector | `float` or `list[float]` | 0.95 / 0.95 | Confidence level(s); values above 1 are interpreted as percentages |
 | `side` | character | `str` | `"both"` / `"both"` | `"both"`, `"upper"`, or `"lower"` |
@@ -234,7 +237,8 @@ fc = model.reforecast(h=12, nsim=200, interval="confidence", seed=42)
 | `type` | character | `str` / `None` | `"opg"` | Covariance for the parameter draws (`"opg"` default / `"hessian"` / `"bootstrap"`); forwarded to `reapply()` / `vcov()` |
 | `bootstrap` | logical | `bool` | FALSE / False | **Deprecated** alias for `type="bootstrap"`; forwarded to `reapply()` |
 | `heuristics` | numeric | `float` | NULL / None | Forwarded to `reapply()` / `vcov()` |
-| `trim` | numeric | `float` | 0.01 / 0.01 | Trim proportion for the point-forecast mean |
+| `point` | character | `str` | `"skeleton"` / `"skeleton"` | Point forecast: `"skeleton"`, `"mean"` (trimmed mean of the paths) or `"median"` (see [[Fitted-Values-and-Forecasts#point-forecast]]) |
+| `trim` | numeric (in `...`) | `float` | 0.01 / 0.01 | Trim proportion for the mean of the paths |
 | `seed` | – | `int` | – / None | RNG seed for reproducible draws |
 | `...` | – | `**vcov_kwargs` | – | Other parameters forwarded to `reapply()` |
 
@@ -258,6 +262,7 @@ a `to_forecast_result()` helper that projects onto the standard
 | `h` | integer | `int` | – | Horizon |
 | `paths` | array | `np.ndarray` \| `None` | (h, nsim, nsim) | Full path cube (R: `$paths`); `None` when `h<=0` |
 | `model` | adam object | `str` | – | Model spec (R returns the original object; Python returns its string form) |
+| `point` | character | — | – | R only: the value of `point` |
 
 ### Example
 
@@ -299,9 +304,8 @@ fc.lower       # pd.DataFrame columns: "Lower bound (10%)", "Lower bound (2.5%)"
 fc.upper       # pd.DataFrame columns: "Upper bound (90%)", "Upper bound (97.5%)"
 ```
 
-> **Python scope (v1.0.5):** Same as `reapply()` — pure-ETS only.
-> Occurrence models and external regressors raise
-> `NotImplementedError`.
+> **Python scope:** ETS, ARIMA and regression models are supported. Models
+> with an occurrence part raise `NotImplementedError`.
 
 ## predict(interval="complete" | "confidence")
 
@@ -313,6 +317,8 @@ working:
   parameter + future-error uncertainty.
 * `interval="confidence"` → `reforecast(interval="confidence")` —
   parameter uncertainty only.
+
+`point`, `level`, `side`, `cumulative` and (in Python) `seed` are passed on.
 
 Both default to `nsim=100` when the caller leaves `nsim` at the
 `predict()` default (10000 in Python, `NULL` in R). The returned
