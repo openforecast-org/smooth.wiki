@@ -28,9 +28,14 @@ model <- adam(AirPassengers, "MMM", lags=12)
 # Out-of-sample prediction
 pred <- forecast(model, h=12, interval="prediction")
 
+# Point forecast as the conditional mean or median instead of the skeleton
+pred <- forecast(model, h=12, point="mean")
+
 # In-sample confidence intervals
 pred <- predict(model, interval="confidence")
 ```
+
+`predict.adam(object, newdata=NULL, interval=c("none", "confidence", "prediction"), level=0.95, side=c("both", "upper", "lower"), ...)` produces in-sample values; with `newdata` it forecasts for the rows of `newdata`.
 
 ### Python Usage
 
@@ -84,6 +89,10 @@ fc = model.predict(h=12, interval="prediction", level=0.95, side="lower")
 fc.lower          # pd.DataFrame, columns=[0.025]
 fc.upper          # None
 
+# Point forecast as the conditional mean or the median
+fc = model.predict(h=12, point="mean", seed=42)
+fc = model.predict(h=12, point="median", seed=42)
+
 # Convert to flat DataFrame (backward compatibility)
 df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 ```
@@ -100,8 +109,10 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 | `level` | numeric | float or list | 0.95 / 0.95 | Confidence level(s); see [Level parameter](#level-parameter) below |
 | `side` | character | str | "both" / "both" | Interval side: "both", "upper", or "lower"; see [Side parameter](#side-parameter) below |
 | `cumulative` | logical | bool | FALSE / False | Produce cumulative forecasts (useful for inventory control) |
-| `nsim` | integer | int | NULL / 10000 | Number of simulations for simulation-based intervals |
+| `nsim` | integer | int | NULL / 10000 | Number of simulations for simulation-based intervals. In R, `NULL` means 1000 for the simulated intervals and 100 for `"confidence"` / `"complete"` |
 | `scenarios` | logical | bool | FALSE / False | Return simulated scenarios (only for interval="simulated") |
+| `point` | character | str | "skeleton" / "skeleton" | What the point forecast is: `"skeleton"`, `"mean"` or `"median"`; see [Point forecast](#point-forecast) below |
+| `seed` | — | int or None | — / None | Python only: seed of the simulated paths (simulated intervals, simulated mean or median, `reforecast()`), which makes them reproducible. In R, call `set.seed()` before `forecast()` |
 | `...` | - | - | - | Other parameters passed to underlying functions |
 
 
@@ -129,6 +140,35 @@ df = fc.to_dataframe()  # columns: "mean", "lower_0.025", "upper_0.975", ...
 > **Note**: `"nonparametric"` fits the quantile `A1 · j^A2` (j = 1..h) of the multistep errors by minimising the pinball loss: for a given `A2` the best `A1` is a weighted quantile, so only `A2` is optimised, with NLopt's Nelder-Mead, in both languages.
 
 > **Note**: "semiparametric", "nonparametric" and "empirical" use the `rmultistep()` method to extract multistep in-sample forecast errors. See more in [[Residuals-and-Errors]].
+
+<a id="point-forecast"></a>
+### Point forecast
+
+The `point` argument defines what `mean` contains. It does not change the fitted values.
+
+| Value | What it is | How it is computed |
+|-------|-----------|--------------------|
+| `"skeleton"` (default) | The model run forward with all future errors at their neutral values (zero for additive errors, one for multiplicative): the "point forecast" of Hyndman et al. (2008) | Analytically. It equals the conditional mean for pure additive models and for models with a multiplicative error and additive components, and approximates it otherwise. For a model of transformed data (TBATS in R) it is the back-transformed point forecast, i.e. the median. With an occurrence model it is multiplied by the probability of occurrence |
+| `"mean"` | The conditional mean | The skeleton where the two coincide; otherwise the mean of `nsim` simulated paths |
+| `"median"` | The conditional median | The 50% quantile of the interval method in use (of `interval="prediction"` when `interval="none"`); from simulated paths for occurrence models |
+
+With `interval="confidence"` or `"complete"`, `"mean"` and `"median"` are taken from the paths of `reforecast()` (see [[Refitting-and-Reforecasting]]).
+
+Because `"mean"` and `"median"` can rely on simulations, they vary between runs unless the random seed is fixed: `set.seed()` in R, `seed=` in Python.
+
+```r
+model <- adam(AirPassengers, "MMM", lags=12)
+forecast(model, h=3)$mean                  # skeleton
+forecast(model, h=3, point="mean")$mean    # mean of the simulated paths
+forecast(model, h=3, point="median")$mean
+```
+
+```python
+model = ADAM(model="MMM", lags=12).fit(y)
+model.predict(h=3).mean                          # skeleton
+model.predict(h=3, point="mean", seed=1).mean    # mean of the simulated paths
+model.predict(h=3, point="median", seed=1).mean
+```
 
 <a id="level-parameter"></a>
 ### Level parameter
@@ -174,21 +214,22 @@ When `side="upper"`, the upper quantile equals the level directly (e.g. 90th per
 
 | Attribute | Type (R) | Type (Python) | Description |
 |-----------|----------|---------------|-------------|
-| `mean` | numeric vector | `pd.Series` | Point forecasts (conditional mean) |
+| `mean` | numeric vector | `pd.Series` | Point forecasts, as defined by `point` |
 | `lower` | matrix (h × n_levels) | `pd.DataFrame` or `None` | Lower prediction bounds; columns are quantile values. `None` when `interval="none"` or `side="upper"` |
 | `upper` | matrix (h × n_levels) | `pd.DataFrame` or `None` | Upper prediction bounds; columns are quantile values. `None` when `interval="none"` or `side="lower"` |
 | `level` | numeric | `float` or `list` | Confidence level(s) used |
 | `side` | character | `str` | Which side of intervals was requested |
 | `interval` | logical | `str` | Resolved interval type (`"none"`, `"approximate"`, `"simulated"`, `"semiparametric"`, `"empirical"`, `"nonparametric"`) |
-| `model` | adam object | - | The estimated model object (R only) |
+| `model` | adam object | — | The estimated model object (R only) |
+| `cumulative`, `h`, `point` | logical, integer, character | — | The values of these arguments (R only) |
 | `scenarios` | matrix (h × nsim) | stored in `model._general["_scenarios_matrix"]` | Simulated scenarios |
 
 **Accessing interval columns** (with multiple levels):
 
 | Language | By name | By position |
 |----------|---------|-------------|
-| R | `fc$upper[, "Upper bound (95%)"]` | `fc$upper[, 1:2]` |
-| Python | `fc.upper[0.95]` | `fc.upper.iloc[:, 0:1]` |
+| R | `fc$upper[, "Upper bound (97.5%)"]` | `fc$upper[, 1:2]` |
+| Python | `fc.upper[0.975]` | `fc.upper.iloc[:, 0:2]` |
 
 ```python
 fc = model.predict(h=12, interval="prediction", level=[0.8, 0.95, 0.99])
@@ -203,7 +244,7 @@ fc.upper.iloc[:, 0:2]    # first two upper columns
 fc.lower.iloc[:, -1]     # last lower column
 
 # List available quantiles
-fc.upper.columns          # Float64Index([0.9, 0.975, 0.995])
+fc.upper.columns          # Index([0.9, 0.975, 0.995], dtype='float64')
 ```
 
 **Notes**:
@@ -243,7 +284,7 @@ fitted_values = model.fitted
 
 **R**: Returns a time series with fitted values for each in-sample observation.
 
-**Python**: Returns an NDArray with fitted values for each in-sample observation.
+**Python**: Returns a `pd.Series` with fitted values for each in-sample observation.
 
 ## actuals()
 
@@ -302,7 +343,7 @@ model = ADAM(model="ZXZ", lags=[1, 12], initial="backcasting",
              h=18, holdout=True)
 model.fit(y)
 
-# Point forecasts produced automatically
+# Point forecasts produced automatically (internal attribute; no public name yet)
 model._auto_forecast.mean   # pd.Series of h-step-ahead forecasts
 
 # Accuracy measures (only when holdout=True)
@@ -315,23 +356,29 @@ model.plot(which=7)
 
 ### Accuracy Measures
 
-When `holdout=True`, the following metrics are stored in `model.accuracy` (Python)
-or printed automatically (R). All metrics compare the withheld `h` observations
-against the point forecasts.
+When `holdout=True`, the following metrics are stored in `model$accuracy` (R, a
+named vector) and `model.accuracy` (Python, a dict), and the main ones are printed.
+All metrics compare the withheld `h` observations against the point forecasts. In R,
+the point forecasts themselves are in `model$forecast`.
 
 | Metric | Description |
 |--------|-------------|
 | ME | Mean Error (bias) |
 | MAE | Mean Absolute Error |
-| RMSE | Root Mean Squared Error |
+| MSE | Mean Squared Error |
+| RMSE | Root Mean Squared Error (Python dict only; R prints `sqrt(MSE)`) |
+| MPE, MAPE | Mean (Absolute) Percentage Error |
 | sCE | Scaled Cumulative Error: `sum(errors) / mean(abs(y_train))` |
-| Asymmetry | Asymmetry coefficient via half-moment (−1 = over-forecast, +1 = under-forecast) |
+| asymmetry | Asymmetry coefficient via half-moment (−1 = over-forecast, +1 = under-forecast) |
 | sMAE | MAE scaled by mean of in-sample actuals |
 | sMSE | MSE scaled by mean² of in-sample actuals |
 | MASE | MAE / mean(abs(diff(y_train))) — scaled by lag-1 naive error |
 | RMSSE | RMSE / sqrt(mean(diff(y_train)²)) |
+| SAME | Scaled Absolute Mean Error |
 | rMAE | MAE relative to naive (random-walk) benchmark |
 | rRMSE | RMSE relative to naive benchmark |
+| rAME | Absolute Mean Error relative to naive benchmark |
+| sPIS | Scaled Periods-In-Stock |
 
 Computed by `greybox.point_measures.measures()` (Python) / `greybox::measures()` (R),
 ensuring identical values across both implementations.
@@ -356,6 +403,7 @@ the training period (red vertical separator).
 
 ## References
 
+- Hyndman, R.J., Koehler, A.B., Ord, J.K., and Snyder, R.D. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer-Verlag.
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
 
 ## See Also
