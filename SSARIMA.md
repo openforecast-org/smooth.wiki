@@ -17,17 +17,22 @@ SSARIMA (State Space ARIMA) implements ARIMA models using the Single Source of E
 ## Function signature (R)
 
 ```r
-ssarima(y, orders = list(ar = c(0), i = c(1), ma = c(1)),
-        lags = c(1, frequency(y)),
-        constant = FALSE, arma = NULL, model = NULL,
-        initial = c("backcasting", "optimal", "two-stage", "complete"),
-        loss = c("likelihood", "MSE", "MAE", "HAM",
-                 "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-        h = 0, holdout = FALSE,
-        bounds = c("admissible", "usual", "none"),
-        silent = TRUE,
-        xreg = NULL, regressors = c("use", "select", "adapt"),
-        initialX = NULL, ...)
+ssarima <- function(y, orders=list(ar=c(0),i=c(1),ma=c(1)), lags=c(1, frequency(y)),
+                    constant=FALSE, arma=NULL, model=NULL,
+                    initial=c("backcasting","optimal","two-stage","complete","gradient"),
+                    loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                    h=0, holdout=FALSE, bounds=c("admissible","usual","none"), silent=TRUE,
+                    xreg=NULL, regressors=c("use","select","adapt"), initialX=NULL,
+                    ...)
+
+auto.ssarima <- function(y, orders=list(ar=c(3,3),i=c(2,1),ma=c(3,3)), lags=c(1,frequency(y)),
+                         fast=TRUE, constant=NULL,
+                         initial=c("backcasting","optimal","two-stage","complete","gradient"),
+                         loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                         ic=c("AICc","AIC","BIC","BICc"),
+                         h=0, holdout=FALSE, bounds=c("admissible","usual","none"), silent=TRUE,
+                         xreg=NULL, regressors=c("use","select","adapt"),
+                         ...)
 ```
 
 ## Overview
@@ -89,15 +94,20 @@ auto.ssarima(y, h=12, holdout=TRUE, fast=FALSE)
 | `y` | vector/ts | — | Time series data. |
 | `orders` | list/vector | `list(ar=0, i=1, ma=1)` | ARIMA orders. |
 | `lags` | numeric vector | `c(1, frequency(y))` | Lags for each order. |
-| `constant` | logical/numeric | `FALSE` | Include constant/drift. |
+| `constant` | logical/numeric | `FALSE` (`NULL` in `auto.ssarima()`, meaning: select) | Include constant/drift. |
 | `arma` | list/vector | `NULL` | Fixed AR/MA parameters. |
-| `initial` | character | `"backcasting"` | Initialisation method. |
+| `model` | ssarima object | `NULL` | A previously estimated model to reuse on new data. |
+| `initial` | character | `"backcasting"` | Initialisation method: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"`. |
 | `loss` | character | `"likelihood"` | Loss function. |
 | `h` | integer | `0` | Forecast horizon. |
 | `holdout` | logical | `FALSE` | Use holdout validation. |
 | `bounds` | character | `"admissible"` | Parameter bounds. |
 | `xreg` | matrix | `NULL` | External regressors. |
-| `regressors` | character | `"use"` | How to handle regressors. |
+| `regressors` | character | `"use"` | How to handle regressors: `"use"`, `"select"`, `"adapt"`. |
+| `initialX` | numeric vector | `NULL` | Fixed initial values of the regressors' parameters. |
+| `silent` | logical | `TRUE` | Suppress printing. |
+| `ic` | character | `"AICc"` | `auto.ssarima()` only: information criterion of the selection. |
+| `fast` | logical | `TRUE` | `auto.ssarima()` only: faster, less exhaustive order search. |
 
 ### Orders Specification
 
@@ -117,12 +127,13 @@ orders = list(ar=c(1,1,0),
 lags = c(1, 24, 168)
 ```
 
-### Initialization Methods
+### Initialisation Methods
 
 - `"backcasting"`: Recommended for high-frequency data
 - `"optimal"`: Optimize all initial states
 - `"two-stage"`: Backcast then optimize
 - `"complete"`: Full backcasting including regressors
+- `"gradient"`: Profiles the loss for the initial states; it supports ETS only, so SSARIMA falls back to backcasting
 
 ### Bounds
 
@@ -149,7 +160,7 @@ Returns an object of class "adam" containing (R only):
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|
-| `model` | character | Model name (e.g., "ARIMA(1,1,1)") |
+| `model` | character | Model name (e.g., "SSARIMA(1,1,1)") |
 | `arma` | list | List of AR/MA parameters |
 | `orders` | list | Order specification |
 | `constant` | numeric | Constant/drift value |
@@ -188,5 +199,5 @@ For multiple seasonal frequencies, [[MSARIMA]] is more computationally efficient
 - [[Orders-and-Lags]] - ARIMA orders and lags specification
 - [[Loss-Functions]] - Loss function options
 - [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
+- [[Initialisation]] - State initialisation methods
 - [[Bounds]] - Parameter restrictions

@@ -17,19 +17,18 @@ GUM (Generalised Univariate Model) is a flexible state-space model that allows c
 ## Function signature (R)
 
 ```r
-gum(y, orders = c(1, 1), lags = c(1, frequency(y)),
-    type = c("additive", "multiplicative"),
-    initial = c("backcasting", "optimal", "two-stage", "complete"),
-    persistence = NULL, transition = NULL,
-    measurement = rep(1, sum(orders)),
-    loss = c("likelihood", "MSE", "MAE", "HAM",
-             "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-    h = 0, holdout = FALSE,
-    bounds = c("usual", "admissible", "none"),
-    silent = TRUE,
-    model = NULL, xreg = NULL,
-    regressors = c("use", "select", "adapt", "integrate"),
-    initialX = NULL, ...)
+gum <- function(y, orders=c(1,1), lags=c(1,frequency(y)), type=c("additive","multiplicative"),
+                initial=c("backcasting","optimal","two-stage","complete","gradient"),
+                persistence=NULL, transition=NULL, measurement=rep(1,sum(orders)),
+                loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                h=0, holdout=FALSE, bounds=c("usual","admissible","none"), silent=TRUE,
+                model=NULL, xreg=NULL, regressors=c("use","select","adapt","integrate"), initialX=NULL, ...)
+
+auto.gum <- function(y, orders=3, lags=frequency(y), type=c("additive","multiplicative","select"),
+                     initial=c("backcasting","optimal","two-stage","complete","gradient"), ic=c("AICc","AIC","BIC","BICc"),
+                     loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                     h=0, holdout=FALSE, bounds=c("usual","admissible","none"), silent=TRUE,
+                     xreg=NULL, regressors=c("use","select","adapt","integrate"), ...)
 ```
 
 ## Overview
@@ -107,13 +106,19 @@ auto.gum(y, type="select")
 | `persistence` | numeric vector | `NULL` | Fixed persistence `g`. |
 | `transition` | matrix | `NULL` | Fixed transition `F`. |
 | `measurement` | numeric vector | `rep(1, sum(orders))` | Measurement vector `w`. |
-| `initial` | character | `"backcasting"` | Initialisation method. |
+| `initial` | character | `"backcasting"` | Initialisation method: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"` (`"gradient"` supports ETS only and falls back to backcasting here). |
 | `loss` | character | `"likelihood"` | Loss function. |
 | `h` | integer | `0` | Forecast horizon. |
 | `holdout` | logical | `FALSE` | Use holdout validation. |
-| `bounds` | character | `"admissible"` | Parameter bounds. |
+| `bounds` | character | `"usual"` | Parameter bounds: `"usual"`, `"admissible"`, `"none"`. |
+| `model` | gum object | `NULL` | A previously estimated model to reuse on new data. |
 | `xreg` | matrix | `NULL` | Explanatory variables (regressors). |
-| `regressors` | character | `"use"` | How to handle regressors. |
+| `regressors` | character | `"use"` | How to handle regressors: `"use"`, `"select"`, `"adapt"`, `"integrate"`. |
+| `initialX` | numeric vector | `NULL` | Fixed initial values of the regressors' parameters. |
+| `silent` | logical | `TRUE` | Suppress printing. |
+| `ic` | character | `"AICc"` | `auto.gum()` only: information criterion of the selection. |
+
+`auto.gum()` has different defaults: `orders=3` (the maximum order) and `lags=frequency(y)` (the maximum lag).
 
 ### Orders and Lags
 
@@ -129,7 +134,7 @@ lags = c(1, 12)
 ### Model Types
 
 - `"additive"`: Standard additive model
-- `"multiplicative"`: Model fitted on log-transformed data
+- `"multiplicative"`: Model fitted on log-transformed data; its name starts with `log`, e.g. `logGUM(2[1],1[12])`
 
 For `auto.gum()`, use `type="select"` for automatic selection.
 
@@ -176,7 +181,7 @@ Returns an object of class "adam" containing (R only):
 | `lags` | numeric vector | Lag specification |
 | `transition` | matrix | Transition matrix F |
 | `persistence` | numeric vector | Persistence vector g |
-| `measurement` | numeric vector | Measurement vector w |
+| `measurement` | matrix | Measurement matrix, one row per observation (obs × states) |
 | `states` | matrix | State matrix |
 | `fitted` | vector | Fitted values |
 | `forecast` | vector | Point forecasts |
@@ -184,11 +189,11 @@ Returns an object of class "adam" containing (R only):
 | `logLik` | numeric | Log-likelihood value |
 | `initial` | vector | Initial state values |
 
-## Optimization Details
+## Optimisation Details
 
 GUM uses two optimizers sequentially:
 
-1. **Initial optimization**: BOBYQA (`algorithm0="NLOPT_LN_BOBYQA"`)
+1. **Initial optimisation**: BOBYQA (`algorithm0="NLOPT_LN_BOBYQA"`)
 2. **Refinement**: Nelder-Mead (`algorithm="NLOPT_LN_NELDERMEAD"`)
 
 Custom settings:
@@ -228,5 +233,5 @@ Use GUM when:
 - [[Orders-and-Lags]] - Orders and lags specification
 - [[Loss-Functions]] - Loss function options
 - [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
+- [[Initialisation]] - State initialisation methods
 - [[Bounds]] - Parameter restrictions
