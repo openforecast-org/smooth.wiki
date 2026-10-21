@@ -78,7 +78,6 @@ class ADAM:
         nlopt_upper: dict | None = None,
         nlopt_lower: dict | None = None,
         nlopt_kwargs: dict | None = None,
-        reg_lambda: float | None = None,
         gnorm_shape: float | None = None,
         smoother: Literal["default", "ma", "lowess", "supsmu", "global"] = "default",
         ets: Literal["conventional", "adam"] = "conventional",

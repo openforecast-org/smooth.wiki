@@ -44,6 +44,8 @@ The **smooth** package implements Single Source of Error (SSOE) state-space mode
 | [[SMA]] | `sma()` | `SMA` | Simple Moving Average. |
 | [[OM]] | `om()`, `omg()`, `auto.om()`, `oes()` | `OM`, `OMG`, `AutoOM` | Occurrence model for intermittent demand. |
 
+R also has `sparma()`, `smoothCombine()` and `cma()`, which have no page here and no Python counterpart; see [[Roadmap]].
+
 ### Utility
 
 | Function | R | Python | Description |

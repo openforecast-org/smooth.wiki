@@ -20,6 +20,8 @@ Status legend:
 | Planned | On the implementation roadmap. |
 | Partial | Exists in Python but missing features compared to R. |
 | Not planned | No plan to port. |
+| Not needed | Python covers the use case another way. |
+| Undecided | R-only; no decision on a port is recorded. |
 
 For the runtime-numerical comparison between R and Python on already-implemented functionality, see [[R-Python-differences]].
 
@@ -27,8 +29,12 @@ For the runtime-numerical comparison between R and Python on already-implemented
 
 | Function | R name | Python | Status | Notes |
 |---|---|---|---|---|
-| Generalised Univariate Model | `gum()`, `auto.gum()` | — | Planned | Whole function. See [[GUM]]. |
+| Generalised Univariate Model | `gum()`, `auto.gum()` | — | Planned | Whole function. See [[GUM]]. Python already has the `sim_gum()` data generator. |
 | State Space ARIMA | `ssarima()`, `auto.ssarima()` | — | Planned | Whole function. See [[SSARIMA]]. The Python port focuses on `MSARIMA` first because it is faster and more general; pure SSARIMA may follow. |
+| Sparse ARMA | `sparma()` | — | Undecided | Whole function. |
+| Combination of smooth models | `smoothCombine()` | — | Undecided | Whole function. |
+| Centred moving average | `cma()` | — | Undecided | Whole function. |
+| ETS-only occurrence wrappers | `oes()`, `oesg()` | — | Not needed | `OM` / `OMG` with an ETS `model` do the same job. See [[OES]]. |
 
 ## Not implemented in either language
 
@@ -39,34 +45,16 @@ per-function tables.
 |---|---|---|---|---|
 | Analytical multi-step estimators — `aMSEh`, `aTMSE`, `aGTMSE`, `aMSCE`, `aGPL` | Accepted, not computed | Rejected | Planned (both) | Closed-form counterparts of the simulated multi-step losses `MSEh` / `TMSE` / `GTMSE` / `MSCE` / `GPL`: the multi-step error covariance would come from the state-space matrices instead of the `ferrors()` error matrix, which removes the `T − h` sample loss and the simulation cost. R currently accepts the five names and its cost function returns a constant `0` for them, so a fit under one of them is meaningless; Python raises. See [[Loss-Functions]]. |
 
-## Simulation functions
-
-The standalone `sim_*` family **is implemented in Python** (`sim_es`, `sim_ssarima`, `sim_ces`, `sim_sma`, `sim_oes`, plus `SimulateResult`). The `.simulate()` method on fitted models is implemented for `ADAM`, `OM`, and `OMG`. The remaining gap is `sim_gum` — present in Python but only useful once `GUM` itself is ported.
-
-| Function | R name | Python name | Status | Notes |
-|---|---|---|---|---|
-| ETS simulation | `sim.es()` | `sim_es()` | Implemented | — |
-| ARIMA simulation | `sim.ssarima()` | `sim_ssarima()` | Implemented | Works without an `SSARIMA` class — direct data generator. |
-| CES simulation | `sim.ces()` | `sim_ces()` | Implemented | — |
-| SMA simulation | `sim.sma()` | `sim_sma()` | Implemented | — |
-| Occurrence simulation | `sim.oes()` | `sim_oes()` | Implemented | — |
-| GUM simulation | `sim.gum()` | `sim_gum()` | Implemented (standalone) | The data generator works; full `GUM` model not ported. |
-| `.simulate()` method on fitted model | `simulate(model)` | `model.simulate(...)` | Implemented | Available on `ADAM`, `OM`, `OMG`. |
-
-See [[Simulation-Functions]] for the R-side documentation and notes on how the Python `sim_*` functions mirror it.
-
 ## Methods missing in Python
 
-Extractor methods that exist on R model objects, and where the Python `ADAM` / `ES` / `CES` / etc. equivalents stand.
+Extractor methods that exist on R model objects and have no Python counterpart.
 
 | Method | R | Status | Notes |
 |---|---|---|---|
-| `pointLik()` | Yes | Yes | `model.point_lik()`, on `ADAM`, `ES`, `MSARIMA`, `SMA`, `OM`, `OMG`. Not on `CES`. See [[Likelihood-and-Information-Criteria]]. |
-| `pAIC()` / `pBIC()` | Yes | Planned | Point information criteria. |
-| `accuracy()` | Yes | Planned | Forecast accuracy measures. |
+| `pAIC()` / `pBIC()` | Yes (greybox, via `pointLik`) | Planned | Point information criteria. `point_lik()` itself exists on every Python model. |
+| `accuracy()` | Yes | Partial | Python has no method. `ADAM`, `ES`, `MSARIMA` and `SMA` store the holdout measures in the `.accuracy` attribute when `holdout=True`; `CES`, `TBATS`, `OM` and `OMG` leave it unset, where R's `ces()`, `tbats()` and `om()` compute it. |
 | `pls()` | Yes | Planned | Prediction-likelihood score. |
-| `extractScale()` | Yes | Yes | `model.extract_scale()`. See [[Scale-Model]] and [[Model-Information]]. |
-| `extractSigma()` | Yes | Yes | `model.extract_sigma()`. See [[Model-Information]]. |
+| `sm()` on a CES model | Yes | Partial | `.sm()` exists on `ADAM` and its wrappers, and on `TBATS`, but not on `CES`. See [[Scale-Model]]. |
 | `implant()` | Yes | Not needed | Python assigns instead: `location.scale_model = scale`. See [[Scale-Model]]. |
 | `xtable()` | Yes | Not planned | LaTeX table output; R-only. |
 
@@ -76,11 +64,13 @@ These accept fewer options in Python than in R.
 
 | Surface | R | Python | Status |
 |---|---|---|---|
-| Reusing a previously fitted model as `model=` | Yes | Not supported | Not planned |
+| Reusing a previously fitted model as `model=` | Yes | Not supported: a non-string `model` is replaced by `"ZZZ"` | Not planned |
+| `distribution="dalaplace"` | Yes | Not supported: falls back to `"dnorm"` without a warning | Undecided |
 | `regressors="integrate"` (GUM-only option) | Yes | — | Implemented only once `GUM` is ported. |
 | `orders` for `SSARIMA`, `GUM` | Yes | — | Implemented only once those functions are ported. |
-
-External regressors (`X=`, `regressors=`) **are** supported in Python on `ADAM`, `ES`, `CES`, `MSARIMA`, and `OM` / `OMG`. Earlier revisions of this page mistakenly listed them as Roadmap items.
+| ETS formulation per sub-model of the general occurrence model (`etsA`, `etsB` in `omg()`) | Yes | One `ets` for both sub-models of `OMG` | Partial |
+| `formula`, `smoother` and `parallel` in automatic occurrence selection (`auto.om()`) | Yes | `AutoOM` has none of them | Partial |
+| `xreg` in `oes()` / `oesg()` | Yes | — | Not needed: `OM.fit(y, X=...)` |
 
 ## How to read this list
 

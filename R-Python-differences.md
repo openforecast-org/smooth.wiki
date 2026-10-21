@@ -292,6 +292,21 @@ reproduces `solve(vcov(m, type = "hessian"))` to 2.7e-11.
 asymptotically; comparing one against the other across languages will show
 differences of tens of percent that mean nothing.
 
+### 2.4 Occurrence-model defaults and names
+
+Three behavioural differences in the occurrence models, checked on the
+working trees of both packages (R `smooth` 4.6.0.41001, Python `smooth`
+1.0.9):
+
+| Behaviour | R | Python |
+|---|---|---|
+| ARIMA orders in automatic occurrence selection | `auto.om()` selects them by default (`orders=list(ar=c(3,3), i=c(2,1), ma=c(3,3), select=TRUE)`) | `AutoOM` fits none unless `arima_select=True` |
+| Model name with regressors | `oETSX(MNN)[O]` | `oETS(MNN)[O]` |
+| Holdout accuracy of an occurrence model | `om()` stores `$accuracy` | `OM` / `OMG` leave `.accuracy` unset |
+
+The first one means the two can select different occurrence models on the
+same series with their default arguments. See [[OM]] and [[Roadmap]].
+
 ## 3. The parity test suite
 
 The cross-language tests live beside the ordinary ones and carry the `r_parity`
@@ -304,14 +319,10 @@ cd python
 pytest tests/ -m "r_parity or r_comparison"
 ```
 
-On the versions above: **457 passed, 3 xfailed**, in about five minutes. The
-three expected failures are all on `simulate.om`:
-
-| Test | Reason |
-|---|---|
-| `test_om_simulate_latent_matches_r` | The two OM fits on the same small intermittent series land on different smoothing parameters, and the latent series differ by exactly `alpha_python / alpha_R`. An OM-fit-parity issue, not a simulate-path one. |
-| `test_om_simulate_seasonal_matches_r` | Multiplicative-seasonal OM (`MNM`) produces all-NaN latent output on the Python side under matched errors. |
-| `test_om_simulate_arima_matches_r` | R's `simulate.om` on an OM with ARMA orders aborts inside the kernel (`incompatible matrix dimensions: 2x1 and 1x1`). |
+On the working trees of R `smooth` 4.6.0.41001 (greybox 2.0.10, R 4.6.1) and
+Python `smooth` 1.0.9 (greybox 1.0.9, CPython 3.14.4): **782 passed, no
+expected failures**, in about 27 minutes single-threaded
+(`OMP_NUM_THREADS=1`).
 
 Tolerances the suite enforces:
 
