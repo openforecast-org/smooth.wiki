@@ -93,7 +93,6 @@ class OM(ADAM):
         ma_order: Union[int, List[int]] = 0,
         orders: Optional[Dict[str, Any]] = None,
         constant: bool = False,
-        formula: Optional[str] = None,
         regressors: Literal["use", "select", "adapt"] = "use",
         occurrence: str = "auto",
         loss: Union[
@@ -133,8 +132,6 @@ class OMG:
         orders_b: Optional[Dict[str, Any]] = None,
         constant_a: bool = False,
         constant_b: Optional[bool] = None,
-        formula_a: Optional[str] = None,
-        formula_b: Optional[str] = None,
         regressors_a: Literal["use", "select", "adapt"] = "use",
         regressors_b: Optional[str] = None,
         persistence_a: Optional[Dict[str, float]] = None,
@@ -239,7 +236,7 @@ Because each sub-model can be ETS, ARIMA, or their ETSX/ARIMAX variants (with re
 | ETS + ARIMA + regressors | oETS+ARIMAX | `oETSX(MNN)[O]+ARIMA(1,0,0)` |
 | None of them (`model="NNN"`) | oConstant level | `oConstant level[O]` |
 
-All variants are fitted through the same `OM` / `om()` interface by combining the `model`, `orders`, and `formula` / `X` parameters. In R the regressors are columns of `data` (with `formula` selecting them); `om()` has no `xreg` argument, and one passed through `...` is ignored (`oes()` takes `xreg` and binds it to `y`, see [[OES]]). In Python every column of `X` is a regressor: `formula` is accepted but does not choose the columns (see [[Roadmap]]). Both languages name the models as in the table, with the `X` of the regressors.
+All variants are fitted through the same `OM` / `om()` interface by combining the `model`, `orders` and regressor parameters. In R the regressors are columns of `data` (with `formula` selecting them); `om()` has no `xreg` argument, and one passed through `...` is ignored (`oes()` takes `xreg` and binds it to `y`, see [[OES]]). In Python the regressors are the columns of `X`. Both languages name the models as in the table, with the `X` of the regressors.
 
 With regressors, the coefficients of the probability start from the logistic regression (`alm(distribution="plogis")`) of the occurrence indicator on all the observations, zeros and ones, with the opposite sign for the inverse odds ratio; `omg()` / `OMG` split them in halves between its two sides, whose probability depends on their difference. `om()` then takes at least 1000 iterations of the optimiser, as `adam()`. The forecast takes the future regressors from `newdata` (R) / `X` of `predict()` (Python).
 
@@ -340,7 +337,7 @@ When discussing the occurrence part alone, the bracket shows the sub-model type,
 
 Users only need to import `OM`; the other classes (`OMG`, `AutoOM`) are available for explicit use.
 
-The redirect passes all the arguments given to `OM` on, as R's `om()` passes them to `omg()` and `auto.om()`. For `"general"`, `model`, `constant`, `formula`, `regressors`, `persistence`, `phi` and `arma` become those of sub-model A (and so of B), and the orders (`orders` or `ar_order` / `i_order` / `ma_order`) become `orders_a`. For `"auto"`, the orders of `OM` go to `AutoOM` without selection, as R's `om()` passes its default `orders` with `select=FALSE`: `OM()` selects no ARIMA, while `AutoOM()` does. An argument the target does not take (`formula` for `AutoOM`) raises a `TypeError`.
+The redirect passes all the arguments given to `OM` on, as R's `om()` passes them to `omg()` and `auto.om()`. For `"general"`, `model`, `constant`, `regressors`, `persistence`, `phi` and `arma` become those of sub-model A (and so of B), and the orders (`orders` or `ar_order` / `i_order` / `ma_order`) become `orders_a`. For `"auto"`, the orders of `OM` go to `AutoOM` without selection, as R's `om()` passes its default `orders` with `select=FALSE`: `OM()` selects no ARIMA, while `AutoOM()` does. An argument the target does not take raises a `TypeError`.
 
 ## ETS Model Specification
 
@@ -640,7 +637,7 @@ g.vcov(type="hessian")  # observed Fisher Information
 | `ma_order` | - | int/List[int] | 0 | MA order(s) |
 | `occurrence` | character | str | `"auto"` | Link function type; see link table above. `"general"` returns an `omg` / `OMG`, `"auto"` selects the type (in Python, an `AutoOM`) |
 | `constant` | logical | bool | FALSE / False | Include constant/drift term |
-| `formula` | formula | str/None | NULL / None | External regressors formula (R); accepted but not used in Python, where every column of `X` is a regressor |
+| `formula` | formula | - | NULL | External regressors formula (R only; Python takes the regressors through `X`) |
 | `regressors` | character | str | `"use"` | Regressor handling: `"use"`, `"select"` (stepwise on the occurrence indicator), or `"adapt"` |
 | `persistence` | vector | Dict[str,float]/None | NULL / None | Fixed smoothing parameters; keys `"alpha"`, `"beta"`, `"gamma"` |
 | `phi` | numeric | float/None | NULL / None | Damping parameter |
@@ -675,8 +672,8 @@ g.vcov(type="hessian")  # observed Fisher Information
 | `phiB` | `phi_b` | NULL / None | Damping for sub-model B |
 | `armaA` | `arma_a` | NULL / None | Fixed ARMA coefficients for sub-model A |
 | `armaB` | `arma_b` | NULL / None | Fixed ARMA coefficients for sub-model B |
-| `formulaA` | `formula_a` | NULL / None | Regressor formula for sub-model A |
-| `formulaB` | `formula_b` | NULL / None | Regressor formula for sub-model B |
+| `formulaA` | - | NULL | Regressor formula for sub-model A (R only) |
+| `formulaB` | - | `formulaA` | Regressor formula for sub-model B (R only) |
 | `regressorsA` | `regressors_a` | `"use"` | Regressor handling for sub-model A |
 | `regressorsB` | `regressors_b` | same as `regressorsA` / `regressors_a` | Regressor handling for sub-model B |
 | `etsA`, `etsB` | `ets` | `"conventional"` | ETS formulation. R sets it per sub-model (`etsB` defaults to `etsA`); Python has one `ets` for both |

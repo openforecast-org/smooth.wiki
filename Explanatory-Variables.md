@@ -311,7 +311,7 @@ If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to
 | ES | — | Yes | Yes | `"use"`, `"select"` |
 | MSARIMA | — | Yes | Yes | `"use"`, `"select"`, `"adapt"` |
 | CES | — | Yes | Yes | R: `"use"`, `"select"`, `"adapt"`; Python: `"use"`, `"select"` |
-| OM / OMG | Yes (`formula`) | — | Yes (`formula` not used) | `"use"`, `"select"`, `"adapt"` |
+| OM / OMG | Yes (`formula`) | — | Yes | `"use"`, `"select"`, `"adapt"` |
 | OES (R-only) | — | Yes | — | `"use"`, `"select"` |
 | SSARIMA (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"` |
 | GUM (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"`, `"integrate"` |

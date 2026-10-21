@@ -69,7 +69,6 @@ These accept fewer options in Python than in R.
 | `orders` for `SSARIMA`, `GUM` | Yes | — | Implemented only once those functions are ported. |
 | ETS formulation per sub-model of the general occurrence model (`etsA`, `etsB` in `omg()`) | Yes | One `ets` for both sub-models of `OMG` | Partial |
 | `formula` and `parallel` in automatic occurrence selection (`auto.om()`) | Yes | `AutoOM` has neither | Partial |
-| `formula` of `om()` / `omg()` | Yes | `OM(formula=...)` and `OMG(formula_a=..., formula_b=...)` are accepted but do not choose the columns: every column of `X` is a regressor | Partial |
 | `xreg` in `oes()` / `oesg()` | Yes | — | Not needed: `OM.fit(y, X=...)` |
 
 ## How to read this list
