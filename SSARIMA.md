@@ -133,7 +133,7 @@ lags = c(1, 24, 168)
 - `"optimal"`: Optimize all initial states
 - `"two-stage"`: Backcast then optimize
 - `"complete"`: Full backcasting including regressors
-- `"gradient"`: Profiles the loss for the initial states; it supports ETS only, so SSARIMA falls back to backcasting
+- `"gradient"`: Solves for the initial states by least squares at the current parameters instead of backcasting (see [[Initialisation]])
 
 ### Bounds
 

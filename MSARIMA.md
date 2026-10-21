@@ -348,7 +348,7 @@ Fixed parameters do not appear in `model.coef` (nothing to estimate). They are r
 - `"optimal"`: Optimize initial states
 - `"two-stage"`: Backcast then optimize
 - `"complete"`: Full backcasting including regressors
-- `"gradient"`: Solves for the initial states by profiling the loss; it supports ETS only, so for ARIMA it falls back to backcasting (see [[Initialisation]])
+- `"gradient"`: Solves for the initial states by least squares at the current parameters instead of backcasting (see [[Initialisation]])
 
 More detailed explanation is provided in [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html) of Svetunkov (2023).
 

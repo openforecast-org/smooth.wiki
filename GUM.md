@@ -106,7 +106,7 @@ auto.gum(y, type="select")
 | `persistence` | numeric vector | `NULL` | Fixed persistence `g`. |
 | `transition` | matrix | `NULL` | Fixed transition `F`. |
 | `measurement` | numeric vector | `rep(1, sum(orders))` | Measurement vector `w`. |
-| `initial` | character | `"backcasting"` | Initialisation method: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"` (`"gradient"` supports ETS only and falls back to backcasting here). |
+| `initial` | character | `"backcasting"` | Initialisation method: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"`. |
 | `loss` | character | `"likelihood"` | Loss function. |
 | `h` | integer | `0` | Forecast horizon. |
 | `holdout` | logical | `FALSE` | Use holdout validation. |
