@@ -147,7 +147,8 @@ lags = c(1, 24, 168)
 # ARIMAX model
 ssarima(y, orders=list(ar=1, i=1, ma=1), xreg=X)
 
-# Automatic regressor selection
+# Automatic regressor selection, as in adam(): stepwise() on the errors
+# of the model without the regressors, then the refit with the selected ones
 ssarima(y, orders=list(ar=1, i=1, ma=1), xreg=X, regressors="select")
 
 # Adaptive regressors

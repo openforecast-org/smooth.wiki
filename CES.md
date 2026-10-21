@@ -152,7 +152,7 @@ auto.ces(AirPassengers, h=18, holdout=TRUE)
 
 ### With External Regressors
 
-> **Note**: External regressors go in `xreg` in R and in `X` of `fit()` / `predict()` in Python. Python supports `regressors="use"` and `"select"`; `"adapt"` is R-only.
+> **Note**: External regressors go in `xreg` in R and in `X` of `fit()` / `predict()` in Python. Python supports `regressors="use"` and `"select"`; `"adapt"` is R-only. `"select"` works as in `adam()`: `stepwise()` selects the regressors on the in-sample errors of the model without them, and the model is refitted with the selected ones. The coefficients start from ALM with a trend on the observed values. See [[Explanatory-Variables]].
 
 ```r
 # CES with explanatory variables (R)

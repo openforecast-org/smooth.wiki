@@ -160,7 +160,8 @@ gum(y, orders=c(2), lags=c(1), measurement=c(1, 0.5))
 # Basic GUMX
 gum(y, orders=c(1,1), lags=c(1,4), xreg=X)
 
-# Automatic regressor selection
+# Automatic regressor selection, as in adam(): stepwise() on the errors
+# of the model without the regressors, then the refit with the selected ones
 gum(y, orders=c(1,1), lags=c(1,4), xreg=X, regressors="select")
 
 # Adaptive regressors
