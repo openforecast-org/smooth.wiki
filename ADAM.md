@@ -34,6 +34,7 @@ adam(data, model = "ZXZ", lags = c(frequency(data)),
      arma = NULL,
      ic = c("AICc", "AIC", "BIC", "BICc"),
      bounds = c("usual", "admissible", "none"),
+     smoother = c("default", "ma", "lowess", "supsmu", "global"),
      silent = TRUE, ets = c("conventional", "adam"), ...)
 ```
 
@@ -43,43 +44,40 @@ adam(data, model = "ZXZ", lags = c(frequency(data)),
 class ADAM:
     def __init__(
         self,
-        model: str | list[str] = "ZXZ",
-        lags: list[int] | None = None,
-        ar_order: int | list[int] = 0,
-        i_order: int | list[int] = 0,
-        ma_order: int | list[int] = 0,
-        orders: dict | None = None,
+        model: Union[str, List[str]] = "ZXZ",
+        lags: Optional[Union[List[int], NDArray]] = None,
+        ar_order: Union[int, List[int]] = 0,
+        i_order: Union[int, List[int]] = 0,
+        ma_order: Union[int, List[int]] = 0,
+        orders: Optional[Dict[str, Any]] = None,
         arima_select: bool = False,
-        constant: bool | float = False,
+        constant: Union[bool, float] = False,
         regressors: Literal["use", "select", "adapt"] = "use",
-        distribution: str | None = None,
-        loss: str = "likelihood",
-        loss_horizon: int | None = None,
+        distribution: Optional[Union[DISTRIBUTION_OPTIONS, str]] = None,
+        loss: LOSS_OPTIONS = "likelihood",
         outliers: Literal["ignore", "use", "select"] = "ignore",
         outliers_level: float = 0.99,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
         bounds: Literal["usual", "admissible", "none"] = "usual",
         occurrence: Union[OCCURRENCE_OPTIONS, str] = "none",
-        persistence: dict | float | None = None,
-        phi: float | None = None,
-        initial: str = "backcasting",
-        n_iterations: int | None = None,
-        arma: dict | None = None,
+        persistence: Optional[Union[Dict[str, float], float]] = None,
+        phi: Optional[float] = None,
+        initial: INITIAL_OPTIONS = "backcasting",
+        n_iterations: Optional[int] = None,
+        head_length: Optional[int] = None,
+        arma: Optional[Dict[str, Any]] = None,
         verbose: int = 0,
-        h: int | None = None,
+        h: Optional[int] = None,
         holdout: bool = False,
         fast: bool = False,
-        lambda_param: float | None = None,
+        lambda_param: Optional[float] = None,
         profiles_recent_provided: bool = False,
-        profiles_recent_table: Any = None,
+        profiles_recent_table: Optional[Any] = None,
         fi: bool = False,
-        step_size: float | None = None,
-        nlopt_initial: dict | None = None,
-        nlopt_upper: dict | None = None,
-        nlopt_lower: dict | None = None,
-        nlopt_kwargs: dict | None = None,
-        gnorm_shape: float | None = None,
-        smoother: Literal["default", "ma", "lowess", "supsmu", "global"] = "default",
+        step_size: Optional[float] = None,
+        nlopt_kwargs: Optional[Dict[str, Any]] = None,
+        gnorm_shape: Optional[float] = None,
+        smoother: SmootherType = SMOOTHER_DEFAULT,
         ets: Literal["conventional", "adam"] = "conventional",
         **kwargs,
     ) -> None: ...
@@ -88,6 +86,8 @@ class ADAM:
     def predict(self, h=None, X=None, interval=None, level=None,
                 side="both") -> "ForecastResult": ...
 ```
+
+`**kwargs` takes `lambda` (an alias of `lambda_param`) and `print_level`; any other unknown keyword raises a `TypeError` naming it, in `ADAM` and the classes built on it.
 
 R↔Python parameter mapping for ARIMA orders:
 
@@ -176,8 +176,8 @@ model.fit(y)
 `ADAM` (and [[AutoADAM]]) resolves the ARIMA-order arguments with a single precedence rule:
 
 1. **`orders` (dict) wins.** When supplied, the scalar `ar_order` / `i_order` / `ma_order` parameters are **ignored** and a `UserWarning` is emitted to flag the conflict.
-2. **Otherwise, the scalar triplet is used** when any of `ar_order` / `i_order` / `ma_order` has a non-zero value. In `ADAM` these are treated as fixed orders.
-3. **Otherwise**, no ARIMA component is fitted.
+2. **Otherwise, the scalar triplet is used** when any of `ar_order` / `i_order` / `ma_order` has a non-zero value. In `ADAM` these are fixed orders, or the maximum orders of the selection with `arima_select=True`.
+3. **Otherwise**, `ADAM` fits no ARIMA component (`AutoADAM` selects the orders up to R's `auto.adam()` defaults).
 
 ### Fixed ARMA Parameters (`arma`)
 
