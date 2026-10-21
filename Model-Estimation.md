@@ -19,22 +19,23 @@ This page documents the estimation parameters shared across ADAM and related fun
 | `ic` | string | `"AICc"` | `"AIC"`, `"AICc"`, `"BIC"`, `"BICc"` | All forecasting functions. |
 | `bounds` | string | `"usual"` (CES/SSARIMA: `"admissible"`) | See [[Bounds]]. | All forecasting functions. |
 | `silent` (R) / `verbose` (Python) | logical / int | R: `TRUE`. Python: `0`. | R: `TRUE`/`FALSE`. Python: 0–3. | All forecasting functions. |
-| `FI` (R only) | logical | `FALSE` | `TRUE`/`FALSE` | R `adam`, `om`, `omg`. Python computes the FD-Hessian inside `vcov()` automatically. |
+| `FI` (R, in `...`) / `fi` (Python) | logical / bool | `FALSE` / `False` | `TRUE`/`FALSE` | R `adam` and its wrappers, `om`, `omg`. Python `ADAM` and its wrappers, `CES`. |
 | `stepSize` (R) / `step_size` (Python) | numeric | `~1.22e-4` (= ε^(1/4)) | Positive float. | FI / vcov calculation. |
-| `nIterations` (R) / `n_iterations` (Python) | int | `2` | Positive int. | Backcasting refinement loops. |
-| `smoother` | string | `"default"` | `"default"`, `"ma"`, `"lowess"`, `"global"`, `"supsmu"` (R-only) | `adam`/`ADAM`, `es`/`ES`, `om`/`OM`, `omg`/`OMG`, `oes`, `oesg`. A documented argument (no longer via `...`). `"default"` → `"ma"` for `initial="optimal"`, `"global"` otherwise. Used by `msdecompose`. |
-| NLopt options | R: `...`. Python: `nlopt_kwargs` dict. | Algorithm-specific. | See [NLopt Optimizer Parameters](#nlopt-optimizer-parameters) below. | All. |
+| `nIterations` (R) / `n_iterations` (Python) | int | `2` for backcasting, `1` otherwise | Positive int. | Backcasting refinement loops. |
+| `headLength` (R, in `...`) / `head_length` (Python) | int | `NULL` / `None` (= the maximum lag) | Non-negative int; `0` switches the head filtering off. | Backcasting; see [[Initialisation]]. |
+| `smoother` | string | `"default"` | `"default"`, `"ma"`, `"lowess"`, `"global"`, `"supsmu"` (Python computes it with LOWESS) | `adam`/`ADAM`, `es`/`ES`, `om`/`OM`, `omg`/`OMG`, `oes`, `oesg`. `"default"` → `"ma"` for `initial="optimal"`, `"global"` otherwise. Used by `msdecompose`. |
+| NLopt options | R: `...`. Python: `nlopt_kwargs` dict. | Algorithm-specific. | See [NLopt Optimiser Parameters](#nlopt-optimizer-parameters) below. | All. |
 
 <a id="nlopt-optimizer-parameters"></a>
-## NLopt Optimizer Parameters
+## NLopt Optimiser Parameters
 
 The smooth package uses NLopt for numerical optimisation. These parameters control the optimisation behaviour:
 
 | Parameter | R (via `...`) | Python (via `nlopt_kwargs`) | Default | Description |
 |-----------|---------------|--------|---------|-------------|
 | `algorithm` | Yes | Yes | `"NLOPT_LN_NELDERMEAD"` | Optimiser algorithm |
-| `maxeval` | Yes | Yes | 40×len(B) | Maximum evaluations |
-| `maxtime` | Yes | Yes | None/1800s | Maximum time (seconds) |
+| `maxeval` | Yes | Yes | 40×len(B), at least 1000 with regressors | Maximum evaluations |
+| `maxtime` | Yes | Yes | -1 (no limit) | Maximum time (seconds) |
 | `xtol_rel` | Yes | Yes | 1e-6 | Relative parameter tolerance |
 | `xtol_abs` | Yes | Yes | 1e-8 | Absolute parameter tolerance |
 | `ftol_rel` | Yes | Yes | 1e-8 | Relative function tolerance |
@@ -71,7 +72,7 @@ model.fit(y)
 
 ## Initial Parameter Vector (B)
 
-`B` is the flat vector of all parameters passed to the optimizer. Providing it overrides the automatically computed starting point. Providing `lb`/`ub` replaces the automatically computed bounds entirely — the values are used as-is without adjustment.
+`B` is the flat vector of all parameters passed to the optimiser. Providing it overrides the automatically computed starting point. Providing `lb`/`ub` replaces the automatically computed bounds entirely — the values are used as-is without adjustment.
 
 The order of parameters in `B` depends on what the model estimates:
 
@@ -80,7 +81,7 @@ The order of parameters in `B` depends on what the model estimates:
 3. ARMA coefficients — if ARIMA components are present
 4. Initial ETS states (level, trend, seasonal) — only when `initial="optimal"` or `"two-stage"`
 5. Initial ARIMA states — only when `initial="optimal"` or `"two-stage"`
-6. External regressor coefficients — if `regressors` is not `"complete"`
+6. External regressor coefficients — unless `initial="complete"`
 7. Constant term — if included
 
 With the default `initial="backcasting"`, initial states are not in `B`, so for a simple `AAN` model `B` is just `[alpha, beta]`.
@@ -107,13 +108,13 @@ If `B` is outside the supplied bounds, R adjusts the bounds slightly to accommod
 
 ### Python Usage
 
-In Python, pass `B_initial`, `lb`, and `ub` inside `nlopt_kwargs`. When provided, they are used exactly as given — the internally computed starting point and bounds are not used.
+In Python, pass `B`, `lb`, and `ub` inside `nlopt_kwargs` (`B_initial` is accepted as an alias of `B`). When provided, they are used exactly as given — the internally computed starting point and bounds are not used. They apply to the estimated model only and are ignored during model selection.
 
 ```python
 # AAN with backcasting: B = [alpha, beta]
 model = ADAM(model="AAN",
              nlopt_kwargs={
-                 "B_initial": [0.3, 0.1],   # starting point: alpha=0.3, beta=0.1
+                 "B": [0.3, 0.1],           # starting point: alpha=0.3, beta=0.1
                  "lb": [0, 0],              # lower bounds
                  "ub": [1, 1],              # upper bounds
              })
@@ -122,7 +123,7 @@ model.fit(y)
 # ANA (no trend) with backcasting: B = [alpha, gamma]
 model = ES(model="ANA", lags=12,
            nlopt_kwargs={
-               "B_initial": [0.4, 0.2],
+               "B": [0.4, 0.2],
                "lb": [0.1, 0.05],
                "ub": [0.9, 0.5],
            })
@@ -150,9 +151,7 @@ The `smoother` parameter controls how `msdecompose` obtains the initial states �
 | `"ma"` | Yes | Yes | Moving Average (the classical centred moving-average decomposition) |
 | `"lowess"` | Yes | Yes | LOcally WEighted Scatterplot Smoothing |
 | `"global"` | Yes | Yes | Global model fitted to the data |
-| `"supsmu"` | Yes | No | Friedman's SuperSmoother |
-
-**Note**: Starting from smooth for R v4.5.1 and Python v1.0.7, `smoother` is a documented argument (previously passed via `...`) and its default is `smoother="default"`, which resolves to `"ma"` for `initial="optimal"` and to `"global"` for every other initialisation method. Earlier versions used a fixed `"global"` default (which itself replaced the original `"lowess"` in R v4.4.1 / Python v1.0.1).
+| `"supsmu"` | Yes | Accepted, computed with LOWESS | Friedman's SuperSmoother |
 
 ### R Usage
 
@@ -175,7 +174,7 @@ See [[msdecompose]] for more details on the decomposition process.
 
 ## Fisher Information
 
-The Fisher Information matrix can be computed for uncertainty quantification. R exposes it as a top-level argument to `adam()`; Python computes the FD-Hessian inside `vcov()` instead of as a separate argument (see [[R-Python-differences]] for the shared FD-Hessian implementation).
+The Fisher Information matrix can be computed for uncertainty quantification: `FI=TRUE` in R (in `...`), `fi=True` in Python. Both use the same finite-difference Hessian in the shared C++ core. `vcov(type="hessian")` computes it on demand in both languages, so the argument is needed only to keep the matrix in the fitted object.
 
 > **`vcov()` defaults to OPG, not the Hessian.** For coefficient uncertainty,
 > `vcov()` / `confint()` / `summary()` now default to the **OPG / BHHH**
@@ -184,10 +183,10 @@ The Fisher Information matrix can be computed for uncertainty quantification. R 
 > observed Fisher Information described here is `type="hessian"`. See
 > [[Coefficients-and-Parameters]] for the full comparison.
 
-| Parameter | R | Default | Description |
-|-----------|---|---------|-------------|
-| `FI` | Yes | `FALSE` | Whether to compute the Fisher Information matrix. |
-| `stepSize` | Yes | ~1.22e-4 | Step size for Hessian calculation. |
+| Parameter (R / Python) | Default | Description |
+|-----------|---------|-------------|
+| `FI` / `fi` | `FALSE` / `False` | Whether to compute the Fisher Information matrix. |
+| `stepSize` / `step_size` | ~1.22e-4 (= ε^(1/4)) | Step size for Hessian calculation. |
 
 ### R Usage
 
@@ -200,6 +199,17 @@ model <- adam(y, model="AAN",
 model$FI
 ```
 
+> **R constraint**: `adam(..., FI=TRUE)$FI` currently holds the flag `TRUE`, not the
+> matrix. The observed Fisher Information is obtained with `solve(vcov(model, type="hessian"))`,
+> or in Python with `model.fisher_information_`.
+
+### Python Usage
+
+```python
+model = ADAM(model="AAN", fi=True, step_size=1e-5).fit(y)
+model.fisher_information_
+```
+
 The Fisher Information is used for computing standard errors and confidence intervals of parameters. This is done automatically by the `vcov()` method in R, see [[Coefficients-and-Parameters]].
 
 ## Backcasting Iterations
@@ -210,6 +220,8 @@ Backcasting is used to refine initial state estimates by iterating between forwa
 |-----------|---|--------|---------|-------------|
 | `nIterations` | Yes | - | 2 | Number of backcasting iterations |
 | `n_iterations` | - | Yes | 2 | Number of backcasting iterations |
+| `headLength` | Yes | - | maximum lag | Length of the head of backcasting (see [[Initialisation]]) |
+| `head_length` | - | Yes | maximum lag | Length of the head of backcasting |
 
 ### R Usage
 
