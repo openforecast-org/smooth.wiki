@@ -21,15 +21,13 @@ The scale model is a second ADAM, fitted to a transform of the location model's 
 ### R
 
 ```r
-sm(object, model = "YYY", lags = NULL,
-   orders = list(ar = c(0), i = c(0), ma = c(0), select = FALSE),
-   constant = FALSE, formula = NULL,
-   regressors = c("use", "select", "adapt"), data = NULL,
-   persistence = NULL, phi = NULL,
-   initial = c("optimal", "backcasting"), arma = NULL,
-   ic = c("AICc", "AIC", "BIC", "BICc"),
-   bounds = c("usual", "admissible", "none"),
-   silent = TRUE, ...)
+sm.adam <- function(object, model="YYY", lags=NULL,
+                    orders=list(ar=c(0),i=c(0),ma=c(0),select=FALSE),
+                    constant=FALSE, formula=NULL,
+                    regressors=c("use","select","adapt"), data=NULL,
+                    persistence=NULL, phi=NULL, initial=c("optimal","backcasting"), arma=NULL,
+                    ic=c("AICc","AIC","BIC","BICc"), bounds=c("usual","admissible","none"),
+                    silent=TRUE, ...)
 ```
 
 ### Python
@@ -38,15 +36,18 @@ sm(object, model = "YYY", lags = NULL,
 from smooth import sm
 
 def sm(
-    location,
-    model: str | None = None,
-    lags: list[int] | None = None,
-    orders: dict | None = None,
-    constant: bool | None = None,
-    regressors: str | None = None,
-    X=None,
-    **kwargs,
-): ...
+    location: Any,
+    model: Optional[str] = None,
+    lags: Optional[Any] = None,
+    orders: Optional[Any] = None,
+    constant: Optional[bool] = None,
+    regressors: Optional[str] = None,
+    X: Optional[Any] = None,
+    **kwargs: Any,
+) -> Any:
+
+# method of a fitted ADAM
+def sm(self, **kwargs)
 ```
 
 Also available as a method: `model.sm(...)`, which is the usual way to call it. The two are the same function — `sm(model, ...)` mirrors R's call form.
