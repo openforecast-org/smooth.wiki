@@ -12,7 +12,7 @@ related: [ADAM, Roadmap]
 
 The smooth package provides simulation functions for generating synthetic time series data from various state-space models. These are useful for Monte Carlo experiments, model validation, and understanding model behaviour.
 
-The standalone simulators are available in both R (as `sim.<model>()`) and Python (as `sim_<model>()`). A `.simulate()` method on the fitted model is available on R model objects and on Python `ADAM`, `OM`, and `OMG`.
+The standalone simulators are available in both R (as `sim.<model>()`) and Python (as `sim_<model>()`). A `.simulate()` method on the fitted model is available on R model objects and on Python `ADAM` and the classes built on it (`ES`, `MSARIMA`, `SMA`, `AutoADAM`, `AutoMSARIMA`), `CES`, `OM` and `OMG`.
 
 ## Overview
 
@@ -24,7 +24,47 @@ The standalone simulators are available in both R (as `sim.<model>()`) and Pytho
 | `sim.gum()` / `sim_gum()` | GUM | Yes | Yes (standalone data generator) | Full `GUM` model itself is R-only — see [[Roadmap]]. |
 | `sim.sma()` / `sim_sma()` | SMA | Yes | Yes | Simulates from Simple Moving Average models |
 | `sim.oes()` / `sim_oes()` | oETS | Yes | Yes | Simulates occurrence probabilities |
-| `simulate(model)` / `model.simulate(...)` | Any fitted model | Yes | `ADAM`, `OM`, `OMG` | Simulates from an already-fitted object |
+| `simulate(model)` / `model.simulate(...)` | Any fitted model | Yes | `ADAM` and its subclasses, `CES`, `OM`, `OMG` | Simulates from an already-fitted object |
+
+<a id="python"></a>
+## Python
+
+The Python simulators take the R arguments under snake_case names (`initialSeason` → `initial_season`; in `sim_oes`, `modelB` → `model_b`, `persistenceB` → `persistence_b`, `phiB` → `phi_b`, `initialB` → `initial_b`, `initialSeasonB` → `initial_season_b`), with the same defaults, plus:
+
+- `seed` — seed of the random draws, for reproducible series (R: call `set.seed()` first);
+- `randomizer` — the name of a generator (as in R) or a callable taking the number of draws `n`;
+- `**randomizer_kwargs` — the parameters of the generator (R's `...`), e.g. `meanlog`, `sdlog`;
+- `orders` of `sim_ssarima` — a dict `{"ar": [...], "i": [...], "ma": [...]}` (or a list), default `None` = ARIMA(0,1,1) as in R.
+
+They return a `SimulateResult` whose attributes mirror the elements of R's list (`data`, `states`, `persistence`, `phi`, `initial`, `initial_season`, `profile`, `probability`, `intermittent`, `residuals`, `occurrence`, `log_lik`, ...). `data` has shape `(obs,)` for `nsim=1` and `(obs, nsim)` otherwise.
+
+```python
+import numpy as np
+from smooth import sim_es, sim_ssarima, sim_oes, ADAM
+
+# ETS(MAdM) with log-normal errors
+sim = sim_es("MAdM", frequency=12, obs=120, phi=0.95,
+             persistence=[0.1, 0.05, 0.01],
+             randomizer="rlnorm", meanlog=0, sdlog=0.015, seed=1)
+sim.data
+
+# SARIMA(0,1,1)(1,0,2)[12] with drift
+sim = sim_ssarima(orders={"ar": [0, 1], "i": [1, 0], "ma": [1, 2]},
+                  lags=[1, 12], constant=True, obs=120, seed=1)
+
+# A custom generator
+sim = sim_es("ANN", obs=50, nsim=3,
+             randomizer=lambda n: np.random.default_rng(1).normal(0, 1, n))
+
+# General occurrence model
+sim = sim_oes("MNN", frequency=12, obs=60, occurrence="general",
+              model_b="MNN", persistence=0.2, persistence_b=0.1, seed=1)
+
+# From a fitted model
+model = ADAM(model="MMM", lags=[12]).fit(y)
+sim = model.simulate(nsim=50, obs=100, seed=1)
+```
+
 
 ## sim.es() - Exponential Smoothing Simulation
 
@@ -458,7 +498,8 @@ plot(simData)
 | `object` | adam/smooth | - | Fitted model |
 | `nsim` | integer | 1 | Number of series to simulate |
 | `seed` | integer | NULL | Random seed |
-| `obs` | integer | nobs(object) | Number of observations |
+| `obs` | integer | nobs(object) | Number of observations (Python: `None` = the in-sample size) |
+| `randomizer`, `**randomizer_kwargs` | — | None | Python only: a generator to replace the fitted distribution, and its parameters |
 
 ### Examples
 
