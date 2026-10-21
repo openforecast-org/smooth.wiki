@@ -38,7 +38,7 @@ print(model)
 ### Output
 
 The print method displays:
-- Model type (e.g., "ETS(M,M,M)")
+- Model type (e.g., "ETS(MMM)")
 - Initialisation type
 - Distribution used
 - Loss function value
@@ -46,8 +46,6 @@ The print method displays:
 - Number of parameters and observations
 - Information criteria (AIC, AICc, BIC, BICc)
 - If `holdout=TRUE`, the error measures for the holdout are also printed
-
-> **Note**: In Python, the error measures are not automatically calculated for the holdout set.
 
 > **`print()` vs `summary()` (Python)**: `print(model)` / `str(model)` give the
 > concise report shown below. The detailed coefficient table with standard errors
@@ -149,9 +147,9 @@ model.plot(which=[1, 2, 4, 6], figsize=(10, 6))
 | `which` | integer vector | int or list of int | `c(1,2,4,6)` / `[1,2,4,6]` | Plot types to produce |
 | `level` | numeric | float | 0.95 | Confidence level for bounds/bands |
 | `legend` | logical | bool | FALSE / False | Show legend on applicable plots |
-| `ask` | logical | — | TRUE | Prompt before each plot (R only) |
+| `ask` | logical | — | `prod(par("mfcol")) < length(which) && dev.interactive()` | Prompt before each plot (R only) |
 | `lowess` | logical | bool | TRUE / True | Add LOWESS smoothing line to scatter plots |
-| `figsize` | — | tuple | (7, 5) | Figure size in inches (Python only) |
+| `figsize` | — | tuple (in `**kwargs`) | (7, 5) | Figure size in inches (Python only) |
 
 ### Return Value
 
@@ -222,18 +220,27 @@ print(s)              # renders the coefficient table + ICs
 # The underlying table is a pandas DataFrame
 s.coefficients        # columns: Estimate, Std. Error, Lower <lo>%, Upper <hi>%
 
-# Custom confidence level / rounding
+# Custom confidence level / rounding / covariance of the standard errors
 s = model.summary(level=0.99, digits=6)
+s = model.summary(type="hessian")
 ```
+
+| Parameter | R | Python | Default | Description |
+|-----------|---|--------|---------|-------------|
+| `level` | numeric | float | 0.95 | Confidence level of the intervals |
+| `type` | character | str / None | `"opg"` | Covariance of the standard errors: `"opg"`, `"hessian"`, `"bootstrap"` (see [[Coefficients-and-Parameters]]) |
+| `bootstrap` | logical | — | FALSE | R only, deprecated alias of `type="bootstrap"` |
+| `digits` | — | int | 4 | Python only: rounding of the printed table (R: `print(summary(model), digits=...)`) |
 
 The printable `ADAMSummary` / `OMSummary` is available for `ADAM`, `AutoADAM`, `ES`, `MSARIMA`, `SMA`, `OM` and `OMG`. It prints the same layout as R's `summary.adam`, with a trailing
 `*` marking parameters whose confidence interval excludes zero. The `OM` print is prefixed by an `"Occurrence model"` header (mirroring R's `summary.om`).
 
 `CES.summary()` and `AutoCES.summary()` return a plain `dict` of fit summary stats (model name, `a`, `b`, loss, IC values, etc.) rather than the `ADAMSummary` print object.
 
-> **Standard-error precision**: the `Std. Error` column comes from the inverse
-> Fisher Information matrix computed by central finite differences on the
-> log-likelihood. R and Python share the same C++ implementation
+> **Standard-error precision**: the `Std. Error` column comes from `vcov()`, by
+> default the OPG covariance (see [[Coefficients-and-Parameters]]). With
+> `type="hessian"` it is the inverse Fisher Information matrix computed by central
+> finite differences on the log-likelihood. R and Python share the same C++ implementation
 > (`src/headers/hessianCore.h`) which uses **per-parameter relative steps**
 > `h_i = ε^(1/4) · max(|x_i|, 1)`. This matters specifically for
 > `initial="optimal"` and `initial="two-stage"`, where `B` includes the
@@ -306,21 +313,21 @@ Distribution used in the estimation: Normal
 Loss function type: likelihood; Loss function value: 240.6045
 Coefficients:
       Estimate Std. Error Lower 2.5% Upper 97.5%  
-alpha   1.0000     0.0966     0.8090      1.0000 *
-beta    0.2437     0.0802     0.0851      0.4023 *
+alpha   1.0000     0.0864     0.8290      1.0000 *
+beta    0.2437     0.0520     0.1408      0.3466 *
 
-Error standard deviation: 1.3936
+Error standard deviation: 1.4039
 Sample size: 138
-Number of estimated parameters: 3
-Number of degrees of freedom: 135
+Number of estimated parameters: 5
+Number of degrees of freedom: 133
 Information criteria:
      AIC     AICc      BIC     BICc 
-487.2090 487.3881 495.9908 496.4320
+491.2090 491.6636 505.8453 506.9651
 ```
 
 ### Note on Standard Errors
 
-Standard errors are computed using the Fisher Information matrix, which is computationally expensive. For models with many parameters (>30), this calculation may take considerable time. Also, the success of the computation of this depends on how close the loss function value was to the optimum in the estimation.
+Standard errors are computed from the covariance matrix of the parameters (OPG by default, the Fisher Information with `type="hessian"`), which relies on finite differences and is computationally expensive. For models with many parameters (>30), this calculation may take considerable time. Also, the success of the computation of this depends on how close the loss function value was to the optimum in the estimation.
 
 ## xtable()
 
@@ -345,16 +352,16 @@ xtable(modelSummary)
 Produces LaTeX code that can be included directly in documents:
 
 ```latex
-% latex table generated in R 4.5.1 by xtable 1.8-4 package
-% Fri Jan 30 09:54:58 2026
+% latex table generated in R 4.6.1 by xtable 1.8-8 package
+% Wed Oct 21 12:49:35 2026
 \begin{table}[ht]
 \centering
 \begin{tabular}{rrrrr}
   \hline
  & Estimate & Std. Error & Lower 2.5\% & Upper 97.5\% \\ 
   \hline
-alpha & 1.0000 & 0.0966 & 0.81 & 1.0000 \\ 
-  beta & 0.2437 & 0.0802 & 0.09 & 0.4023 \\ 
+alpha & 1.0000 & 0.0864 & 0.83 & 1.0000 \\ 
+  beta & 0.2437 & 0.0520 & 0.14 & 0.3466 \\ 
    \hline
 \end{tabular}
 \end{table}
@@ -364,7 +371,7 @@ alpha & 1.0000 & 0.0966 & 0.81 & 1.0000 \\
 
 Plot forecasts with prediction intervals using the `forecast()` function output.
 
-> **Note**: Not yet implemented in Python.
+> **Note**: Not yet implemented in Python: the `ForecastResult` of `predict()` has no `plot()` method. With `h` and `holdout=True` in the constructor, `model.plot(which=7)` shows the point forecast after the fitted values.
 
 ### R Usage
 
