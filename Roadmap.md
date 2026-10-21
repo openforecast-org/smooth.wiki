@@ -52,7 +52,7 @@ Extractor methods that exist on R model objects and have no Python counterpart.
 | Method | R | Status | Notes |
 |---|---|---|---|
 | `pAIC()` / `pBIC()` | Yes (greybox, via `pointLik`) | Planned | Point information criteria. `point_lik()` itself exists on every Python model. |
-| `accuracy()` | Yes | Partial | Python has no method. `ADAM`, `ES`, `MSARIMA` and `SMA` store the holdout measures in the `.accuracy` attribute when `holdout=True`; `CES`, `TBATS`, `OM` and `OMG` leave it unset, where R's `ces()`, `tbats()` and `om()` compute it. |
+| `accuracy()` | Yes | Partial | Python has no method. `ADAM`, `ES`, `MSARIMA`, `SMA`, `OM` and `OMG` store the holdout measures in the `.accuracy` attribute when `holdout=True`; `CES` and `TBATS` leave it unset, where R's `ces()` and `tbats()` compute it. |
 | `pls()` | Yes | Planned | Prediction-likelihood score. |
 | `sm()` on a CES model | Yes | Partial | `.sm()` exists on `ADAM` and its wrappers, and on `TBATS`, but not on `CES`. See [[Scale-Model]]. |
 | `implant()` | Yes | Not needed | Python assigns instead: `location.scale_model = scale`. See [[Scale-Model]]. |
@@ -65,11 +65,11 @@ These accept fewer options in Python than in R.
 | Surface | R | Python | Status |
 |---|---|---|---|
 | Reusing a previously fitted model as `model=` | Yes | Not supported: a non-string `model` is replaced by `"ZZZ"` | Not planned |
-| `distribution="dalaplace"` | Yes | Not supported: falls back to `"dnorm"` without a warning | Undecided |
 | `regressors="integrate"` (GUM-only option) | Yes | — | Implemented only once `GUM` is ported. |
 | `orders` for `SSARIMA`, `GUM` | Yes | — | Implemented only once those functions are ported. |
 | ETS formulation per sub-model of the general occurrence model (`etsA`, `etsB` in `omg()`) | Yes | One `ets` for both sub-models of `OMG` | Partial |
-| `formula`, `smoother` and `parallel` in automatic occurrence selection (`auto.om()`) | Yes | `AutoOM` has none of them | Partial |
+| `formula` and `parallel` in automatic occurrence selection (`auto.om()`) | Yes | `AutoOM` has neither | Partial |
+| `formula` of `om()` / `omg()` | Yes | `OM(formula=...)` and `OMG(formula_a=..., formula_b=...)` are accepted but do not choose the columns: every column of `X` is a regressor | Partial |
 | `xreg` in `oes()` / `oesg()` | Yes | — | Not needed: `OM.fit(y, X=...)` |
 
 ## How to read this list

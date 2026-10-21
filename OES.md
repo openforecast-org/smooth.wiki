@@ -124,7 +124,7 @@ adam(y, "MMN", occurrence="general", h=10, holdout=TRUE)
 | `bounds` | character | `"usual"` | Parameter bounds |
 | `ets` | character | `"conventional"` | ETS formulation: `"conventional"` or `"adam"` |
 | `smoother` | character | `"default"` | Smoother for the initial states: `"default"`, `"ma"`, `"lowess"`, `"supsmu"`, `"global"` |
-| `xreg` | vector/matrix | NULL | Explanatory variables, bound to `y` as columns |
+| `xreg` | vector/matrix/data frame | NULL | Explanatory variables, bound to `y` as the columns of the data passed to `om()` (rows after the length of `y` are dropped) |
 | `regressors` | character | `"use"` | `"use"` or `"select"` |
 
 `oes()` fixes `orders`, `formula` and `arma` to none (use `om()` for them). Other `om()` arguments, such as `loss`, pass through `...`.

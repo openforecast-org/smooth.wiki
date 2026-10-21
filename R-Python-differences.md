@@ -292,20 +292,49 @@ reproduces `solve(vcov(m, type = "hessian"))` to 2.7e-11.
 asymptotically; comparing one against the other across languages will show
 differences of tens of percent that mean nothing.
 
-### 2.4 Occurrence-model defaults and names
+### 2.4 The general occurrence model with additive sides
 
-Three behavioural differences in the occurrence models, checked on the
-working trees of both packages (R `smooth` 4.6.0.41001, Python `smooth`
-1.0.9):
+The occurrence models with regressors agree with R on the likelihood, the
+coefficients and the forecasts for the odds ratio, the inverse odds ratio, the
+direct and the general occurrence (`tests/test_om_r_comparison.py`), with one
+exception: the general model with ETS(A,N,N) on both sides. Its two additive
+sides enter the probability through their difference only, so their smoothing
+parameters are not identified apart, and R and Python end on different points
+of that ridge with the same fit.
 
-| Behaviour | R | Python |
+On the series of `test_the_regressors_of_the_probability_agree` (300
+observations, the probability depending on one of three regressors, 280 in
+sample), with R `smooth` 4.6.0.41001 (greybox 2.0.10, R 4.6.1) and Python
+`smooth` 1.2.0 (greybox 1.0.9, CPython 3.14.4):
+
+| Quantity | R | Python |
 |---|---|---|
-| ARIMA orders in automatic occurrence selection | `auto.om()` selects them by default (`orders=list(ar=c(3,3), i=c(2,1), ma=c(3,3), select=TRUE)`) | `AutoOM` fits none unless `arima_select=True` |
-| Model name with regressors | `oETSX(MNN)[O]` | `oETS(MNN)[O]` |
-| Holdout accuracy of an occurrence model | `om()` stores `$accuracy` | `OM` / `OMG` leave `.accuracy` unset |
+| `logLik` | -123.509210 | -123.509210 |
+| `fitted`, largest absolute difference | — | 1.4e-14 |
+| α of sides A / B | 0.0012 / 0.0002 | 0.0002 / 0.0012 |
+| Coefficients of the regressors | equal to 4 decimals | equal to 4 decimals |
+| 20-step forecast, largest absolute difference | — | 0.0104 |
 
-The first one means the two can select different occurrence models on the
-same series with their default arguments. See [[OM]] and [[Roadmap]].
+```python
+import numpy as np
+from tests._r_bridge import r_dict
+from tests.test_om_r_comparison import _XREG_DATA
+from smooth import OM
+
+r = r_dict(f"{{ {_XREG_DATA} m <- om(d[1:280,], 'ANN', occurrence='general');"
+           " list(d=as.list(d), logLik=as.numeric(logLik(m)),"
+           " a=as.numeric(coef(m$modelA)), b=as.numeric(coef(m$modelB))) }")
+d = r["d"]
+y = np.asarray(d["o"], dtype=float)
+X = np.column_stack([d[n] for n in ("a", "n1", "n2")])
+fit = OM(model="ANN", occurrence="general").fit(y[:280], X[:280])
+print(r["logLik"], fit.loglik)
+print(np.r_[r["a"], r["b"]], np.r_[fit.model_a.coef, fit.model_b.coef])
+```
+
+Run it from `python/` with the `r_parity` prerequisites installed. Without
+regressors, and on six other simulated series with three regressors (120
+observations), the two languages reach the same coefficients as well.
 
 ## 3. The parity test suite
 
