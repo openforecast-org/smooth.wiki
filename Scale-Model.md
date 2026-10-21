@@ -146,7 +146,6 @@ R overloads a single `$scale` slot to hold either a number or a model and tells 
 | `dlnorm` | Yes | `log(e)^2` |
 | `dgamma` | Yes | `(e - 1)^2` |
 | `dinvgauss` | Yes | `(e - 1)^2 / e` |
-| `dalaplace` | R only | `e * (alpha - (e <= 0))` |
 | `dlogis`, `dt`, log-variants | No | R's loss function has no branch for them either |
 
 For `dgamma`, `dinvgauss` and the log-domain distributions `e` is the ratio `y / fitted`, which is what `residuals()` returns for those — see [[Residuals-and-Errors]].

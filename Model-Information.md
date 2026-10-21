@@ -114,7 +114,6 @@ What counts is described in [Degrees of freedom and de-biasing](#the-number-of-p
 | `dlaplace` | s | Σ\|e\|/T | 2s² |
 | `ds` | s | Σ√\|e\|/(2T) | 120s⁴ |
 | `dgnorm` | s | (β Σ\|e\|^β/T)^(1/β) | s² Γ(3/β)/Γ(1/β) |
-| `dalaplace` (R) | s | Σ e(α − 1{e≤0})/T | s²(α² + (1−α)²)/(α²(1−α)²) |
 | `dlnorm` | σ² of log(1+e) | 2(1 − √(1 − Σlog²(1+e)/T)) | σ² (in logs) |
 | `dinvgauss` | σ² (dispersion) | Σe²/(1+e)/T | σ² |
 | `dgamma` | σ² | Σe²/T | σ² |
@@ -222,7 +221,7 @@ scale_debiased = scale · (T / df)^(1/p)
 | Distribution | p | Correction of the scale |
 |---|---|---|
 | `dnorm`, `dlnorm`, `dinvgauss`, `dgamma` | 1 | T/df |
-| `dlaplace`, `dalaplace`, `dgnorm` | 2 | √(T/df) |
+| `dlaplace`, `dgnorm` | 2 | √(T/df) |
 | `ds` | 4 | (T/df)^(1/4) |
 
 T is `nobs(model)` — all the observations, the denominator of the maximum likelihood estimate. For `dnorm` this gives `scale · T/df = Σe²/df = sigma()²`.

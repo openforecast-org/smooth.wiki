@@ -72,7 +72,7 @@ Returns standardised residuals: the residuals divided by the scale (`extractScal
 | Distribution | Formula |
 |---|---|
 | Normal (`dnorm`, scale σ²) | `(e − ē) / √s_df` |
-| Laplace, ALaplace (`dlaplace`, `dalaplace`) | `e / s_df` |
+| Laplace (`dlaplace`) | `e / s_df` |
 | S (`ds`) | `(e − ē) / s_df²` |
 | Gen. Normal (`dgnorm`) | `(e − ē) / s_df` |
 | Log-Normal (`dlnorm`, scale σ²) | `exp((log(e) + σ²/2 − mean(·)) / √s_df)` |
