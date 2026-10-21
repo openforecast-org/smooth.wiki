@@ -18,8 +18,8 @@ This page documents the `orders` and `lags` parameters used for specifying ARIMA
 |---|---|---|---|---|
 | `lags` | int or list/vector of ints | R: `frequency(y)`. Python: `None` → no seasonality. | Positive integers (e.g. `12`, `[24, 168]`, `[1, 12]`). | All forecasting functions. |
 | `orders` | R: named list `list(ar=…, i=…, ma=…, select=…)`. Python: dict with the same keys. | R: `list(ar=0, i=0, ma=0, select=FALSE)` (ADAM); see per-function defaults. Python: `None`. | Each of `ar`/`i`/`ma` is a non-negative int or vector of non-negative ints (one per lag). `select` is bool. | R: `adam`, `auto.adam`, `msarima`, `ssarima`, `gum`. Python: `ADAM`, `AutoADAM`, `MSARIMA` (and `AutoMSARIMA`). |
-| `ar_order` / `i_order` / `ma_order` | Python only; int or list of ints | `0` | Same as the corresponding element inside `orders`. | Python `ADAM`, `AutoADAM`, `MSARIMA`. |
-| `arima_select` | Python only; bool | `False` | Mirrors `orders["select"]` in R. | Python `ADAM`, `AutoADAM`. |
+| `ar_order` / `i_order` / `ma_order` | Python only; int or list of ints | `ADAM`: `0`/`0`/`0`; `MSARIMA`: `0`/`1`/`1`; `AutoADAM`: `None`; `AutoMSARIMA`: `[3, 3]`/`[2, 1]`/`[3, 3]` | Same as the corresponding element inside `orders`. | Python `ADAM`, `AutoADAM`, `MSARIMA`, `AutoMSARIMA`. |
+| `arima_select` | Python only; bool | `False` | Mirrors `orders["select"]` in R. | Python `ADAM`, `AutoADAM`, `MSARIMA`. |
 
 **Precedence in Python**: if both `orders` and any of `ar_order`/`i_order`/`ma_order` are supplied, `orders` wins and the scalars are ignored with a `UserWarning`. See [[Glossary#arima-ar-ma-i-family]] for the disambiguation between the lookalike names.
 
@@ -72,16 +72,16 @@ If not specified:
 When multiple lags are provided, ETS creates model with several seasonal components for each lag:
 
 ```r
-# ETS(A,A,A)[24,168] - two seasonal components
+# ETS(AAA)[24, 168] - two seasonal components
 model <- adam(y, model="AAA", lags=c(24, 168))
 ```
 
-The model is printed as `ETS(A,A,A)[24,168]` indicating the lags used.
+In R the model is named `ETS(AAA)[24, 168]`, indicating the seasonal lags used. In Python the name does not carry the lags (`ETS(AAA)`); they are in `model.lags_used`.
 
 Similar behaviour is in Python:
 
 ```python
-# ETS(A,A,A)[24,168] - two seasonal components
+# ETS(AAA) with lags [24, 168] - two seasonal components
 model = ADAM(model="AAA", lags=[24, 168])
 ```
 
@@ -112,14 +112,14 @@ model = ADAM(model="MAM", lags=[1, 24, 168])
 model.fit(y)
 
 # Get model lags
-model_lags = model.lags  # [1, 24, 168]
+model_lags = model.lags_used  # [1, 24, 168]
 ```
 
 #### Output
 
 **R**: Returns a numeric vector of lags used in the model construction.
 
-**Python**: Returns a `List[int]` of lags used in the model construction.
+**Python**: `lags_used` is a `List[int]` of lags used in the model construction.
 
 
 ## The `orders` Parameter
@@ -167,6 +167,8 @@ model = ADAM(model="NNN",
              lags=[1, 12])
 model.fit(y)
 ```
+
+> **Python constraint**: in `ADAM` and `MSARIMA`, `"select": True` (or `arima_select=True`) currently fits the maximum orders instead of selecting them. Use `AutoADAM` or `AutoMSARIMA` for order selection in Python.
 
 When `orders` is supplied, it takes precedence and the scalar `ar_order` / `i_order` / `ma_order` arguments are **ignored** (a `UserWarning` is emitted). Use `orders` for the full dict-style spec or use the three scalar arguments alone — never both. See [[ADAM]] § *ARIMA Components* and [[AutoADAM]] § *ARIMA orders precedence* for the full rule.
 
@@ -264,6 +266,9 @@ orders(model)
 #
 # $ma
 # [1] 1 1
+#
+# $select
+# [1] FALSE
 ```
 
 #### Python Usage
@@ -285,6 +290,7 @@ arima_orders = model.orders
 - `ar` - Autoregressive orders per lag
 - `i` - Integration orders per lag
 - `ma` - Moving average orders per lag
+- `select` - Whether the orders were selected
 
 **Python**: Returns a `Dict[str, List[int]]` with keys `'ar'`, `'i'`, `'ma'` containing the respective orders.
 
@@ -297,7 +303,8 @@ For pure ETS models, `orders()` returns zero orders.
 |----------|------------|---|--------|
 | ADAM | ETS, ARIMA, combined | Full `orders` list | `ar_order`/`i_order`/`ma_order` (preferred) or `orders` dict |
 | ES | ETS only | Only `lags` | Only `lags` |
-| MSARIMA | ARIMA | Full `orders` list | `orders` dict |
+| MSARIMA | ARIMA | Full `orders` list | `ar_order`/`i_order`/`ma_order` or `orders` dict |
+| SMA | AR with fixed coefficients | `order` (single integer) | `order` (single integer) |
 | CES | CES | Only `lags` | Only `lags` |
 | TBATS | ARMA errors (no `i`), harmonics per lag | `orders=list(ar, ma, select)`; `lags` may be fractional | `orders` dict; `lags` may be fractional |
 | SSARIMA | ARIMA | Full `orders` list | — (R-only; see [[Roadmap]]) |

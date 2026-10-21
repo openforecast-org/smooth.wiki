@@ -23,8 +23,6 @@ This page documents the `model` parameter used across smooth functions, along wi
 | Applies to | R: `adam`, `auto.adam`, `es`. Python: `ADAM`, `AutoADAM`, `ES`. |
 | Related arguments | `lags=` (seasonal periods), `distribution=` (error distribution), `phi=` (damping). |
 
-Read more in [Section 15.1](https://openforecast.org/adam/ETSSelection.html) and [Section 15.4](https://openforecast.org/adam/ADAMCombinations.html) of Svetunkov (2023).
-
 ## The `model` Parameter
 
 The `model` parameter specifies the type of ETS model to estimate. This is a 3-4 character string describing Error, Trend, and Seasonal components.
@@ -106,7 +104,7 @@ model2 <- adam(y2, model=model1)  # Same structure, re-estimated on new data
 | Model string | Yes | Yes |
 | Selection codes (Z, X, Y, F, P, S, C) | Yes | Yes |
 | Model vector | Yes | Yes (as list) |
-| Reuse previous model | Yes | Not supported (see [[Roadmap]]) |
+| Reuse previous model | Yes | Not supported (see [[Roadmap]]). Passing a fitted `ADAM` as `model` is not rejected but does not reuse it: the result is an unrelated model |
 
 
 ## Guidelines for Model Selection
@@ -139,9 +137,9 @@ modelType(model)  # "MMM"
 model <- adam(AirPassengers, "MAdM", lags=12)
 modelType(model)  # "MAdM"
 
-# CES model
-model <- ces(AirPassengers, "f")
-modelType(model)  # "CES(f)"
+# CES model: no ETS components
+model <- ces(AirPassengers, "full")
+modelType(model)  # "NNN"
 ```
 
 #### Python Usage
@@ -160,8 +158,7 @@ model_type = model.model_type  # "MMM"
 
 Returns a character/string representing the model type:
 - For ETS: `"ANN"`, `"MAM"`, `"MAdM"`, etc.
-- For CES: `"CES(n)"`, `"CES(s)"`, `"CES(p)"`, `"CES(f)"`
-- For ARIMA: `"NNN"` (no ETS components)
+- For models without ETS components (ARIMA, CES, ...): `"NNN"`
 
 ### modelName()
 
@@ -172,7 +169,7 @@ Returns the full descriptive name of the fitted model.
 ```r
 # ETS model
 model <- adam(AirPassengers, "MMM", lags=12)
-modelName(model)  # "ETS(M,M,M)"
+modelName(model)  # "ETS(MMM)"
 
 # ARIMA
 model <- adam(BJsales, "NNN", orders=list(ar=1, i=1, ma=1))
@@ -180,7 +177,7 @@ modelName(model)  # "ARIMA(1,1,1)"
 
 # Combined ETS+ARIMA
 model <- adam(AirPassengers, "AAN", lags=12, orders=c(1,0,1))
-modelName(model)  # "ETS(A,A,N)+ARIMA(1,0,1)"
+modelName(model)  # "ETS(AAN)+ARIMA(1,0,1)"
 ```
 
 #### Python Usage
@@ -198,9 +195,11 @@ name = model.model_name  # "ETS(MMM)"
 #### Output
 
 Returns a human-readable character/string:
-- `"ETS(A,A,N)"` or `"ETS(AAN)"` - ETS model with explicit component names
+- `"ETS(AAN)"` - ETS model
 - `"ARIMA(1,1,1)"` - ARIMA with orders
-- `"ETS(A,A,N)+ARIMA(1,0,1)"` - Combined model
+- `"ETS(AAN)+ARIMA(1,0,1)"` - Combined model
+- `"ETSX(AAN)"` - ETS with explanatory variables
+- `"ETS(CCC)"` - Combination of models
 - `"CES(full)"` - CES with seasonality type
 
 ### errorType()
@@ -266,6 +265,8 @@ m.fit(y)
 ## References
 
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online book: https://openforecast.org/adam/
+    - ETS model selection: [Section 15.1](https://openforecast.org/adam/ETSSelection.html).
+    - Combinations: [Section 15.4](https://openforecast.org/adam/ADAMCombinations.html).
 - Hyndman, R.J., et al. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer.
 - Kolassa, S. (2011). Combining exponential smoothing forecasts using Akaike weights. *International Journal of Forecasting*, 27, 238-251.
 
