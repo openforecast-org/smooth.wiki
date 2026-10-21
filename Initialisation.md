@@ -22,6 +22,7 @@ This page documents the `initial` parameter and initialisation methods used acro
 | Valid values (provided) | R: `list(level=…, trend=…, seasonal=…, xreg=…, arima=…)`. Python: `dict` with the same keys. |
 | Default | `"backcasting"` |
 | Applies to | R: `adam`, `auto.adam`, `es`, `ces`, `msarima`, `ssarima`, `gum`, `om`, `omg`. Python: `ADAM`, `AutoADAM`, `ES`, `CES`, `MSARIMA`, `OM`, `OMG`. |
+| Related arguments | `smoother` (initial decomposition, see [below](#smoother)); `nIterations` / `n_iterations` and `headLength` / `head_length` (backcasting, see [below](#backcasting-iterations)); `initialSeason` / `initial_season` and `initialX` / `initial_X` (fixed seasonal and regressor initials in `es()` / `ES`). |
 
 ## The `initial` Parameter
 
@@ -34,7 +35,7 @@ The `initial` parameter controls how initial state values are determined before 
 # Use backcasting (default)
 model <- adam(y, model="AAA", lags=12, initial="backcasting")
 
-# Optimize all initial states
+# Optimise all initial states
 model <- adam(y, model="AAA", lags=12, initial="optimal")
 ```
 
@@ -43,7 +44,7 @@ model <- adam(y, model="AAA", lags=12, initial="optimal")
 # Use backcasting (default)
 model = ADAM(model="AAA", lags=12, initial="backcasting")
 
-# Optimize all initial states
+# Optimise all initial states
 model = ADAM(model="AAA", lags=12, initial="optimal")
 ```
 
@@ -51,9 +52,9 @@ model = ADAM(model="AAA", lags=12, initial="optimal")
 
 | Method | Description | Speed | Recommended For |
 |--------|-------------|-------|-----------------|
-| `"backcasting"` | Initialize via backcasting procedure | Fast | High-frequency data, large datasets |
-| `"optimal"` | Optimize all initial states | Slow | Short series, when accuracy is critical |
-| `"two-stage"` | Backcast first, then optimize | Slower | Refine the initials, gain in accuracy |
+| `"backcasting"` | Initialise via backcasting procedure | Fast | High-frequency data, large datasets |
+| `"optimal"` | Optimise all initial states | Slow | Short series, when accuracy is critical |
+| `"two-stage"` | Backcast first, then optimise | Slower | Refine the initials, gain in accuracy |
 | `"complete"` | Full backcasting including regressors | Fast | ETSX/ARIMAX models on large datasets |
 | `"gradient"` | Solve the initials by least squares / Gauss-Newton at the current dynamics | Fast | Optimal-quality initials at near-backcasting cost; seasonal-with-trend models where backcasting can diverge |
 
@@ -83,9 +84,10 @@ model <- adam(y, model="AAA", lags=12, initial="backcasting")
 model = ADAM(model="AAA", lags=12, initial="backcasting")
 ```
 
-#### Advanced: Number of Iterations
+<a id="backcasting-iterations"></a>
+#### Advanced: Number of Iterations and the Head
 
-The number of iterations in backcasting can be controlled via the `nIterations` parameter:
+The number of iterations in backcasting can be controlled via the `nIterations` parameter (R, in `...`) / `n_iterations` (Python):
 
 ```r
 model <- adam(y, model="AAA", lags=12, initial="backcasting", nIterations=2)
@@ -97,13 +99,23 @@ model = ADAM(model="AAA", lags=12, initial="backcasting", n_iterations=2)
 
 Default is 2 iterations, which suffices in the majority of cases. Larger values will slow down the estimation.
 
+`headLength` (R, in `...`) / `head_length` (Python) sets the length of the zero-error head that backcasting produces before the sample. By default (`NULL` / `None`) it equals the maximum lag of the model, so that the final forward pass filters over one full cycle of the model's own backcasts; this makes the switch between the backward and forward passes more accurate for models whose state reversal is not exact (damped trend, ARIMA, CES, GUM). `0` switches the filtering off and reverts to the zero-error head. Values above the maximum lag are experimental.
+
+```r
+model <- adam(y, model="AAdN", initial="backcasting", headLength=0)
+```
+
+```python
+model = ADAM(model="AAdN", initial="backcasting", head_length=0)
+```
+
 
 ### Optimal (`"optimal"`)
 
-All initial states are treated as parameters and optimized along with other model parameters:
+All initial states are treated as parameters and optimised along with other model parameters:
 
 1. Initial states are included in the parameter vector
-2. Optimizer finds values that minimize the loss function
+2. Optimiser finds values that minimize the loss function
 3. Results in potentially better fit but more parameters to estimate
 
 **Advantages**:
@@ -128,13 +140,13 @@ model = ADAM(model="AAA", lags=12, initial="optimal")
 
 ### Two-Stage (`"two-stage"`)
 
-Combines backcasting and optimization:
+Combines backcasting and optimisation:
 
 1. First, perform backcasting to get initial estimates
-2. Then, refine these estimates through optimization
+2. Then, refine these estimates through optimisation
 
 **Advantages**:
-- Better starting point for optimization
+- Better starting point for optimisation
 - Can achieve better fit than pure backcasting
 
 **Disadvantages**:
@@ -152,10 +164,10 @@ model = ADAM(model="AAA", lags=12, initial="two-stage")
 
 ### Complete (`"complete"`)
 
-Full backcasting that also initializes explanatory variable coefficients:
+Full backcasting that also initialises explanatory variable coefficients:
 
 1. Backcast all states including regressor parameters
-2. No optimization of initial values for ETS/ARIMA components
+2. No optimisation of initial values for ETS/ARIMA components
 
 **Advantages**:
 - Fast for models with regressors
@@ -187,7 +199,7 @@ residuals are a known function of the initial state, so the initials are
 recovered by a single solve rather than optimised as free parameters:
 
 1. For **additive** single-source-of-error models (additive ETS, additive
-   ARIMA, `ces`/`gum`/`ssarima`/`sparma`) the residuals are an *affine*
+   ARIMA, `ces`/`gum`/`ssarima`/`sparma` in R, `CES` in Python) the residuals are an *affine*
    function of the initial state. The design matrix is propagated analytically
    alongside one forward pass and the initials are recovered by one pivoted-QR
    least-squares solve — no backward pass, no per-initial iteration.
@@ -398,6 +410,8 @@ model = ADAM(model="AAA", lags=12,
              initial={"level": 100, "trend": 1, "seasonal": [0.9, 1.0, 1.1, ...]})
 ```
 
+In both languages the initialisation type of such a model is `"provided"`.
+
 ### Partial Specification
 
 If some components are provided but others are missing, the missing ones will be estimated:
@@ -413,6 +427,11 @@ model = ADAM(model="AAA", lags=12,
              initial={"level": 100})
 ```
 
+> **Python constraint**: a partial dictionary currently fails in `fit()` with a
+> `TypeError` (`'NoneType' object is not subscriptable`); provide every initial
+> component of the model. In R, `model$initialEstimated` shows which components were
+> estimated.
+
 ### As a Vector
 
 Components can also be provided as a vector in the order: level, trend, seasonal, ARIMA, xreg (with no gaps).
@@ -427,17 +446,47 @@ model <- adam(y, model="AAA", lags=12, initial=init_vec)
 
 #### Python
 
-> **Note**: Providing initial values as a plain vector is not supported in Python. Use a dictionary instead (see "As a Named List/Dict" above).
+> **Note**: Providing initial values as a plain vector is not supported in Python. An array is not rejected, but its values are ignored and the initials are optimised (`initial_type` becomes `"optimal"`). Use a dictionary instead (see "As a Named List/Dict" above).
 
-## R, ES specific
+## ES specific
 
-In R, The `initialSeason` parameter (in ES) allows specifying initial seasonal values separately:
+The `initialSeason` (R) / `initial_season` (Python) parameter of ES allows specifying initial seasonal values separately:
 
 ```r
 # R: ES with specific seasonal initials
 model <- es(y, model="AAA", lags=12,
             initialSeason=c(0.9, 1.0, 1.1, 0.95, 1.05, 0.98,
                            1.02, 0.97, 1.03, 0.96, 1.04, 1.0))
+```
+
+```python
+# Python: ES with specific seasonal initials
+model = ES(model="AAA", lags=[12],
+           initial_season=np.array([0.9, 1.0, 1.1, 0.95, 1.05, 0.98,
+                                    1.02, 0.97, 1.03, 0.96, 1.04, 1.0]))
+```
+
+<a id="smoother"></a>
+## The `smoother` Parameter
+
+The starting values of the level, trend and seasonal indices (for `"optimal"` and `"two-stage"`, and the seed of backcasting) come from [[msdecompose]]. `smoother` chooses its smoother.
+
+| Value | Meaning |
+|---|---|
+| `"default"` (default) | `"ma"` when `initial="optimal"`, `"global"` for every other initialisation |
+| `"ma"` | Centred moving average |
+| `"lowess"` | LOWESS |
+| `"supsmu"` | Friedman's SuperSmoother (Python computes it with LOWESS) |
+| `"global"` | A global model fitted to the data |
+
+Applies to R `adam()`, `auto.adam()`, `es()` and Python `ADAM`, `AutoADAM`, `ES`.
+
+```r
+model <- adam(y, model="AAA", lags=12, initial="optimal", smoother="lowess")
+```
+
+```python
+model = ADAM(model="AAA", lags=12, initial="optimal", smoother="lowess")
 ```
 
 ## Accessing Initial Values
@@ -456,8 +505,13 @@ model$initialEstimated # Which components were estimated
 # Python: Access initial values
 model = ADAM(model="AAA", lags=12)
 model.fit(y)
-model.initial_states_  # Initial state values
+model.initial_value    # Dict of initial values (R: $initial)
+model.initial_type     # Method used (R: $initialType)
 ```
+
+> **Python constraint**: `ADAM.initial_value` currently returns an empty dict for
+> every initialisation. `CES.initial_value` is populated (`"nonseasonal"`,
+> `"seasonal"`, `"xreg"` keys).
 
 ## Recommendations
 
@@ -467,7 +521,7 @@ model.initial_states_  # Initial state values
 4. **Seasonal + trend instability**: If `"backcasting"` returns odd initials on ETS(A,A,A)-type models, use `"gradient"`
 5. **With regressors**: If the sample size is large and you don't want to wait, use `"complete"`
 6. **Domain knowledge**: If you know reasonable initial values, provide them
-7. **Numerical issues**: If estimation fails, try different initialization methods
+7. **Numerical issues**: If estimation fails, try different initialisation methods
 
 ## References
 
