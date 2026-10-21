@@ -17,22 +17,17 @@ related: [ADAM, Model-Specification, Loss-Functions]
 ### R
 
 ```r
-auto.adam(data, model = "ZXZ", lags = c(frequency(data)),
-          orders = list(ar = c(3, 3), i = c(2, 1), ma = c(3, 3), select = TRUE),
-          formula = NULL, regressors = c("use", "select", "adapt"),
-          occurrence = c("none", "auto", "fixed", "general",
-                         "odds-ratio", "inverse-odds-ratio", "direct"),
-          distribution = c("dnorm", "dlaplace", "ds", "dgnorm",
-                           "dlnorm", "dinvgauss", "dgamma"),
-          outliers = c("ignore", "use", "select"), level = 0.99,
-          h = 0, holdout = FALSE,
-          persistence = NULL, phi = NULL,
-          initial = c("backcasting", "optimal", "two-stage", "complete"),
-          arma = NULL,
-          ic = c("AICc", "AIC", "BIC", "BICc"),
-          bounds = c("usual", "admissible", "none"),
-          silent = TRUE, parallel = FALSE,
-          ets = c("conventional", "adam"), ...)
+auto.adam <- function(data, model="ZXZ", lags=c(frequency(data)),
+                      orders=list(ar=c(3,3),i=c(2,1),ma=c(3,3),select=TRUE),
+                      formula=NULL, regressors=c("use","select","adapt"),
+                      occurrence=c("none","auto","fixed","general","odds-ratio","inverse-odds-ratio","direct"),
+                      distribution=c("dnorm","dlaplace","ds","dgnorm","dlnorm","dinvgauss","dgamma"),
+                      outliers=c("ignore","use","select"), level=0.99,
+                      h=0, holdout=FALSE,
+                      persistence=NULL, phi=NULL,
+                      initial=c("backcasting","optimal","two-stage","complete","gradient"), arma=NULL,
+                      ic=c("AICc","AIC","BIC","BICc"), bounds=c("usual","admissible","none"),
+                      silent=TRUE, parallel=FALSE, ets=c("conventional","adam"), ...)
 ```
 
 ### Python
@@ -41,29 +36,31 @@ auto.adam(data, model = "ZXZ", lags = c(frequency(data)),
 class AutoADAM(ADAM):
     def __init__(
         self,
-        model: str | list[str] = "ZXZ",
-        lags: int | list[int] | None = None,
-        ar_order: int | list[int] | None = None,
-        i_order: int | list[int] | None = None,
-        ma_order: int | list[int] | None = None,
-        orders: dict | None = None,
+        model: Union[str, List[str]] = "ZXZ",
+        lags: Optional[Union[int, List[int]]] = None,
+        ar_order: Union[int, List[int], None] = None,
+        i_order: Union[int, List[int], None] = None,
+        ma_order: Union[int, List[int], None] = None,
+        orders: Optional[Dict[str, Any]] = None,
         arima_select: bool = False,
-        distribution: str | list[str] | None = None,
+        distribution: Union[str, List[str], None] = None,
         outliers: Literal["ignore", "use", "select"] = "ignore",
         level: float = 0.99,
-        constant: bool | float = False,
+        constant: Union[bool, float] = False,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
-        loss: str = "likelihood",
-        h: int | None = None,
+        loss: LOSS_OPTIONS = "likelihood",
+        h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["usual", "admissible", "none"] = "usual",
-        initial: str | dict | None = "backcasting",
+        initial: Union[str, Dict[str, Any], None] = "backcasting",
         regressors: Literal["use", "select", "adapt"] = "use",
         verbose: int = 0,
         ets: Literal["conventional", "adam"] = "conventional",
         **kwargs,
-    ) -> None: ...
+    ) -> None:
 ```
+
+`**kwargs` are forwarded to every internal `ADAM` fit, as R's ellipsis is passed to every `adam()`: `occurrence`, `arma`, `persistence`, `phi`, `n_iterations`, `head_length`, `fast`, `smoother`, `nlopt_kwargs` (without `B`, `lb`, `ub`), `lambda_param`, `gnorm_shape`, `step_size`.
 
 ## Overview
 
@@ -73,7 +70,7 @@ In comparison with `ADAM`/`adam()`, `AutoADAM`/`auto.adam()` supports:
 
 1. **Distribution selection**: Testing multiple probability distributions (Normal, Laplace, S, Generalised Normal, Log-Normal, Inverse Gaussian, Gamma) and selecting the best one based on IC
 2. **ARIMA order selection**: When `arima_select=True` (Python) or `orders=list(..., select=TRUE)` (R/Python), automatically selecting optimal AR, I, and MA orders. See *ARIMA orders precedence* below.
-3. **Outlier detection**: Optionally detecting and handling outliers (R only)
+3. **Outlier detection**: Optionally detecting and handling outliers
 4. **Parallel processing**: Supporting parallel estimation for faster computation (R only)
 
 Although (2) and (3) are available in `ADAM`/`adam()` as well, in practice they just delegate to `AutoADAM`/`auto.adam()`.
@@ -105,7 +102,7 @@ model.fit(y)
 2. **Otherwise, the scalar triplet is used** (when any of `ar_order` / `i_order` / `ma_order` carries a non-zero value). The scalars are treated as **upper search bounds** when `arima_select=True`, or as **fixed** orders when `arima_select=False`.
 3. **Otherwise** (no `orders` dict and no scalar values) the model is pure ETS — no ARIMA selection runs.
 
-The default for `arima_select` in `AutoADAM` is **`False`** (was previously `True`); to enable ARIMA order selection you now have to opt in explicitly, either by passing `arima_select=True` or via `orders={..., "select": True}`. This matches the [[ADAM]] convention.
+The default for `arima_select` in `AutoADAM` is **`False`**: ARIMA order selection runs only when requested, either by `arima_select=True` or by `orders={..., "select": True}`. This differs from R, where `auto.adam()`'s default `orders` contains `select=TRUE`.
 
 `lags` accepts either a scalar (`lags=12`) or a list (`lags=[12]`); both are equivalent.
 
@@ -147,9 +144,10 @@ prints
 
 ```
 Evaluating models with different distributions... dnorm, dlaplace, ds, Done!
-Selected distribution: dlaplace
-Selected ARIMA orders: AR=[1], I=[1], MA=[1]
+Selected distribution: dnorm
 ```
+
+With ARIMA order selection, a line `Selected ARIMA orders: AR=[...], I=[...], MA=[...]` follows.
 
 The internal fits during the selection loop remain silent regardless of `verbose`; only the orchestration messages are printed.
 
@@ -163,7 +161,7 @@ model = AutoADAM(model="AAN",
 model.fit(y, X)
 ```
 
-> **Note**: Parallel processing (`parallel=`) is not yet available in Python.
+> **Note**: Parallel processing (`parallel=`) and `formula` are R-only. Python does not reject them: they end up in `**kwargs` and are ignored.
 
 ## R Usage
 
@@ -271,22 +269,24 @@ model <- auto.adam(BJData, "AAN",
 | `ar_order` | - | int / List[int] / None | - / `None` | Alternative to `orders`. Used only when `orders=None`. Interpreted as upper bounds for selection when `arima_select=True`, or as fixed orders when `arima_select=False`. |
 | `i_order` | - | int / List[int] / None | - / `None` | Alternative to `orders` (see `ar_order`). |
 | `ma_order` | - | int / List[int] / None | - / `None` | Alternative to `orders` (see `ar_order`). |
-| `arima_select` | - | bool | - / `False` | Whether to run ARIMA order selection when only the scalar triplet is supplied. With `orders={...}`, `orders.get("select", arima_select)` decides. Default was previously `True`; changed to `False` so `AutoADAM(...)` with no ARIMA spec runs as pure ETS. |
+| `arima_select` | - | bool | - / `False` | Whether to run ARIMA order selection when only the scalar triplet is supplied. With `orders={...}`, `orders.get("select", arima_select)` decides. With no ARIMA specification, `AutoADAM(...)` runs as pure ETS. |
+| `constant` | in `...` | bool/float | `FALSE` / `False` | Constant (drift) term |
+| `loss` | in `...` | str | `"likelihood"` | Loss function (see [[Loss-Functions]]) |
 | `formula` | formula | - | `NULL` | Formula for explanatory variables. Not in Python — pass `X` matrix directly to `.fit()`. |
 | `regressors` | character | str | "use" | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
-| `occurrence` | character | str | "none" | Occurrence model type (see [[OES]]) |
-| `distribution` | character vector | str/List[str] | all 7 distributions | Distributions to test. Default: all of `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`, `dinvgauss`, `dgamma`. |
+| `occurrence` | character | str (in `**kwargs`) | "none" | Occurrence model type (see [[OES]]) |
+| `distribution` | character vector | str/List[str]/None | all 7 distributions / `None` (= all 7) | Distributions to test. Default: all of `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`, `dinvgauss`, `dgamma`. |
 | `outliers` | character | str | "ignore" | Outlier handling: `"ignore"` skips detection; `"use"` includes detected dummies as fixed regressors; `"select"` expands each dummy with lag/lead columns and lets regressor selection choose which matter. |
 | `level` | numeric | float | 0.99 | Confidence level for outlier detection. |
-| `h` | integer | int | 0 | Forecast horizon |
+| `h` | integer | int/None | 0 / None | Forecast horizon |
 | `holdout` | logical | bool | `FALSE` / `False` | Use holdout validation |
-| `persistence` | numeric vector | list/None | `NULL` / `None` | Fixed smoothing parameters |
-| `phi` | numeric | float/None | `NULL` / `None` | Fixed damping parameter |
-| `initial` | character | str | "backcasting" | Initialization method |
-| `arma` | list | dict/None | `NULL` / `None` | Fixed AR/MA parameters |
+| `persistence` | numeric vector | dict/None (in `**kwargs`) | `NULL` / `None` | Fixed smoothing parameters |
+| `phi` | numeric | float/None (in `**kwargs`) | `NULL` / `None` | Fixed damping parameter |
+| `initial` | character | str/dict | "backcasting" | Initialisation method: "backcasting", "optimal", "two-stage", "complete", "gradient" |
+| `arma` | list | dict/None (in `**kwargs`) | `NULL` / `None` | Fixed AR/MA parameters |
 | `ic` | character | str | "AICc" | Information criterion for selection |
 | `bounds` | character | str | "usual" | Parameter bounds |
-| `silent` | logical | - | `TRUE` | Suppress output. Not applicable in Python. |
+| `silent` / `verbose` | logical | int | `TRUE` / `0` | Printing of the selection progress |
 | `parallel` | logical/integer | - | `FALSE` | Parallel processing. Not yet in Python. |
 | `ets` | character | str | `"conventional"` | ETS formulation: `"conventional"` or `"adam"`. |
 
@@ -342,7 +342,7 @@ For parallel execution in R, the following packages are required:
 
 ## Output
 
-Returns an object of class "adam" (R) / `AutoADAM` instance (Python) with the same set of attributes as [[ADAM]].
+Returns an object of class "adam" (R) / the fitted `AutoADAM` instance (Python, `fit()` returns `self`) with the same set of attributes as [[ADAM]].
 
 
 ## Examples
@@ -396,6 +396,7 @@ plot(modelForecast)
 model = AutoADAM(model="XXN",
                  lags=[1, 12],
                  ar_order=[2, 2], i_order=[2, 1], ma_order=[2, 2],
+                 arima_select=True,
                  distribution=["dnorm","dlaplace","ds","dgnorm"])
 model.fit(y)
 ```
@@ -419,7 +420,7 @@ model <- auto.adam(AirPassengers, "XXN",
 
 3. **Pure ARIMA**: For pure ARIMA models (no ETS), positive-only distributions (`dlnorm`, `dinvgauss`, `dgamma`) are automatically excluded.
 
-4. **Python default**: In Python, `arima_select=True` is the default in `AutoADAM` (unlike `ADAM` where it defaults to `False`). Set `arima_select=False` to skip ARIMA selection and perform distribution selection only.
+4. **Python default**: In Python, `arima_select=False` is the default in `AutoADAM`, as in `ADAM`: without `arima_select=True` or `"select": True` in `orders`, only the distribution (and the ETS components) are selected.
 
 ## References
 

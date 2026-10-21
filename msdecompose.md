@@ -12,30 +12,28 @@ related: [ADAM, Initialisation]
 
 `msdecompose` performs classical seasonal decomposition for time series with multiple seasonal patterns. It extends the standard decomposition method to handle multiple seasonal periods simultaneously.
 
-This function is used internally by [[ADAM]] and [[ES]] for initializing ETS models, but can also be used standalone for decomposition and forecasting.
+This function is used internally by [[ADAM]] and [[ES]] for initialising ETS models, but can also be used standalone for decomposition and forecasting.
 
 ## Function signatures
 
 ### R
 
 ```r
-msdecompose(y, lags = c(12),
-            type = c("additive", "multiplicative"),
-            smoother = c("lowess", "ma", "supsmu", "global"), ...)
+msdecompose <- function(y, lags=c(12), type=c("additive","multiplicative"),
+                        smoother=c("lowess","ma","supsmu","global"), ...)
+
+forecast.msdecompose <- function(object, h=10,
+                                 interval=c("parametric","semiparametric","nonparametric","none"),
+                                 level=0.95, model=NULL, ...)
 ```
 
 ### Python
 
 ```python
-def msdecompose(
-    y,
-    lags: list[int] = [12],
-    type: Literal["additive", "multiplicative"] = "additive",
-    smoother: Literal["lowess", "ma", "global"] = "lowess",
-) -> dict: ...
+def msdecompose(y, lags=[12], type="additive", smoother="lowess"):
 ```
 
-`smoother="supsmu"` (Friedman's SuperSmoother) is R-only — see [[Roadmap]]. The R↔Python shared C++ `olsCore` backend behind `smoother="global"` produces byte-identical output across languages.
+Python accepts `smoother="supsmu"` (Friedman's SuperSmoother) but computes it with LOWESS, so its result differs from R's `supsmu`; a true SuperSmoother is R-only. The R↔Python shared C++ `olsCore` backend behind `smoother="global"` produces byte-identical output across languages.
 
 ## Overview
 
@@ -151,14 +149,13 @@ initial_seasonal = result['initial']['seasonal'][0]
 |----------|-------------|
 | `"ma"` | Centred moving average. Fast, classical decomposition. |
 | `"lowess"` | Locally weighted scatterplot smoothing. Robust to outliers, similar to STL. Default in R and Python. |
-| `"supsmu"` | Friedman's super smoother. More sensitive than LOWESS. |
+| `"supsmu"` | Friedman's super smoother. More sensitive than LOWESS. In Python it falls back to LOWESS. |
 | `"global"` | Global linear regression. Fits a straight line for trend, uses ma for seasonality smoothing. |
 
 > **Python LOWESS**: the `"lowess"` (and `"supsmu"`) smoothing is provided by the
-> [`greybox`](https://pypi.org/project/greybox/) package (`>= 1.0.2`), via
-> `greybox.lowess` / `greybox.smoothers.supsmu`. `smooth` no longer ships its own
-> LOWESS implementation; `greybox` is installed automatically as a dependency. Import
-> it directly with `from greybox import lowess` if you need the smoother on its own.
+> [`greybox`](https://pypi.org/project/greybox/) package's `lowess`. `greybox` is
+> installed automatically as a dependency. Import it directly with
+> `from greybox import lowess` if you need the smoother on its own.
 
 ### Lag Examples
 
@@ -182,6 +179,7 @@ Returns an object of class "msdecompose" (R) or a dictionary (Python) containing
 | `initial` | list | dict | Named list/dict with `nonseasonal` (level, trend) and `seasonal` components |
 | `seasonal` | list | list | List of seasonal patterns, one per lag |
 | `fitted` | vector | numpy.ndarray | Fitted values from decomposition |
+| `loss` | character | str | Always `"MSE"` |
 | `lags` | numeric vector | numpy.ndarray | Lags used in decomposition |
 | `type` | character | str | Decomposition type used |
 | `yName` | character | str | Name of the input data |
@@ -205,9 +203,13 @@ result['initial']['nonseasonal']['trend']   # Initial trend (slope)
 result['initial']['seasonal'][0]            # First 12 seasonal values
 ```
 
+## Methods (R)
+
+The R object has `actuals()`, `fitted()`, `residuals()`, `sigma()`, `nobs()`, `nparam()`, `lags()`, `errorType()`, `modelType()`, `plot()`, `print()` and `forecast()` methods. The Python function returns a plain dict and has none of them.
+
 ## Forecasting (R)
 
-The R implementation supports forecasting by fitting an ETS model to the deseasonalised trend:
+The R implementation supports forecasting by fitting an ETS model (`adam()`) to the deseasonalised series. With `model=NULL` the model is selected from the pool `"XXX"` for an additive decomposition and `"YYY"` for a multiplicative one:
 
 ```r
 result <- msdecompose(AirPassengers, lags=12, type="m")
@@ -218,13 +220,13 @@ forecast(result, h=24)
 # Specify ETS model for trend
 forecast(result, model="AAN", h=24)
 
-# Automaric ETS with prediction intervals
+# Automatic ETS with prediction intervals
 forecast(result, h=24, interval="parametric", level=0.95)
 ```
 
 The forecast adds back the seasonal patterns to the ETS forecast of the deseasonalised series.
 
-## Use in ADAM/ES Initialization
+## Use in ADAM/ES Initialisation
 
 The primary use of `msdecompose` is to provide initial values for ETS. The decomposition provides:
 - Initial level state
@@ -256,6 +258,6 @@ where the polynomial degree is min(max(⌊T/10⌋, 1), 5) and m is the maximum l
 
 ## See Also
 
-- [[ADAM]] - Uses msdecompose for initialization
-- [[ES]] - Uses msdecompose for initialization
+- [[ADAM]] - Uses msdecompose for initialisation
+- [[ES]] - Uses msdecompose for initialisation
 - [[Home]] - Package overview

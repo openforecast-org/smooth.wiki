@@ -19,10 +19,9 @@ SMA (Simple Moving Average) implements simple moving average in state-space form
 ### R
 
 ```r
-sma(y, order = NULL,
-    ic = c("AICc", "AIC", "BIC", "BICc"),
-    h = 10, holdout = FALSE,
-    silent = TRUE, fast = TRUE, ...)
+sma <- function(y, order=NULL, ic=c("AICc","AIC","BIC","BICc"),
+                h=10, holdout=FALSE, silent=TRUE, fast=TRUE,
+                ...)
 ```
 
 ### Python
@@ -31,14 +30,16 @@ sma(y, order = NULL,
 class SMA(ADAM):
     def __init__(
         self,
-        order: int | None = None,
+        order: Optional[int] = None,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
         h: int = 10,
         holdout: bool = False,
         fast: bool = True,
         verbose: int = 0,
         **kwargs,
-    ) -> None: ...
+    ) -> None:
+
+    def fit(self, y: NDArray, X: Optional[NDArray] = None) -> "SMA":
 ```
 
 ## Overview
@@ -125,9 +126,9 @@ model.fit(y)
 fc = model.predict(h=18)
 fc.mean
 
-# With prediction intervals (R "parametric" -> Python "prediction")
-model.predict(h=18, interval="prediction")
-model.predict(h=18, interval="simulated")
+# With prediction intervals
+model.predict(h=18, interval="empirical")
+model.predict(h=18, interval="approximate")
 ```
 
 ## Parameters
@@ -164,10 +165,10 @@ The `sma()` function internally uses `adam()` with `model="NNN"` and AR coeffici
 
 | Element | Type (R) | Type (Python) | Description |
 |---------|----------|---------------|-------------|
-| `model` | character | `str` | Model name, e.g. "SMA(12)" (`model.model`) |
+| `model` | character | `str` | Model name, e.g. "SMA(12)" (`model.model` or `model.model_name`) |
 | `timeElapsed` | difftime | `float` | Time elapsed for model construction (`model.time_elapsed_`) |
 | `call` | call | — | The function call (R only) |
-| `orders` | integer | `int` | The SMA order (R: `orders(model)`; Python: embedded in `model.model`) |
+| `orders` | integer | `dict` | The order of the underlying AR (R: `orders(model)`; Python: `model.orders`, e.g. `{"ar": [12], "i": [0], "ma": [0]}`) |
 
 ### State Space Components
 
@@ -175,7 +176,7 @@ The `sma()` function internally uses `adam()` with `model="NNN"` and AR coeffici
 |---------|----------|---------------|-------------|
 | `states` | matrix | NDArray | State matrix, observations × states (`model.states`) |
 | `transition` | matrix | NDArray | Transition matrix F, all elements = 1/n (`model.transition`) |
-| `persistence` | numeric vector | NDArray | Persistence vector g, all elements = 1/n (`model.persistence`) |
+| `persistence` | numeric vector | dict | Persistence vector g (`model.persistence_vector`) |
 | `measurement` | numeric vector | NDArray | Measurement vector w (`model.measurement`) |
 | `initial` | numeric vector | dict | Initial state vector values (`model.initial_value`) |
 | `initialType` | character | `str` | Type of initial values used (`model.initial_type`) |
@@ -186,10 +187,9 @@ The `sma()` function internally uses `adam()` with `model="NNN"` and AR coeffici
 |---------|----------|---------------|-------------|
 | `fitted` | vector | pd.Series / NDArray | Fitted values (`model.fitted`) |
 | `forecast` | vector | pd.Series | Point forecasts for h steps ahead (`model.predict(h).mean`) |
-| `lower` | vector | pd.DataFrame | Lower bound of prediction interval (`model.predict(h, interval=...).lower`) |
-| `upper` | vector | pd.DataFrame | Upper bound of prediction interval (`model.predict(h, interval=...).upper`) |
-| `residuals` | vector | NDArray | Model residuals (`model.residuals`) |
-| `errors` | matrix | — | Matrix of 1 to h steps ahead errors (for multistep losses) |
+| `residuals` | vector | pd.Series | Model residuals (`model.residuals`) |
+
+The bounds of the intervals are in the result of `forecast()` / `predict()`, see [[Fitted-Values-and-Forecasts]]; the multistep errors come from `rmultistep()`, see [[Residuals-and-Errors]].
 
 ### Model Fit Statistics
 
@@ -199,29 +199,26 @@ The `sma()` function internally uses `adam()` with `model="NNN"` and AR coeffici
 | `logLik` | numeric | `float` | Log-likelihood value (`model.loglik`) |
 | `lossValue` | numeric | `float` | Cost function value (`model.loss_value`) |
 | `loss` | character | `str` | Type of loss function used (`model.loss_`) |
-| `nParam` | matrix | `int` | Number of estimated parameters (`model.nparam`) |
+| `nParam` | matrix | `int` | Number of estimated parameters (`nparam(model)`; `model.nparam`, or the full table in `model.n_param`) |
 
 ### Data
 
 | Element | Type (R) | Type (Python) | Description |
 |---------|----------|---------------|-------------|
-| `y` | vector/ts | NDArray | Original data (`model.actuals`) |
+| `data` | vector/ts | NDArray | In-sample data (`actuals(model)`; `model.actuals`) |
 | `holdout` | vector/ts | NDArray | Holdout part of original data (`model.holdout_data`) |
-| `interval` | character | `str` | Type of interval requested (`predict()` argument) |
-| `level` | numeric | `float` / list | Confidence level for interval (`predict()` argument) |
-| `cumulative` | logical | `bool` | Whether forecast was cumulative (`predict()` argument) |
 
 ### Order Selection (when `order=NULL` / `order=None`)
 
 | Element | Type (R) | Type (Python) | Description |
 |---------|----------|---------------|-------------|
-| `ICs` | named numeric vector | dict | IC values for each tested order (R: `model$ICs`; Python: `model.ICs_`) |
+| `ICs` | named numeric vector | dict | IC values for each tested order (R: `model$ICs`, `NA` for the orders the fast search skipped; Python: `model.ICs`) |
 
 ### Accuracy (when `holdout=TRUE`)
 
 | Element | Type (R) | Type (Python) | Description |
 |---------|----------|---------------|-------------|
-| `accuracy` | numeric vector | — | Accuracy measures (R only; not auto-computed in Python) |
+| `accuracy` | numeric vector | dict | Accuracy measures (`model$accuracy`; `model.accuracy`) |
 
 ### Accessing Elements
 
@@ -246,7 +243,7 @@ BIC(model)
 model$ICs
 ```
 
-The same in Python (note the trailing-underscore fitted attributes):
+The same in Python:
 
 ```python
 model = SMA(h=18, holdout=True)
@@ -264,7 +261,7 @@ model.aic
 model.bic
 
 # If order was auto-selected, see all tested IC values
-model.ICs_
+model.ICs
 ```
 
 ## Prediction Intervals
@@ -272,7 +269,7 @@ model.ICs_
 SMA supports various interval types:
 
 ```r
-# Empirical intervals (bootstrap-based)
+# Empirical intervals (quantiles of the multistep in-sample errors)
 forecast(model, h=12, interval="empirical")
 
 # Parametric intervals (normal assumption)
@@ -282,9 +279,12 @@ forecast(model, h=12, interval="parametric")
 forecast(model, h=12, interval="none")
 ```
 
-In Python (R `"parametric"` → Python `"prediction"`):
+In Python (R `"parametric"` is an alias of `"approximate"`, which is what `"prediction"` resolves to for SMA):
 
 ```python
+# Empirical intervals
+model.predict(h=12, interval="empirical")
+
 # Parametric intervals (normal assumption)
 model.predict(h=12, interval="prediction")
 
@@ -294,9 +294,6 @@ model.predict(h=12, interval="simulated")
 # No intervals
 model.predict(h=12, interval="none")
 ```
-
-> **Note**: for the Python `SMA`, `interval="empirical"` is not yet supported
-> (use `"prediction"` or `"simulated"`).
 
 ## Comparison to Base R
 
