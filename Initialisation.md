@@ -427,7 +427,7 @@ model = ADAM(model="AAA", lags=12,
              initial={"level": 100})
 ```
 
-`model$initialEstimated` (R) shows which components were estimated. An unnamed list (R) or a list of the components (Python) is read in the order level, trend, seasonal, ARIMA, xreg, and may stop early.
+`model$initialEstimated` (R) shows which components were estimated. On this model the estimated parameters are α, β, γ, the initial trend and the 11 initials of the seasonal component (m − 1 for a lag of 12, as with an estimated level): 15, plus the scale. The provided level is counted in the "Provided" row of `model$nParam` (R) / `model.n_param` (Python), not among the estimated ones. An unnamed list (R) or a list of the components (Python) is read in the order level, trend, seasonal, ARIMA, xreg, and may stop early.
 
 ### As a Vector
 

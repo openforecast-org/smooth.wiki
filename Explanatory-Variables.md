@@ -194,12 +194,15 @@ print(model.coef)   # includes xreg coefficients
 
 Automatically selects which regressors to retain using a stepwise procedure (`stepwise()` function from the `greybox` package) based on an information criterion. The model is fitted without the regressors, `stepwise()` selects them on its in-sample errors, and the model is refitted with the selected ones (`regressors="use"`). This holds for `adam()` / `ADAM` and the functions built on it, `ces()` / `CES`, `gum()` and `ssarima()`. The occurrence models (`om()`, `omg()`, `oes()` / `OM`, `OMG`) select them with `stepwise(distribution="plogis")` on the occurrence indicator of all the in-sample observations instead (see [[OM]]).
 
+In R, `adam()`, `om()` and `omg()` apply a `formula` to the data before selecting: its transformations, interactions and factors are expanded as `model.matrix()` expands them, and the selection runs over the resulting columns. The model is refitted with the formula terms of the selected columns, so a selected dummy brings back its whole factor, and `y~log(x1)+x2` with `log(x1)` selected becomes `y~log(x1)`. When nothing is selected, the model is refitted on the response only and its formula is `y~1`. Python has no `formula`: the selection runs over the columns of `X` as given.
+
 #### R
 
 ```r
 model <- adam(data, model="AAN", regressors="select")
 # Check which variables were retained
 coef(model)
+formula(model)   # the terms of the retained variables, y~1 if none
 ```
 
 #### Python

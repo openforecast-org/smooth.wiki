@@ -455,9 +455,9 @@ m <- om(X, model="MNN", occurrence="odds-ratio", formula=y~x1,
         regressors="select")
 ```
 
-`regressors="select"` selects the regressors (never the response) with `stepwise(distribution="plogis")` on the occurrence indicator of all the in-sample observations, zeros and ones, and refits the model with the selected ones and `regressors="use"`. `omg()` / `OMG` select those of each side the same way (`regressorsA` / `regressors_a`, `regressorsB` / `regressors_b`), on the in-sample data only.
+`regressors="select"` selects the regressors (never the response) with `stepwise(distribution="plogis")` on the occurrence indicator of all the in-sample observations, zeros and ones, and refits the model with the selected ones and `regressors="use"`. `omg()` / `OMG` select those of each side the same way (`regressorsA` / `regressors_a`, `regressorsB` / `regressors_b`), through a preliminary `om()` / `OM` fit of that side, which also resolves a model with `Z`/`X`/`Y` components. That preliminary fit sees the in-sample data only: with `holdout=TRUE` the holdout enters neither the selection of the regressors nor that of the model.
 
-In R, `regressors="select"` together with `formula` stops with `Error in 1:xregNumber` when the selection keeps none of the regressors, as it does on this random `x1` (`adam()` does the same); without `formula`, and in Python, the model without them is returned.
+In R, a `formula` is applied to the data before the selection: its transformations, interactions and factors are expanded, the selection runs over the resulting columns, and the model is refitted with the formula terms of the selected ones (a selected dummy brings back its whole factor). When none is selected, as can happen on this random `x1`, the model is refitted on the response only, with the formula `y~1`. Python has no `formula` and selects among the columns of `X`; see [[Explanatory-Variables]].
 
 #### Python
 
@@ -565,7 +565,7 @@ Support for the inference/output methods differs between the R and Python implem
 | Method | R `om` | R `omg` | Python `OM` | Python `OMG` |
 |--------|:------:|:-------:|:-----------:|:------------:|
 | `print()` / `str()` | ✓ | ✓ | ✓ | ✓ |
-| `coef()` / `.coef` (+ `.coef_names`) | ✓ | `NULL`: use `coef(m$modelA)`, `coef(m$modelB)` | ✓ | ✓ |
+| `coef()` / `.coef` (+ `.coef_names`) | ✓ | ✓ (`coef.omg`: A's, then B's, named `A:` / `B:`) | ✓ | ✓ |
 | `vcov()` | ✓ (`vcov.om`) | ✓ (`vcov.omg`) | ✓ (Bernoulli / coupled score; FI path overridden for the `plogis` link) | ✓ |
 | `confint()` | ✓ (via `confint.adam`) | ✓ (`confint.omg`) | ✓ | ✓ |
 | `summary()` | ✓ (`summary.om`) | ✓ (`summary.omg`) | ✓ | ✓ |
@@ -726,7 +726,7 @@ OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 <a id="omg-omg-additional-fitted-attributes"></a>
 ### omg() / OMG — Additional Fitted Attributes
 
-`omg()` / `OMG` returns an object with the overall quantities of an [OM](#om-fitted-attributes) — `fitted`, `residuals`, `coef`, `loss_value` / `lossValue`, `loglik` / `logLik`, the information criteria, `nobs`, `occurrence` (`"general"`), `distribution_` (`"plogis"`) and the elapsed time. The state-space elements (`states`, `persistence`, `phi`, `transition`, `measurement`, `initial`) live on the two sub-models. With `holdout=TRUE`, `accuracy` holds the measures of the forecast against the occurrences of the holdout, scaled by the series itself. In addition:
+`omg()` / `OMG` returns an object with the overall quantities of an [OM](#om-fitted-attributes) — `fitted`, `residuals`, `coef`, `loss_value` / `lossValue`, `loglik` / `logLik`, the information criteria, `nobs`, `occurrence` (`"general"`), `distribution_` (`"plogis"`) and the elapsed time. The state-space elements (`states`, `persistence`, `phi`, `transition`, `measurement`, `initial`) live on the two sub-models. Their states and fitted values, and the forecasts of both, come from the joint recursion of the two sides that was estimated, not from a separate fit of each side, so the forecasts continue the fitted values; each side runs on its own lags (model B with a longer seasonal lag than model A keeps its own seasonal phase). With `holdout=TRUE`, `accuracy` holds the measures of the forecast against the occurrences of the holdout, scaled by the series itself. In addition:
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
@@ -734,7 +734,7 @@ OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 | `m$modelB` | `m.model_b` | Fitted `om` / `OM` sub-model B (inverse-odds-ratio side) |
 | `modelName(m)` | `m.model_name` | `"oETS[G](MNN)(MNN)"` |
 | `fitted(m)` | `m.fitted` | Combined probability `a_t/(a_t + b_t)` |
-| `c(coef(m$modelA), coef(m$modelB))` | `m.coef` | Joint parameter vector `[B_A, B_B]` (R's `coef(m)` returns `NULL`) |
+| `coef(m)` | `m.coef` | Joint parameter vector: the parameters of model A followed by those of model B, named `A:...` / `B:...` as in `confint()` (Python: `m.coef_names`) |
 
 ### auto.om() / AutoOM — Fitted Attributes
 

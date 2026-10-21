@@ -274,7 +274,7 @@ model <- auto.adam(BJData, "AAN",
 | `loss` | in `...` | str | `"likelihood"` | Loss function (see [[Loss-Functions]]) |
 | `formula` | formula | - | `NULL` | Formula for explanatory variables. Not in Python — pass `X` matrix directly to `.fit()`. |
 | `regressors` | character | str | "use" | How to handle regressors: `"use"`, `"select"`, `"adapt"` |
-| `occurrence` | character | str (in `**kwargs`) | "none" | Occurrence model type (see [[OES]]) |
+| `occurrence` | character | str (in `**kwargs`) | "none" | Occurrence model type (see [[OES]]); an unknown one stops in R and raises a `ValueError` in Python before any candidate is fitted |
 | `distribution` | character vector | str/List[str]/None | all 7 distributions / `None` (= all 7) | Distributions to test. Default: all of `dnorm`, `dlaplace`, `ds`, `dgnorm`, `dlnorm`, `dinvgauss`, `dgamma`. |
 | `outliers` | character | str | "ignore" | Outlier handling: `"ignore"` skips detection; `"use"` includes detected dummies as fixed regressors; `"select"` expands each dummy with lag/lead columns and lets regressor selection choose which matter. |
 | `level` | numeric | float | 0.99 | Confidence level for outlier detection. |

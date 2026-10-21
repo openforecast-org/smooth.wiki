@@ -194,7 +194,7 @@ The maximum likelihood scale divides by the sample size T and is therefore biase
 - the parameters of an occurrence model (see [[OM]]);
 - the scale, which is always estimated, whatever the loss. When a scale model is attached, its parameters replace that one scale parameter (R: the `scale` column of `model$nParam`).
 
-Provided parameters are not counted. `nparam()` is the `df` attribute of `logLik()` and so enters the information criteria (see [[Likelihood-and-Information-Criteria]]).
+A single seasonal component of lag m has m − 1 identifiable initials, whether the level is estimated or provided (with several seasonal lags, the initials they share are counted once). Provided parameters are not counted: they are in the "Provided" row of `model$nParam` (R) / `model.n_param` (Python). `nparam()` is the `df` attribute of `logLik()` and so enters the information criteria (see [[Likelihood-and-Information-Criteria]]).
 
 ### The degrees of freedom
 

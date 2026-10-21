@@ -295,25 +295,36 @@ differences of tens of percent that mean nothing.
 ### 2.4 The general occurrence model with additive sides
 
 The occurrence models with regressors agree with R on the likelihood, the
-coefficients and the forecasts for the odds ratio, the inverse odds ratio, the
-direct and the general occurrence (`tests/test_om_r_comparison.py`), with one
-exception: the general model with ETS(A,N,N) on both sides. Its two additive
-sides enter the probability through their difference only, so their smoothing
-parameters are not identified apart, and R and Python end on different points
-of that ridge with the same fit.
+fitted values, the coefficients and the forecasts for the odds ratio, the
+inverse odds ratio, the direct and the general occurrence
+(`tests/test_om_r_comparison.py`). The general model with two additive sides
+is the one case where the parameters may differ. Its sides enter the
+probability only through the difference of their fitted values (A − B), so
+their levels and regressor terms matter only as differences, and that
+difference is updated by the sum αA + αB times the error. The fit is the same
+along that ridge of parameters. Both languages start from the coefficients of
+greybox's `alm()` / `ALM`, which can differ in the last bits (about 4e-15),
+and that is enough for them to settle on different points of the ridge: with
+ETS(A,N,N) on both sides they can end with the two smoothing parameters
+swapped, depending on the greybox build.
+The fit, the fitted values of the sides and the forecasts, all computed from
+the joint recursion of the two sides, are the same. The parity test checks
+the sum of the smoothing parameters for this model and every other quantity
+as for the rest.
 
 On the series of `test_the_regressors_of_the_probability_agree` (300
 observations, the probability depending on one of three regressors, 280 in
 sample), with R `smooth` 4.6.0.41001 (greybox 2.0.10, R 4.6.1) and Python
-`smooth` 1.2.0 (greybox 1.0.9, CPython 3.14.4):
+`smooth` 1.2.0 (CPython 3.14.4) with greybox 1.0.9 and with greybox 1.0.10,
+all built from the same commit:
 
-| Quantity | R | Python |
-|---|---|---|
-| `logLik` | -123.509210 | -123.509210 |
-| `fitted`, largest absolute difference | — | 1.4e-14 |
-| α of sides A / B | 0.0012 / 0.0002 | 0.0002 / 0.0012 |
-| Coefficients of the regressors | equal to 4 decimals | equal to 4 decimals |
-| 20-step forecast, largest absolute difference | — | 0.0104 |
+| Quantity | R | Python, greybox 1.0.9 | Python, greybox 1.0.10 |
+|---|---|---|---|
+| `logLik` | -123.509210 | -123.509210 | -123.509210 |
+| `fitted`, largest absolute difference | — | 1.2e-14 | 2.2e-14 |
+| α of sides A / B | 0.0012 / 0.0002 | 0.0012 / 0.0002 | 0.0002 / 0.0012 |
+| Coefficients of the regressors | — | equal to 8 decimals | equal to 5 decimals |
+| 20-step forecast, largest absolute difference | — | 5.9e-15 | 1.7e-14 |
 
 ```python
 import numpy as np
@@ -323,13 +334,18 @@ from smooth import OM
 
 r = r_dict(f"{{ {_XREG_DATA} m <- om(d[1:280,], 'ANN', occurrence='general');"
            " list(d=as.list(d), logLik=as.numeric(logLik(m)),"
-           " a=as.numeric(coef(m$modelA)), b=as.numeric(coef(m$modelB))) }")
+           " coef=as.numeric(coef(m)), fitted=as.numeric(fitted(m)),"
+           " forecast=as.numeric(forecast(m, h=20, newdata=d[281:300,])$mean)) }")
 d = r["d"]
 y = np.asarray(d["o"], dtype=float)
 X = np.column_stack([d[n] for n in ("a", "n1", "n2")])
 fit = OM(model="ANN", occurrence="general").fit(y[:280], X[:280])
+forecast = np.asarray(fit.predict(h=20, X=X[280:]).mean, dtype=float)
 print(r["logLik"], fit.loglik)
-print(np.r_[r["a"], r["b"]], np.r_[fit.model_a.coef, fit.model_b.coef])
+print(fit.coef_names)
+print(np.asarray(r["coef"]), np.asarray(fit.coef))
+print(np.max(np.abs(np.asarray(fit.fitted) - r["fitted"])))
+print(np.max(np.abs(forecast - r["forecast"])))
 ```
 
 Run it from `python/` with the `r_parity` prerequisites installed. Without
