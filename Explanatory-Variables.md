@@ -192,7 +192,7 @@ print(model.coef)   # includes xreg coefficients
 
 ### `regressors="select"`
 
-Automatically selects which regressors to retain using a stepwise procedure (`stepwise()` function from the `greybox` package) based on an information criterion.
+Automatically selects which regressors to retain using a stepwise procedure (`stepwise()` function from the `greybox` package) based on an information criterion. The model is fitted without the regressors, `stepwise()` selects them on its in-sample errors, and the model is refitted with the selected ones (`regressors="use"`). This holds for `adam()` / `ADAM` and the functions built on it, `ces()` / `CES`, `gum()` and `ssarima()`. The occurrence models (`om()`, `omg()`, `oes()` / `OM`, `OMG`) select them with `stepwise(distribution="plogis")` on the occurrence indicator of all the in-sample observations instead (see [[OM]]).
 
 #### R
 
@@ -244,27 +244,31 @@ There are several options for initialisation of models:
 | `"complete"` | No | Complete backcasting, only smoothing parameters are estimated |
 | `"gradient"` | No | The coefficients are solved with the initial states by least squares for additive-error models; multiplicative-error models fall back to backcasting (see [[Initialisation]]) |
 
+Coefficients provided in `initial` are never in `B`: they are used as given.
+
 ### R
 
 ```r
-# Provide initial values for regressor coefficients
+# Provide the regressor coefficients: taken by name, or in the order
+# of the variables when unnamed
 model <- adam(data, model="AAN", formula=y ~ x1 + x2,
-              initial=list(xreg=c(0.5, -0.3)))
+              initial=list(xreg=c(x1=0.5, x2=-0.3)))
 ```
 
 ### Python
 
 ```python
-# Provide initial values for regressor coefficients
+# Provide the regressor coefficients: a list in the order of the columns of X,
+# or a dict by their names, e.g. {"xreg": {"x1": 0.5, "x2": -0.3}}
 model = ADAM(model="AAN", regressors="use",
              initial={"xreg": [0.5, -0.3]})
 model.fit(y, X)
 ```
 
-When `initial["xreg"]` is not supplied, initial coefficients are estimated automatically via `greybox.ALM` using the in-sample data. The `"xreg"` key can be combined with other keys:
+When `initial["xreg"]` is not supplied, initial coefficients are estimated automatically via `greybox.ALM` using the in-sample data. Provided coefficients are used as they are, not optimised (only `B` sets the starting values of the optimiser, see [[Model-Estimation]]). A dict is taken by the names of the columns of `X`, a list in their order, as R takes a named or an unnamed vector. The `"xreg"` key can be combined with other keys:
 
 ```python
-# Fix level and seed xreg initials
+# Fix the level and the regressor coefficients
 model = ADAM(model="AAN", regressors="use",
              initial={"level": 10.0, "xreg": [0.5, -0.3]})
 model.fit(y, X)
@@ -307,7 +311,8 @@ If `X` was a NumPy array during `fit()`, pass a NumPy array of shape `(h, p)` to
 | ES | — | Yes | Yes | `"use"`, `"select"` |
 | MSARIMA | — | Yes | Yes | `"use"`, `"select"`, `"adapt"` |
 | CES | — | Yes | Yes | R: `"use"`, `"select"`, `"adapt"`; Python: `"use"`, `"select"` |
-| OM / OMG | Yes (`formula`) | — | Yes | `"use"`, `"select"`, `"adapt"` |
+| OM / OMG | Yes (`formula`) | — | Yes (`formula` not used) | `"use"`, `"select"`, `"adapt"` |
+| OES (R-only) | — | Yes | — | `"use"`, `"select"` |
 | SSARIMA (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"` |
 | GUM (R-only) | — | Yes | — | `"use"`, `"select"`, `"adapt"`, `"integrate"` |
 

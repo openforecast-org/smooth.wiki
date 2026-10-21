@@ -410,7 +410,7 @@ model = ADAM(model="AAA", lags=12,
              initial={"level": 100, "trend": 1, "seasonal": [0.9, 1.0, 1.1, ...]})
 ```
 
-In both languages the initialisation type of such a model is `"provided"`.
+In both languages the initialisation type of such a model is `"provided"`. The provided values are used as they are and are not optimised: they count as provided parameters, not estimated ones. To give the optimiser starting values instead, pass `B` (see [[Model-Estimation]]). The initials of the regressors are taken by name (a named vector in R, a dict keyed by the columns of `X` in Python) or, unnamed, in the order of the variables. A model in selection (`model="ZZZ"` and the like) estimates the initials instead, with a warning.
 
 ### Partial Specification
 
@@ -427,10 +427,7 @@ model = ADAM(model="AAA", lags=12,
              initial={"level": 100})
 ```
 
-> **Python constraint**: a partial dictionary currently fails in `fit()` with a
-> `TypeError` (`'NoneType' object is not subscriptable`); provide every initial
-> component of the model. In R, `model$initialEstimated` shows which components were
-> estimated.
+`model$initialEstimated` (R) shows which components were estimated. An unnamed list (R) or a list of the components (Python) is read in the order level, trend, seasonal, ARIMA, xreg, and may stop early.
 
 ### As a Vector
 
@@ -446,7 +443,11 @@ model <- adam(y, model="AAA", lags=12, initial=init_vec)
 
 #### Python
 
-> **Note**: Providing initial values as a plain vector is not supported in Python. An array is not rejected, but its values are ignored and the initials are optimised (`initial_type` becomes `"optimal"`). Use a dictionary instead (see "As a Named List/Dict" above).
+```python
+# Order: level, trend, 12 seasonal values
+init_vec = np.array([100, 1, 0.9, 1.0, 1.1, 0.95, 1.05, 0.98, 1.02, 0.97, 1.03, 0.96, 1.04, 1.0])
+model = ADAM(model="AAA", lags=[12], initial=init_vec)
+```
 
 ## ES specific
 
@@ -509,9 +510,7 @@ model.initial_value    # Dict of initial values (R: $initial)
 model.initial_type     # Method used (R: $initialType)
 ```
 
-> **Python constraint**: `ADAM.initial_value` currently returns an empty dict for
-> every initialisation. `CES.initial_value` is populated (`"nonseasonal"`,
-> `"seasonal"`, `"xreg"` keys).
+`ADAM.initial_value` holds the initial states (`level`, `trend`, `seasonal`, `arima`, and `xreg` by the names of the regressors), read from the head of the fitted states as R's `$initial`. `CES.initial_value` has the keys `"nonseasonal"`, `"seasonal"` and `"xreg"`.
 
 ## Recommendations
 

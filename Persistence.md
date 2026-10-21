@@ -99,9 +99,14 @@ model <- adam(data, model="AAN", formula=y ~ x1 + x2,
 model$persistence  # alpha, beta, delta1, delta2
 ```
 
-> **Python constraint**: `ADAM` accepts `persistence={"xreg": [...]}` (or `"delta"`)
-> without an error but does not fix the deltas: they are still estimated. Only
-> `alpha`, `beta` and `gamma` can be fixed in Python.
+```python
+model = ADAM(model="AAN", regressors="adapt",
+             persistence={"alpha": 0.3, "beta": 0.05, "xreg": [0.1, 0.15]})  # or "delta"
+model.fit(y, X)
+model.persistence_xreg_  # [0.1, 0.15]
+```
+
+One value is used for all the regressors, or one value each; a vector of another length is ignored and the deltas are estimated, with a warning.
 
 ### As a Vector
 
