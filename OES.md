@@ -34,7 +34,7 @@ See [[OM#mathematical-framework]] for the complete mathematical framework, inclu
 
 ## R Usage
 
-`oes()` is an ETS-only wrapper around `om()`. Calling `oes(y, ...)` is equivalent to `om(y, ..., orders=list(ar=0,i=0,ma=0), formula=NULL)`. For the full feature set use `om()` directly.
+`oes()` is an ETS-only wrapper around `om()`. Calling `oes(y, ...)` is equivalent to `om(y, ..., orders=list(ar=0,i=0,ma=0), formula=NULL, arma=NULL)`; regressors passed in `xreg` are bound to `y` as the columns of `data`. For the full feature set use `om()` directly.
 
 ### Basic oETS Models
 
@@ -56,7 +56,7 @@ oes(y, model="MNN", occurrence="inverse-odds-ratio", h=10, holdout=TRUE)
 # Direct (TSB-like)
 oes(y, model="MNN", occurrence="direct", h=10, holdout=TRUE)
 
-# General model (calls oesg internally, which wraps omg)
+# General model (returns an omg object)
 oes(y, model="MNN", occurrence="general", h=10, holdout=TRUE)
 
 # Automatic selection between subtypes
@@ -81,8 +81,9 @@ oesg(y, modelA="MNN", modelB="MNN", h=10, holdout=TRUE)
 # With ARIMA — not available via oes()
 om(y, model="NNN", orders=list(ar=1, i=0, ma=0), occurrence="odds-ratio")
 
-# With external regressors — not available via oes()
-om(y, model="MNN", formula=y~x1+x2, occurrence="direct")
+# With a regressor formula — not available via oes()
+yx <- data.frame(y=y, x1=rnorm(100), x2=rnorm(100))
+om(yx, model="MNN", formula=y~x1+x2, occurrence="direct")
 ```
 
 ### Full iETS Model with adam()
@@ -93,15 +94,15 @@ Combine occurrence and demand sizes in one model:
 # iETS(M,M,N)_F - fixed probability
 adam(y, "MMN", occurrence="fixed", h=10, holdout=TRUE)
 
-# iETS(M,M,N)_O - odds-ratio with specified oETS model
-adam(y, "MMN", occurrence="odds-ratio", oesmodel="MMN", h=10, holdout=TRUE)
+# iETS(M,M,N)_O(M,M,N) - odds-ratio; the occurrence part takes the ETS form of model
+adam(y, "MMN", occurrence="odds-ratio", h=10, holdout=TRUE)
 
 # Two-step approach: estimate oETS first, then use in adam
 oesModel <- oes(y, model="MMN", occurrence="odds-ratio", h=10, holdout=TRUE)
 adam(y, "MMN", occurrence=oesModel, h=10, holdout=TRUE)
 
 # General model
-adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
+adam(y, "MMN", occurrence="general", h=10, holdout=TRUE)
 ```
 
 ## Parameters
@@ -111,7 +112,8 @@ adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
 | Parameter | Type (R) | Default | Description |
 |-----------|----------|---------|-------------|
 | `y` | vector/ts | — | Time series data; binarised automatically (non-zero → 1) |
-| `model` | character | `"ZXZ"` | ETS model for occurrence (e.g., `"MNN"`) |
+| `model` | character | `"MNN"` | ETS model for occurrence |
+| `lags` | numeric vector | `frequency(y)` | Seasonal period(s) |
 | `occurrence` | character | `"auto"` | Occurrence subtype; see link table above |
 | `persistence` | numeric vector | NULL | Fixed smoothing parameters |
 | `initial` | character | `"backcasting"` | Initialisation method |
@@ -120,8 +122,12 @@ adam(y, "MMN", occurrence="general", oesmodel="MMN", h=10, holdout=TRUE)
 | `h` | integer | 0 | Forecast horizon |
 | `holdout` | logical | FALSE | Use holdout validation |
 | `bounds` | character | `"usual"` | Parameter bounds |
+| `ets` | character | `"conventional"` | ETS formulation: `"conventional"` or `"adam"` |
+| `smoother` | character | `"default"` | Smoother for the initial states: `"default"`, `"ma"`, `"lowess"`, `"supsmu"`, `"global"` |
+| `xreg` | vector/matrix | NULL | Explanatory variables, bound to `y` as columns |
+| `regressors` | character | `"use"` | `"use"` or `"select"` |
 
-Parameters **not** available in `oes()` (use `om()` instead): `orders`, `formula`, `regressors`, `arma`, `loss`, `verbose`, `nlopt_kwargs`.
+`oes()` fixes `orders`, `formula` and `arma` to none (use `om()` for them). Other `om()` arguments, such as `loss`, pass through `...`.
 
 ## Model Notation
 
@@ -129,7 +135,7 @@ See [[OM#iets-full-model-notation]] for the full `iETS(E,T,S)_X(...)` notation a
 
 ## Output
 
-`oes()` returns an object of class `c("om","adam","smooth")` (R). Because `oes()` delegates to `om()`, the output structure is identical to that of `om()`. See [[OM]] for the full attribute list.
+`oes()` returns an object of class `c("om","adam","smooth","occurrence")` (R); with `occurrence="general"` it returns an `omg` object. Because `oes()` delegates to `om()`, the output structure is identical to that of `om()`. See [[OM]] for the full attribute list.
 
 | Element | Type (R) | Description |
 |---------|----------|-------------|
@@ -142,7 +148,7 @@ See [[OM#iets-full-model-notation]] for the full `iETS(E,T,S)_X(...)` notation a
 | `initial` | numeric vector | Initial states |
 | `logLik` | numeric | Bernoulli log-likelihood |
 | `residuals` | vector | `o_t − p̂_t` |
-| `y` | vector | Binarised occurrence (0/1) |
+| `data` | vector | Binarised occurrence (0/1) |
 
 ## References
 

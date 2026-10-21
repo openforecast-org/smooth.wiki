@@ -59,7 +59,7 @@ class ADAM:
         outliers_level: float = 0.99,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
         bounds: Literal["usual", "admissible", "none"] = "usual",
-        occurrence: str = "none",
+        occurrence: Union[OCCURRENCE_OPTIONS, str] = "none",
         persistence: dict | float | None = None,
         phi: float | None = None,
         initial: str = "backcasting",
@@ -396,6 +396,7 @@ model <- adam(y, model="AAN", orders=c(1,0,0), h=18, holdout=TRUE)
 | `constant` | logical/numeric | bool/float | FALSE/False | Include constant/drift term; `True` estimates it, a number fixes it |
 | `arma` | list | Dict[str, Any]/None | NULL/None | Fixed ARMA coefficients; dict with `"ar"` and/or `"ma"` keys |
 | `outliers` | character | str | "ignore" | Outlier handling: `"ignore"` skips detection; `"use"` includes detected dummies as fixed regressors; `"select"` expands each dummy with lag/lead columns and uses `regressors="select"` |
+| `occurrence` | character/om/omg | str/OM/OMG | "none" | Occurrence model for intermittent demand: `"none"`, `"auto"` (selected as by `auto.om()` / `AutoOM`), `"fixed"`, `"general"` (an `omg` / `OMG`), `"odds-ratio"`, `"inverse-odds-ratio"`, `"direct"`; or an already fitted occurrence model, used as it stands, with its parameters not counted in `nparam`. The occurrence part takes the ETS form, orders, lags and regressors of the demand sizes. See [[OM#occurrence-in-adam]] |
 | `outliers_level` | - | float | - / 0.99 | Confidence level for outlier detection (Python only; in R use `level` in `auto.adam()`) |
 
 ### Estimation Parameters
@@ -508,7 +509,7 @@ Read more in [[Fitted-Values-and-Forecasts]].
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `B` | `coef` or `b_value` | vector | NDArray | Vector of all estimated parameters |
-| `occurrence` | - | OM/OMG object | - | Fitted occurrence model for intermittent demand; see [[OM]] |
+| `occurrence` | `om_model` | om/omg object | OM/OMG/None | Fitted occurrence model for intermittent demand; see [[OM]] |
 | `formula` | - | formula | - | Formula for explanatory variables |
 | `profile` | `profile` | matrix | Any | Profile matrix used in construction |
 | `profileInitial` | - | matrix | - | Initial profile matrix |

@@ -33,10 +33,52 @@ om(data, model = "ZXZ", lags = c(frequency(data)),
    ic = c("AICc", "AIC", "BIC", "BICc"),
    bounds = c("usual", "admissible", "none"),
    ets = c("conventional", "adam"),
+   smoother = c("default", "ma", "lowess", "supsmu", "global"),
    silent = TRUE, ...)
+
+omg(data,
+    modelA = "MNN", modelB = modelA,
+    ordersA = list(ar = c(0), i = c(0), ma = c(0), select = FALSE),
+    ordersB = ordersA,
+    constantA = FALSE, constantB = constantA,
+    formulaA = NULL, formulaB = formulaA,
+    regressorsA = c("use", "select", "adapt"),
+    regressorsB = regressorsA,
+    persistenceA = NULL, persistenceB = persistenceA,
+    phiA = NULL, phiB = phiA,
+    armaA = NULL, armaB = armaA,
+    etsA = c("conventional", "adam"),
+    etsB = etsA,
+    lags = c(frequency(data)),
+    h = 0, holdout = FALSE,
+    initial = c("backcasting", "optimal", "two-stage", "complete", "gradient"),
+    loss = c("likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE"),
+    ic = c("AICc", "AIC", "BIC", "BICc"),
+    bounds = c("usual", "admissible", "none"),
+    model = NULL,
+    smoother = c("default", "ma", "lowess", "supsmu", "global"),
+    silent = TRUE, ...)
+
+auto.om(data,
+        model      = "ZXZ",
+        lags       = c(frequency(data)),
+        orders     = list(ar=c(3,3), i=c(2,1), ma=c(3,3), select=TRUE),
+        formula    = NULL,
+        regressors = c("use","select","adapt"),
+        occurrence = c("fixed","odds-ratio","inverse-odds-ratio","direct","general"),
+        h = 0, holdout = FALSE,
+        persistence = NULL, phi = NULL,
+        initial = c("backcasting","optimal","two-stage","complete","gradient"),
+        arma = NULL,
+        ic      = c("AICc","AIC","BIC","BICc"),
+        bounds  = c("usual","admissible","none"),
+        silent  = TRUE,
+        parallel = FALSE,
+        ets     = c("conventional","adam"),
+        ...)
 ```
 
-`omg()` (general two-sub-model OM) and `auto.om()` (automatic occurrence-type selection) share the same parameter style; see [OMG](#omg-general-occurrence-model) and [AutoOM](#autoom) sections below.
+`om()` with `occurrence="general"` returns an `omg` object; with `occurrence="auto"` (the default) it selects the type as `auto.om()` does. See the [OMG](#omg-general-occurrence-model) and [AutoOM](#autoom) sections below.
 
 ### Python
 
@@ -44,35 +86,116 @@ om(data, model = "ZXZ", lags = c(frequency(data)),
 class OM(ADAM):
     def __init__(
         self,
-        model: str | list[str] = "ZXZ",
-        lags: list[int] | None = None,
-        ar_order: int | list[int] = 0,
-        i_order: int | list[int] = 0,
-        ma_order: int | list[int] = 0,
-        orders: dict | None = None,
+        model: Union[str, List[str]] = "ZXZ",
+        lags: Optional[Union[List[int], NDArray]] = None,
+        ar_order: Union[int, List[int]] = 0,
+        i_order: Union[int, List[int]] = 0,
+        ma_order: Union[int, List[int]] = 0,
+        orders: Optional[Dict[str, Any]] = None,
         constant: bool = False,
-        formula: str | None = None,
+        formula: Optional[str] = None,
         regressors: Literal["use", "select", "adapt"] = "use",
-        occurrence: str = "odds-ratio",
-        loss: str | Callable = "likelihood",
-        reg_lambda: float | None = None,
+        occurrence: str = "auto",
+        loss: Union[
+            Literal["likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE", "custom"],
+            Callable,
+        ] = "likelihood",
+        lambda_param: Optional[float] = None,
         h: int = 0,
         holdout: bool = False,
-        persistence: dict | float | None = None,
-        phi: float | None = None,
-        initial: dict | str = "backcasting",
-        n_iterations: int | None = None,
-        arma: dict | None = None,
+        persistence: Optional[Union[Dict[str, float], float]] = None,
+        phi: Optional[float] = None,
+        initial: Union[Dict[str, Any], str] = "backcasting",
+        n_iterations: Optional[int] = None,
+        arma: Optional[Dict[str, Any]] = None,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
         bounds: Literal["usual", "admissible", "none"] = "usual",
         verbose: int = 0,
-        nlopt_kwargs: dict | None = None,
+        nlopt_kwargs: Optional[Dict[str, Any]] = None,
         ets: Literal["conventional", "adam"] = "conventional",
+        smoother: SmootherType = SMOOTHER_DEFAULT,
         **kwargs,
     ) -> None: ...
+
+    def fit(self, y: NDArray, X: Optional[NDArray] = None): ...  # returns self
+    def predict(self, h: int, X: Optional[NDArray] = None, interval: str = "none",
+                level=0.95, side="both", cumulative=False, nsim=10000,
+                occurrence=None, scenarios=False, seed=None,
+                point="skeleton"): ...  # returns ForecastResult
+
+class OMG:
+    def __init__(
+        self,
+        model_a: str = "MNN",
+        model_b: Optional[str] = None,
+        lags: Optional[List[int]] = None,
+        orders_a: Optional[Dict[str, Any]] = None,
+        orders_b: Optional[Dict[str, Any]] = None,
+        constant_a: bool = False,
+        constant_b: Optional[bool] = None,
+        formula_a: Optional[str] = None,
+        formula_b: Optional[str] = None,
+        regressors_a: Literal["use", "select", "adapt"] = "use",
+        regressors_b: Optional[str] = None,
+        persistence_a: Optional[Dict[str, float]] = None,
+        persistence_b: Optional[Dict[str, float]] = None,
+        phi_a: Optional[float] = None,
+        phi_b: Optional[float] = None,
+        arma_a: Optional[Dict[str, Any]] = None,
+        arma_b: Optional[Dict[str, Any]] = None,
+        h: int = 0,
+        holdout: bool = False,
+        initial: Union[str, Dict[str, Any]] = "backcasting",
+        loss: Union[
+            Literal["likelihood", "MSE", "MAE", "HAM", "LASSO", "RIDGE"],
+            Callable,
+        ] = "likelihood",
+        lambda_param: Optional[float] = None,
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        verbose: int = 0,
+        nlopt_kwargs: Optional[Dict[str, Any]] = None,
+        ets: Literal["conventional", "adam"] = "conventional",
+        smoother: SmootherType = SMOOTHER_DEFAULT,
+    ) -> None: ...
+
+    def fit(self, y: NDArray, X: Optional[NDArray] = None) -> "OMG": ...
+    def predict(self, h: int, X: Optional[NDArray] = None,
+                interval: Literal["none"] = "none", level: Optional[float] = 0.95,
+                side: str = "both"): ...  # returns ForecastResult
+
+class AutoOM:
+    def __init__(
+        self,
+        model: str = "ZXZ",
+        lags: Optional[List[int]] = None,
+        orders: Optional[Dict[str, Any]] = None,
+        occurrence: Union[List[str], str] = list(_VALID_OCCURRENCE),
+        h: int = 0,
+        holdout: bool = False,
+        persistence: Optional[Dict[str, float]] = None,
+        phi: Optional[float] = None,
+        initial: Union[str, Dict[str, Any]] = "backcasting",
+        constant: bool = False,
+        arma: Optional[Dict[str, Any]] = None,
+        regressors: Literal["use", "select", "adapt"] = "use",
+        ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
+        bounds: Literal["usual", "admissible", "none"] = "usual",
+        verbose: int = 0,
+        nlopt_kwargs: Optional[Dict[str, Any]] = None,
+        ets: Literal["conventional", "adam"] = "conventional",
+        arima_select: bool = False,
+        ar_order: Union[int, List[int]] = 3,
+        i_order: Union[int, List[int]] = 2,
+        ma_order: Union[int, List[int]] = 3,
+        loss: Any = "likelihood",
+        lambda_param: Optional[float] = None,
+    ) -> None: ...
+
+    def fit(self, y: NDArray, X: Optional[NDArray] = None) -> Union[OM, OMG]: ...
 ```
 
-Passing `occurrence="auto"` or `occurrence="general"` to `OM(...)` returns an `OMG` instance via `__new__` redirect; otherwise it returns an `OM`. `AutoOM(...).fit(...)` returns the best `OM` or `OMG` per the R `auto.om()` convention.
+`_VALID_OCCURRENCE` is `("fixed", "odds-ratio", "inverse-odds-ratio", "direct", "general")`. `OM(...)` with `occurrence="general"` returns an `OMG` instance and with `occurrence="auto"` (the default) an `AutoOM` instance, both through a `__new__` redirect; any other type returns an `OM`. `AutoOM(...).fit(...)` returns the best `OM` or `OMG` by the information criterion, as R's `auto.om()` does.
 
 ## Mathematical Framework
 
@@ -112,7 +235,7 @@ Because each sub-model can be ETS, ARIMA, or their ETSX/ARIMAX variants (with re
 | ETS + ARIMA | oETS+ARIMA | `oETS(MNN)[O]+ARIMA(1,0,0)` |
 | ETS + ARIMA + regressors | oETS+ARIMAX | `oETSX(MNN)[O]+ARIMA(1,0,0)` |
 
-All variants are fitted through the same `OM` / `om()` interface by combining the `model`, `orders`, and `formula` / `X` parameters.
+All variants are fitted through the same `OM` / `om()` interface by combining the `model`, `orders`, and `formula` / `X` parameters. In R the regressors are columns of `data` (with `formula` selecting them); `om()` has no `xreg` argument, and one passed through `...` is ignored. Python's `model_name` does not carry the `X` suffix: an `OM` fitted with regressors is still named `oETS(MNN)[O]`, where R prints `oETSX(MNN)[O]`.
 
 ## Link Functions (Occurrence Types)
 
@@ -207,9 +330,11 @@ When discussing the occurrence part alone, the bracket shows the sub-model type,
 | `OM(occurrence="inverse-odds-ratio")` | `OM` instance |
 | `OM(occurrence="direct")` | `OM` instance |
 | `OM(occurrence="general")` | `OMG` instance |
-| `OM(occurrence="auto")` | `AutoOM` instance (before `.fit()`); calling `.fit()` returns the best `OM` or `OMG` |
+| `OM(occurrence="auto")`, or `OM()` | `AutoOM` instance (before `.fit()`); calling `.fit()` returns the best `OM` or `OMG` |
 
 Users only need to import `OM`; the other classes (`OMG`, `AutoOM`) are available for explicit use.
+
+The redirect forwards only part of the arguments. `OM(occurrence="general", ...)` passes `model` (to both sub-models), `lags`, `orders`, `constant`, `formula`, `regressors`, `persistence`, `phi`, `arma`, `h`, `holdout`, `initial`, `ic`, `bounds`, `verbose` and `nlopt_kwargs` to `OMG`. `OM(occurrence="auto", ...)` passes `model`, `lags`, `orders`, `h`, `holdout`, `persistence`, `phi`, `initial`, `constant`, `arma`, `regressors`, `ic`, `bounds`, `verbose`, `nlopt_kwargs`, `loss` and `lambda_param` to `AutoOM`. Any other argument (for example `ets`, `smoother`, `ar_order`, or `loss` for `"general"`) is dropped without a warning; to set it, construct `OMG` or `AutoOM` directly.
 
 ## ETS Model Specification
 
@@ -317,16 +442,17 @@ m.fit(y)
 #### R
 
 ```r
-X <- matrix(runif(120), ncol=1)
-colnames(X) <- "x1"
+X <- cbind(y=y, x1=runif(120))
 
-# oETSX — ETS with fixed regressor
-m <- om(y, model="MNN", occurrence="odds-ratio", formula=y~x1, xreg=X)
+# oETSX — ETS with fixed regressor; the regressors are columns of data
+m <- om(X, model="MNN", occurrence="odds-ratio", formula=y~x1)
 
 # Automatic regressor selection
-m <- om(y, model="MNN", occurrence="odds-ratio", formula=y~x1, xreg=X,
+m <- om(X, model="MNN", occurrence="odds-ratio", formula=y~x1,
         regressors="select")
 ```
+
+In R, `regressors="select"` currently stops with `Error in 1:xregNumber` when the selection keeps none of the regressors, as it does on this random `x1`; Python returns the model without them.
 
 #### Python
 
@@ -387,7 +513,7 @@ m.fit(y)
 
 #### `actuals()` on `omg`
 
-`actuals(omg_obj)` (R) and `OMG.actuals` (Python) return the binary occurrence indicator (0/1) built from the original input series, with the **same class** (`ts` / `zoo` / numeric) as `actuals(om(y))` would on the same series. Previously the omg-level actuals lost the `ts`/`zoo` metadata; the top-level `omg` object now stores the input series under `$data` so the class is preserved.
+`actuals(omg_obj)` (R) and `OMG.actuals` (Python) return the binary occurrence indicator (0/1) built from the original input series. In R it has the **same class** (`ts` / `zoo` / numeric) as `actuals(om(y))` on the same series, because the `omg` object stores the input series under `$data`.
 
 <a id="autoom"></a>
 ### auto.om() / AutoOM — Automatic Selection
@@ -395,7 +521,7 @@ m.fit(y)
 #### R
 
 ```r
-# Try all types, select best by AICc
+# Try all types, select best by AICc (ARIMA orders are selected too, by default)
 m <- auto.om(y, model="ZXZ", ic="AICc")
 m$occurrence          # winning type, e.g. "odds-ratio"
 forecast(m, h=12)
@@ -420,7 +546,13 @@ fc = m.predict(h=12)
 # Restrict candidates to a subset
 m = AutoOM(model="MNN",
            occurrence=["odds-ratio", "inverse-odds-ratio", "general"]).fit(y)
+
+# Select the ARIMA orders as well, as auto.om() does by default
+m = AutoOM(model="MNN", arima_select=True,
+           ar_order=[3, 3], i_order=[2, 1], ma_order=[3, 3], lags=[1, 7]).fit(y)
 ```
+
+The defaults differ: R's `auto.om()` selects ARIMA orders up to `ar=c(3,3), i=c(2,1), ma=c(3,3)` for every occurrence type unless `orders` says otherwise (pass `orders=list(ar=0, i=0, ma=0)` to switch it off), while Python's `AutoOM` fits no ARIMA part unless `arima_select=True`. With the defaults, the two can therefore select different models on the same series.
 
 ## Inference and Output
 
@@ -499,7 +631,7 @@ g.vcov(type="hessian")  # observed Fisher Information
 | `ar_order` | - | int/List[int] | 0 | AR order(s) (Python alternative to `orders`) |
 | `i_order` | - | int/List[int] | 0 | Integration order(s) |
 | `ma_order` | - | int/List[int] | 0 | MA order(s) |
-| `occurrence` | character | str | `"auto"` / `"odds-ratio"` | Link function type; see link table above |
+| `occurrence` | character | str | `"auto"` | Link function type; see link table above. `"general"` returns an `omg` / `OMG`, `"auto"` selects the type (in Python, an `AutoOM`) |
 | `constant` | logical | bool | FALSE / False | Include constant/drift term |
 | `formula` | formula | str/None | NULL / None | External regressors formula |
 | `regressors` | character | str | `"use"` | Regressor handling: `"use"`, `"select"`, or `"adapt"` |
@@ -507,8 +639,8 @@ g.vcov(type="hessian")  # observed Fisher Information
 | `phi` | numeric | float/None | NULL / None | Damping parameter |
 | `initial` | character | str/Dict | `"backcasting"` | Initialisation: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"` |
 | `arma` | list | Dict/None | NULL / None | Fixed ARMA coefficients |
-| `loss` | character / function | str / Callable | `"likelihood"` | Optimisation objective. Single-step strings: `"likelihood"` (Bernoulli on the predicted probability), `"MSE"`, `"MAE"`, `"HAM"` (on the probability-scale residual `ot - p_t`), `"LASSO"` / `"RIDGE"` (regularised — pair with `lambda` / `reg_lambda`). A callable `(actual, fitted, B) → scalar` is also accepted for a custom loss. See [[Loss-Functions]] for the full menu and formulas. |
-| `lambda` (R) / `reg_lambda` (Python) | numeric | float / None | 0 | Penalty weight for `"LASSO"` / `"RIDGE"` — `0` is unregularised, `1` is pure penalty. Acts on the parameter vector `B` (for [[OM]]) or the joint `concat(B_A, B_B)` (for [[OM#omg-general-occurrence-model]]). |
+| `loss` | character / function | str / Callable | `"likelihood"` | Optimisation objective. Single-step strings: `"likelihood"` (Bernoulli on the predicted probability), `"MSE"`, `"MAE"`, `"HAM"` (on the probability-scale residual `ot - p_t`), `"LASSO"` / `"RIDGE"` (regularised — pair with `lambda` / `lambda_param`). A callable `(actual, fitted, B) → scalar` is also accepted for a custom loss. See [[Loss-Functions]] for the full menu and formulas. |
+| `lambda` (R) / `lambda_param` (Python) | numeric | float / None | 0 / None | Penalty weight for `"LASSO"` / `"RIDGE"` — `0` is unregularised, `1` is pure penalty. Acts on the parameter vector `B` (for [[OM]]) or the joint `concat(B_A, B_B)` (for [[OM#omg-general-occurrence-model]]). |
 | `ic` | character | str | `"AICc"` | Information criterion: `"AIC"`, `"AICc"`, `"BIC"`, `"BICc"` |
 | `bounds` | character | str | `"usual"` | Parameter bounds: `"usual"`, `"admissible"`, `"none"` |
 | `h` | integer | int | 0 | Forecast horizon |
@@ -516,16 +648,17 @@ g.vcov(type="hessian")  # observed Fisher Information
 | `verbose` | - | int | 0 | Verbosity level (Python only; R uses `silent`) |
 | `nlopt_kwargs` | `...` | Dict/None | NULL / None | Advanced NLopt options (Python) / extra `...` args (R) |
 | `ets` | character | str | `"conventional"` | ETS formulation: `"conventional"` (Hyndman et al. 2008) or `"adam"` (ADAM reformulation). Experimental. |
+| `smoother` | character | str | `"default"` | Smoother used by [[msdecompose]] for the initial states: `"default"`, `"ma"`, `"lowess"`, `"supsmu"`, `"global"` |
 
 ### omg() / OMG — Additional Parameters
 
-All `om()` / `OM` parameters apply to each sub-model. The following are unique to `omg()` / `OMG`, exposing per-sub-model control via `_a` / `_b` suffixes:
+`lags`, `h`, `holdout`, `initial`, `loss`, `lambda` / `lambda_param`, `ic`, `bounds`, `smoother` and (Python) `verbose` / `nlopt_kwargs` are shared by both sub-models, as in `om()` / `OM`. The following are unique to `omg()` / `OMG`, exposing per-sub-model control via `_a` / `_b` suffixes:
 
 | Parameter (R) | Parameter (Python) | Default (R / Python) | Description |
 |---|---|---|---|
 | `modelA` | `model_a` | `"MNN"` | ETS spec for sub-model A (odds-ratio side) |
 | `modelB` | `model_b` | same as `modelA` / `model_a` | ETS spec for sub-model B (inverse-odds-ratio side) |
-| `ordersA` | `orders_a` | zeros | ARIMA orders for sub-model A |
+| `ordersA` | `orders_a` | zeros / None | ARIMA orders for sub-model A |
 | `ordersB` | `orders_b` | same as `ordersA` / `orders_a` | ARIMA orders for sub-model B |
 | `constantA` | `constant_a` | FALSE / False | Constant/drift for sub-model A |
 | `constantB` | `constant_b` | FALSE / False | Constant/drift for sub-model B |
@@ -538,17 +671,20 @@ All `om()` / `OM` parameters apply to each sub-model. The following are unique t
 | `formulaA` | `formula_a` | NULL / None | Regressor formula for sub-model A |
 | `formulaB` | `formula_b` | NULL / None | Regressor formula for sub-model B |
 | `regressorsA` | `regressors_a` | `"use"` | Regressor handling for sub-model A |
-| `regressorsB` | `regressors_b` | `"use"` | Regressor handling for sub-model B |
+| `regressorsB` | `regressors_b` | same as `regressorsA` / `regressors_a` | Regressor handling for sub-model B |
+| `etsA`, `etsB` | `ets` | `"conventional"` | ETS formulation. R sets it per sub-model (`etsB` defaults to `etsA`); Python has one `ets` for both |
+| `model` | — | NULL | R only: an already fitted `omg` object; its sub-model parameters are reused and nothing is estimated |
 
 ### auto.om() / AutoOM — Additional Parameters
 
-All `om()` / `OM` parameters apply and are forwarded to every candidate model (including both sub-models of the general/OMG candidate). The following are unique to `auto.om()` / `AutoOM`:
+The arguments in the signatures above are forwarded to every candidate model (including both sub-models of the general/OMG candidate); in R, other `om()` arguments such as `constant` or `loss` pass through `...`. Python's `AutoOM` has no `formula` or `smoother`. The following differ from `om()` / `OM`:
 
 | Parameter (R) | Parameter (Python) | Type (R) | Type (Python) | Default (R / Python) | Description |
 |---|---|---|---|---|---|
 | `occurrence` | `occurrence` | character vector | List[str] | all 5 types | Occurrence types to compare; subset to restrict candidates |
 | `parallel` | — | logical/integer | — | FALSE | Fit candidates in parallel using `foreach` (R only) |
 | `ets` | `ets` | character | str | `"conventional"` | ETS formulation forwarded to every candidate: `"conventional"` or `"adam"` |
+| `orders` | `arima_select`, `ar_order`, `i_order`, `ma_order` | list | bool, int/List[int] | `list(ar=c(3,3), i=c(2,1), ma=c(3,3), select=TRUE)` / `False`, 3, 2, 3 | ARIMA order selection. R selects orders up to these maxima by default; Python fits no ARIMA part unless `arima_select=True`, then searches up to `ar_order` / `i_order` / `ma_order`. Python's `orders` sets fixed orders for every candidate |
 
 ## Fitted Attributes
 
@@ -574,17 +710,18 @@ All `om()` / `OM` parameters apply and are forwarded to every candidate model (i
 | `BICc(m)` | `m.bicc` | float | Corrected BIC |
 | `m$lossValue` | `m.loss_value` | float | Value of loss function |
 | `m$distribution` | `m.distribution_` | str | Always `"plogis"` |
-| `m$scale` | `m.scale` / `m.sigma` | float | `nan` (no scale for Bernoulli) |
-| `m$occurrence` | `m._om_occurrence` | str | Occurrence type used |
+| `m$scale` | `m.scale` / `m.sigma` | float | `NA` / `nan` (no scale for Bernoulli) |
+| `m$occurrence` | `m.occurrence` | str | Occurrence type used, e.g. `"odds-ratio"` (Python also has `m.occurrence_char`, the one-letter code, e.g. `"o"`) |
 | `nobs(m)` | `m.nobs` | int | Number of in-sample observations |
-| `m$accuracy` | `m.accuracy` | Dict/None | Holdout accuracy (when `holdout=True`) |
+| `m$accuracy` | — | list | Holdout accuracy (when `holdout=TRUE`). R only: Python's `OM` does not compute it |
+| `m$timeElapsed` | `m.time_elapsed` | float | Estimation time (seconds) |
 
 OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
 <a id="omg-omg-additional-fitted-attributes"></a>
 ### omg() / OMG — Additional Fitted Attributes
 
-`omg()` / `OMG` returns an object with all standard [OM fitted attributes](#om-fitted-attributes) plus:
+`omg()` / `OMG` returns an object with the overall quantities of an [OM](#om-fitted-attributes) — `fitted`, `residuals`, `coef`, `loss_value` / `lossValue`, `loglik` / `logLik`, the information criteria, `nobs`, `occurrence` (`"general"`), `distribution_` (`"plogis"`) and the elapsed time. The state-space elements (`states`, `persistence`, `phi`, `transition`, `measurement`, `initial`) live on the two sub-models, and there is no `accuracy`. In addition:
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
@@ -600,7 +737,7 @@ OM inherits all ADAM attributes; see [[ADAM]] for the full list.
 
 | Attribute (R) | Attribute (Python) | Description |
 |---|---|---|
-| `m$timeElapsed` | `m.time_elapsed_` | Total selection time (seconds) |
+| `m$timeElapsed` | `m.time_elapsed_` | Total selection time (seconds). In R it replaces the winner's own `timeElapsed`; in Python the winner keeps `time_elapsed` and gains `time_elapsed_` |
 
 ## Accessing Elements
 
@@ -663,28 +800,38 @@ a.time_elapsed_     # total selection time in seconds
 fc = a.predict(h=12)
 ```
 
-## Note on Interval Forecasts
+## Forecasts
 
-`OM.predict()` returns probability forecasts (`mean` ∈ [0,1]). The `interval` and `level` parameters are accepted for API compatibility but interval estimation for binary occurrence is not currently supported.
+`OM.predict()` / `OMG.predict()` and R's `forecast()` on `om` / `omg` return probability forecasts (`mean` ∈ [0,1]) in a `ForecastResult` (Python) or `adam.forecast` (R). Intervals on the probability scale are not implemented in either language: Python accepts `interval` and `level` and warns, R computes the forecast with `interval="none"`.
 
-To forecast full intermittent demand (occurrence × demand sizes), pass the fitted OM as the `occurrence` argument of `ADAM.fit()`:
+<a id="occurrence-in-adam"></a>
+## Occurrence in ADAM
 
-```python
-occ_model = OM(model="MNN", occurrence="odds-ratio")
-occ_model.fit(y)
-
-from smooth import ADAM
-demand_model = ADAM(model="MNN")
-demand_model.fit(y, occurrence=occ_model)
-fc = demand_model.predict(h=12)
-```
-
-In R:
+To model full intermittent demand (occurrence × demand sizes), pass `occurrence` to `adam()` / `ADAM`. A type name fits the occurrence model first, with the ETS form, ARIMA orders, lags and regressors of the demand sizes, and its fitted probabilities then scale the sizes. The accepted values are `"none"` (the default), `"auto"` (selected as by `auto.om()` / `AutoOM`), `"fixed"`, `"general"` (an `omg` / `OMG`), `"odds-ratio"`, `"inverse-odds-ratio"` and `"direct"`; in Python an unknown string falls back to `"none"` with a warning. An already fitted `om` / `OMG` object (R also takes an `oes()` model or a `greybox::alm()` model) is used as it stands, and its parameters are not counted in the number of estimated parameters of the ADAM model.
 
 ```r
-occ_model <- om(y, model="MNN", occurrence="odds-ratio")
-demand_model <- adam(y, "MNN", occurrence=occ_model, h=12)
+yi <- rbinom(120, 1, 0.4) * rpois(120, 5)   # intermittent demand
+occ_model <- om(yi, model="MNN", occurrence="odds-ratio")
+demand_model <- adam(yi, "MNN", occurrence=occ_model, h=12)
+forecast(demand_model, h=12)
+demand_model$occurrence   # the occurrence model
 ```
+
+```python
+rng = np.random.default_rng(3)
+yi = rng.binomial(1, 0.4, 120) * rng.poisson(5, 120).astype(float)
+occ_model = OM(model="MNN", occurrence="odds-ratio").fit(yi)
+
+from smooth import ADAM
+demand_model = ADAM(model="MNN", occurrence="odds-ratio").fit(yi)
+fc = demand_model.predict(h=12)
+demand_model.om_model     # the occurrence model fitted inside ADAM
+
+reused = ADAM(model="MNN", occurrence=occ_model).fit(yi)
+reused.nparam             # excludes the parameters of occ_model
+```
+
+In Python, `predict()` on an `ADAM` fitted with an already fitted `OM` / `OMG` as `occurrence` currently raises a `TypeError`; pass the occurrence type as a string to forecast.
 
 ## References
 
