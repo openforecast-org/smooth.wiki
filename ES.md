@@ -17,18 +17,15 @@ ES (Exponential Smoothing) is a wrapper around [[ADAM]] that provides a simplifi
 ### R
 
 ```r
-es(y, model = "ZXZ", lags = c(frequency(y)),
-   persistence = NULL, phi = NULL,
-   initial = c("backcasting", "optimal", "two-stage", "complete"),
-   initialSeason = NULL,
-   ic = c("AICc", "AIC", "BIC", "BICc"),
-   loss = c("likelihood", "MSE", "MAE", "HAM",
-            "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-   h = 0, holdout = FALSE,
-   bounds = c("usual", "admissible", "none"),
-   silent = TRUE,
-   xreg = NULL, regressors = c("use", "select"),
-   initialX = NULL, ...)
+es <- function(y, model="ZXZ", lags=c(frequency(y)), persistence=NULL, phi=NULL,
+               initial=c("backcasting","optimal","two-stage","complete","gradient"),initialSeason=NULL,
+               ic=c("AICc","AIC","BIC","BICc"),
+               loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+               h=0, holdout=FALSE,
+               bounds=c("usual","admissible","none"),
+               smoother=c("default","ma","lowess","supsmu","global"),
+               silent=TRUE,
+               xreg=NULL, regressors=c("use","select"), initialX=NULL, ...)
 ```
 
 ### Python
@@ -37,22 +34,25 @@ es(y, model = "ZXZ", lags = c(frequency(y)),
 class ES(ADAM):
     def __init__(
         self,
-        model: str | list[str] = "ZXZ",
-        lags: list[int] | None = None,
-        persistence: dict | None = None,
-        phi: float | None = None,
-        initial: str | dict | None = "backcasting",
-        initial_season: NDArray | None = None,
+        model: Union[str, List[str]] = "ZXZ",
+        lags: Optional[List[int]] = None,
+        persistence: Optional[Dict[str, float]] = None,
+        phi: Optional[float] = None,
+        initial: Union[str, Dict[str, Any], None] = "backcasting",
+        initial_season: Optional[NDArray] = None,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
-        loss: str = "likelihood",
-        h: int | None = None,
+        loss: LOSS_OPTIONS = "likelihood",
+        h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["usual", "admissible", "none"] = "usual",
+        smoother: SmootherType = SMOOTHER_DEFAULT,
         verbose: int = 0,
         regressors: Literal["use", "select"] = "use",
-        initial_X: NDArray | None = None,
+        initial_X: Optional[NDArray] = None,
         **kwargs,
-    ) -> None: ...
+    ) -> None:
+
+    def fit(self, y: NDArray, X: Optional[NDArray] = None)
 ```
 
 ES rejects ADAM-only kwargs (`ar_order`, `i_order`, `ma_order`, `orders`, `arima_select`, `constant`, `ets`) with a `ValueError`. Use [[ADAM]] for models with ARIMA components or a constant term.
@@ -100,7 +100,6 @@ forecasts = model.predict(h=6)
 model = ES(model="ZXZ", lags=[12])
 model.fit(y)
 print(f"Selected model: {model.model_name}")  # e.g., "ETS(AAA)"
-print(f"ETS type: {model.model_type}")  # e.g., "AAA"
 
 # Damped trend model
 model = ES(model="AAdN")
@@ -136,7 +135,8 @@ model <- es(y, model="ZXZ", h=12, holdout=TRUE)
 ```
 
 ## With External Regressors
-> **Note**: Not yet supported in Python
+
+In R the regressors go in `xreg` (or in `y` as a data frame with a formula, see [[Explanatory-Variables]]); in Python they go in `X` of `fit()` and `predict()`.
 
 ```r
 # ETSX model
@@ -144,6 +144,11 @@ es(y, model="ZXZ", xreg=X)
 
 # ETSX with regressors selection
 es(y, model="ZXZ", xreg=X, regressors="select")
+```
+
+```python
+model = ES(model="ZXZ", regressors="select").fit(y, X=X)
+model.predict(h=6, X=X_future)
 ```
 
 
@@ -155,12 +160,18 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 | `lags` | numeric vector | List[int]/None | `frequency(y)` | Seasonal period(s) |
 | `persistence` | list/vector | Dict[str, float]/None | NULL | Fixed smoothing parameters |
 | `phi` | numeric | float/None | NULL | Damping parameter |
-| `initial` | character/list | str/Dict/None | "backcasting" | Initialization method |
+| `initial` | character/list | str/Dict/None | "backcasting" | Initialisation method: "backcasting", "optimal", "two-stage", "complete", "gradient" |
+| `initialSeason` / `initial_season` | numeric vector | NDArray/None | NULL / None | Fixed initial seasonal indices |
 | `ic` | character | str | "AICc" | Information criterion |
-| `loss` | character | str | "likelihood" | Loss function |
+| `loss` | character | str | "likelihood" | Loss function. R accepts the nine values of the signature; Python accepts every ADAM loss (see [[Loss-Functions]]) |
 | `bounds` | character | str | "usual" | Parameter bounds |
 | `h` | integer | int/None | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE | Use holdout validation |
+| `smoother` | character | str | "default" | Smoother of the initial decomposition: "default", "ma", "lowess", "supsmu", "global" (see [[Initialisation]]) |
+| `silent` / `verbose` | logical | int | TRUE / 0 | Printing during fitting |
+| `xreg` / `X` in `fit()` | matrix/data.frame | NDArray | NULL / None | Explanatory variables |
+| `regressors` | character | str | "use" | "use" or "select" |
+| `initialX` / `initial_X` | numeric vector | NDArray/None | NULL / None | Fixed initial values of the regressors' parameters |
 
 ## Fitted Attributes
 
@@ -168,21 +179,22 @@ es(y, model="ZXZ", xreg=X, regressors="select")
 |-------------|------------------|----------|---------------|-------------|
 | `modelName()` | `model_name` | character | str | Full model name (e.g., "ETS(AAN)") |
 | `modelType()` | `model_type` | character | str | ETS type code only (e.g., "AAN") |
-| `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters dict with keys `persistence_level` (α), `persistence_trend` (β), `persistence_seasonal` (γ) |
+| `persistence` | `persistence_vector` | vector | Dict | Smoothing parameters, named `alpha`, `beta`, `gamma` (one `gamma` per seasonal lag, e.g. `gamma1`, `gamma2`). Also `persistence_level_`, `persistence_trend_`, `persistence_seasonal_` in Python |
 | `phi` | `phi_` | numeric | float/None | Dampening parameter (φ), None if no dampening |
 | `initial` | `initial_value` | list | Dict | Initial state values |
 | `states` | `states` | matrix | NDArray | State matrix over time |
 | `transition` | `transition` | matrix | NDArray | Transition matrix F |
 | `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
-| `fitted` | `fitted` | vector | NDArray | Fitted values |
-| `residuals` | `residuals` | vector | NDArray | Residuals |
-| `forecast` | `predict()` result | vector | NDArray | Point forecasts |
+| `fitted` | `fitted` | ts | pd.Series | Fitted values |
+| `residuals` | `residuals` | ts | pd.Series | Residuals |
+| `forecast` | `predict(h).mean` | ts | pd.Series | Point forecasts |
 | `logLik` | `loglik` | numeric | float | Log-likelihood value |
 | `AICc` | `aicc` | numeric | float | Corrected AIC |
 | `B` | `coef` | vector | NDArray | All estimated parameters |
 | `distribution` | `distribution_` | character | str | Error distribution used |
 | `loss` | `loss_` | character | str | Loss function used |
-| `scale` | `scale` or `sigma` | numeric | float | Scale parameter |
+| `scale` | `scale` | numeric | float | Scale of the distribution (σ² for `dnorm`), the maximum likelihood estimate |
+| `sigma()` | `sigma` | numeric | float | De-biased standard deviation of the residuals |
 
 See [[ADAM]] for complete list of fitted attributes.
 
@@ -190,7 +202,7 @@ See [[ADAM]] for complete list of fitted attributes.
 
 ES is a simplified interface to ADAM with:
 - No ARIMA components (`orders=NULL`)
-- Normal distribution for errors (`distribution="dnorm"`)
+- Normal distribution for errors (`distribution="dnorm"`), in both languages, also for multiplicative error models
 - Focus on pure ETS models
 
 For models combining ETS and ARIMA, use [[ADAM]] directly.

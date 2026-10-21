@@ -19,29 +19,19 @@ CES is available in both R (`ces()` / `auto.ces()`) and Python (`CES` / `AutoCES
 ### R
 
 ```r
-ces(y, seasonality = c("none", "simple", "partial", "full"),
-    lags = c(frequency(y)),
-    initial = c("backcasting", "optimal", "two-stage", "complete"),
-    a = NULL, b = NULL,
-    loss = c("likelihood", "MSE", "MAE", "HAM",
-             "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-    h = 0, holdout = FALSE,
-    bounds = c("admissible", "none"),
-    silent = TRUE,
-    model = NULL,
-    xreg = NULL, regressors = c("use", "select", "adapt"),
-    initialX = NULL, ...)
+ces <- function(y, seasonality=c("none","simple","partial","full"), lags=c(frequency(y)),
+                initial=c("backcasting","optimal","two-stage","complete","gradient"), a=NULL, b=NULL,
+                loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                h=0, holdout=FALSE, bounds=c("admissible","none"), silent=TRUE,
+                model=NULL, xreg=NULL, regressors=c("use","select","adapt"), initialX=NULL, ...)
 
-auto.ces(y, seasonality = c("none", "simple", "partial", "full"),
-         lags = c(frequency(y)),
-         initial = c("backcasting", "optimal", "two-stage", "complete"),
-         ic = c("AICc", "AIC", "BIC", "BICc"),
-         loss = c("likelihood", "MSE", "MAE", "HAM",
-                  "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-         h = 0, holdout = FALSE,
-         bounds = c("admissible", "none"),
-         silent = TRUE, xreg = NULL,
-         regressors = c("use", "select", "adapt"), ...)
+auto.ces <- function(y, seasonality=c("none","simple","partial","full"), lags=c(frequency(y)),
+                     initial=c("backcasting","optimal","two-stage","complete","gradient"),
+                     ic=c("AICc","AIC","BIC","BICc"),
+                     loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                     h=0, holdout=FALSE,
+                     bounds=c("admissible","none"),
+                     silent=TRUE, xreg=NULL, regressors=c("use","select","adapt"), ...)
 ```
 
 ### Python
@@ -50,38 +40,41 @@ auto.ces(y, seasonality = c("none", "simple", "partial", "full"),
 class CES:
     def __init__(
         self,
-        seasonality: Literal["none", "simple", "partial", "full"] = "none",
-        lags: list[int] | None = None,
+        seasonality: SEASONALITY_OPTIONS = "none",
+        lags: Optional[List[int]] = None,
         initial: str = "backcasting",
-        a: complex | None = None,
-        b: complex | float | None = None,
-        loss: str = "likelihood",
-        h: int | None = None,
+        a: Optional[complex] = None,
+        b: Optional[Union[complex, float]] = None,
+        loss: LOSS_OPTIONS = "likelihood",
+        h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["admissible", "none"] = "admissible",
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
         verbose: int = 0,
         regressors: Literal["use", "select"] = "use",
-        algorithm0: str = "NLOPT_LN_BOBYQA",
-        algorithm: str = "NLOPT_LN_NELDERMEAD",
-        # ... NLopt tolerances (maxeval, maxtime, xtol/ftol pairs for both stages)
-    ) -> None: ...
+        fi: bool = False,
+        step_size: Optional[float] = None,
+        nlopt_kwargs: Optional[Dict[str, Any]] = None,
+        head_length: Optional[int] = None,
+    ) -> None:
 
 class AutoCES:
     def __init__(
         self,
-        seasonality: list[str] | None = None,
-        lags: list[int] | None = None,
+        seasonality: Optional[List[str]] = None,
+        lags: Optional[List[int]] = None,
         initial: str = "backcasting",
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
-        loss: str = "likelihood",
-        h: int | None = None,
+        loss: LOSS_OPTIONS = "likelihood",
+        h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["admissible", "none"] = "admissible",
         verbose: int = 0,
         **kwargs,
-    ) -> None: ...
+    ) -> None:
 ```
+
+`nlopt_kwargs` holds the settings of the two optimisers that R takes in `...`: `B`, `lb`, `ub`, the first stage (`algorithm0`, default `"NLOPT_LN_BOBYQA"`, `maxeval0`, `maxtime0`, `xtol_rel0`, `xtol_abs0`, `ftol_rel0`, `ftol_abs0`) and the second stage (`algorithm`, default `"NLOPT_LN_NELDERMEAD"`, `maxeval`, `maxtime`, `xtol_rel`, `xtol_abs`, `ftol_rel`, `ftol_abs`). An unknown key raises a `ValueError`.
 
 ## Overview
 
@@ -102,8 +95,7 @@ Unlike traditional ETS models that require explicit trend specification, CES use
 from smooth import CES, AutoCES
 import numpy as np
 
-y = np.array([112, 118, 132, 129, 121, 135, 148, 148, 136, 119, 104, 118,
-              115, 126, 141, 135, 125, 149, 170, 170, 158, 133, 114, 140])
+y = ...  # e.g. the 144 monthly AirPassengers values
 
 # Simple CES (no seasonality)
 model = CES(seasonality="none", h=8, holdout=True)
@@ -129,10 +121,10 @@ model = CES(seasonality="full", lags=[1, 12], h=18, holdout=True)
 model.fit(y)
 
 # Automatic seasonality selection
-auto = AutoCES(lags=[1, 12], h=18, holdout=True, ic="AICc")
-auto.fit(y)
-print(auto.best_model_.model_name)
-fc = auto.predict(h=18)
+best = AutoCES(lags=[1, 12], h=18, holdout=True, ic="AICc").fit(y)
+print(best.model_name)          # fit() returns the selected CES
+print(best.ICs)                 # dict: IC of each candidate seasonality
+fc = best.predict(h=18)
 ```
 
 > **Note**: strict R-parity in the two-stage NLopt path (BOBYQA stage-1 → Nelder-Mead stage-2) requires `nlopt>=2.10.0`. Older NLopt versions still fit, but the stage-1 trajectory may diverge slightly from R; the Python `CES.fit()` emits a `RuntimeWarning` in that case.
@@ -160,7 +152,7 @@ auto.ces(AirPassengers, h=18, holdout=TRUE)
 
 ### With External Regressors
 
-> **Note**: External regressors (`xreg` in R, `X` in Python) are supported in R. The Python `CES.fit(y, X=...)` argument is wired through to the C++ core but the wider `regressors="select"` / `"adapt"` paths are R-only for now.
+> **Note**: External regressors go in `xreg` in R and in `X` of `fit()` / `predict()` in Python. Python supports `regressors="use"` and `"select"`; `"adapt"` is R-only.
 
 ```r
 # CES with explanatory variables (R)
@@ -171,10 +163,13 @@ ces(y, h=12, xreg=X, regressors="select")
 ```
 
 ```python
-# CES with explanatory variables (Python — fixed coefficients only)
+# CES with explanatory variables (Python)
 model = CES(seasonality="partial", lags=[1, 12], h=12)
 model.fit(y, X=X)
 fc = model.predict(h=12, X=X_future)
+
+# Automatic regressor selection (Python)
+CES(seasonality="partial", lags=[1, 12], regressors="select").fit(y, X=X)
 ```
 
 ## Parameters
@@ -186,14 +181,21 @@ fc = model.predict(h=12, X=X_future)
 | `lags` | numeric vector | List[int]/None | `frequency(y)` (R) / `[1]` (Python) | Seasonal lag(s) |
 | `a` | complex | complex/None | NULL | First smoothing parameter (estimated if NULL/None) |
 | `b` | complex | complex/float/None | NULL | Second smoothing parameter (estimated if NULL/None; real for partial, complex for full) |
-| `initial` | character | str | `"backcasting"` | Initialisation method: `"backcasting"` / `"optimal"` / `"two-stage"` / `"complete"` |
+| `initial` | character | str | `"backcasting"` | Initialisation method: `"backcasting"` / `"optimal"` / `"two-stage"` / `"complete"` / `"gradient"` |
 | `loss` | character | str | `"likelihood"` | Loss function |
 | `h` | integer | int/None | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE | Use holdout validation |
 | `bounds` | character | str | `"admissible"` | `"admissible"` (eigenvalue stability) or `"none"` |
 | `ic` | character | str | `"AICc"` | Information criterion (`AutoCES` only in Python) |
 | `xreg` (R) / `X` (Python) | matrix | NDArray/DataFrame | NULL/None | External regressors |
-| `regressors` | character | str | `"use"` | How to handle regressors (`"use"` / `"select"`; only `"use"` in Python) |
+| `regressors` | character | str | `"use"` | How to handle regressors: `"use"` / `"select"` / `"adapt"` in R, `"use"` / `"select"` in Python |
+| `initialX` | numeric vector | — | NULL | R only: fixed initial values of the regressors' parameters |
+| `model` | ces object | — | NULL | R only: a previously estimated `ces()` model to reuse |
+| `silent` / `verbose` | logical | int | TRUE / 0 | Printing during fitting |
+| — / `fi` | — | bool | False | Python only: compute the Fisher Information in `fisher_information_` (R: `FI=TRUE` in `...`) |
+| — / `step_size` | — | float/None | None | Python only: step of the Hessian behind the Fisher Information (R: `stepSize` in `...`) |
+| — / `nlopt_kwargs` | — | dict/None | None | Python only: optimiser settings, see above (R: in `...`) |
+| — / `head_length` | — | int/None | None | Python only: length of the head of backcasting (R: `headLength` in `...`) |
 
 ## Model Selection with auto.ces / AutoCES
 
@@ -208,7 +210,7 @@ auto.ces(y, h=12, seasonality=c("none", "simple", "partial", "full"))
 ```
 
 ```python
-# Python: automatic selection
+# Python: automatic selection; fit() returns the selected CES
 AutoCES(lags=[1, 12], h=12, holdout=True).fit(y)
 
 # Python: restrict the pool
@@ -237,22 +239,22 @@ The interplay between real and imaginary parts allows CES to capture both trendi
 | `modelName()` | `model_name` | character | str | Full model name (e.g. `"CES(partial)"`, `"CESX(full)"`) |
 | `parameters$a` | `a_` | complex | complex / list[complex] | First smoothing parameter (list for simple seasonality with multiple lags) |
 | `parameters$b` | `b_` | complex / numeric | complex / float / list | Second smoothing parameter (partial/full only) |
-| `persistence` | `persistence_vector` | complex vector | NDArray | Persistence vector built from `Re(a) ± Im(a)` |
-| `transition` | `transition_matrix` | matrix | NDArray | Companion-form transition matrix F |
-| `measurement` | `measurement_matrix` | matrix | NDArray | Measurement matrix W |
-| `initial` | `initial_states_` | list | Dict[str, NDArray] | Initial state values (`"nonseasonal"` / `"seasonal"` / `"xreg"` keys) |
+| `persistence` | `persistence_vector` | complex vector | NDArray | Persistence vector built from `Re(a) ± Im(a)` (and `b`) |
+| `transition` | `transition` | matrix | NDArray | Companion-form transition matrix F |
+| `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
+| `initial` | `initial_value` | list | Dict[str, NDArray] | Initial state values (`"nonseasonal"` / `"seasonal"` / `"xreg"` keys) |
 | `states` | `states` | matrix | NDArray | State matrix over time |
-| `fitted` | `fitted` | vector | NDArray | Fitted values |
-| `residuals` | `residuals` | vector | NDArray | Residuals |
-| `forecast` | `predict()` result | vector | NDArray (via `.mean`) | Point forecasts |
+| `fitted` | `fitted` | ts | NDArray | Fitted values |
+| `residuals` | `residuals` | ts | NDArray | Residuals |
+| `forecast` | `predict(h).mean` | ts | pd.Series | Point forecasts |
 | `logLik` | `loglik` | numeric | float | Log-likelihood |
 | `AIC` / `AICc` / `BIC` / `BICc` | `aic` / `aicc` / `bic` / `bicc` | numeric | float | Information criteria |
-| `scale` | `scale_` | numeric | float | Scale of the error, σ² (see [[Model-Information]]) |
-| `B` | `B` / `coef` | vector | NDArray | All estimated parameters |
-| `nParam` | `n_param` | numeric | int | Number of estimated parameters |
-| `ICs` (auto.ces) | `ICs` (AutoCES) | numeric vector | Dict[str, float] | Information criteria for each candidate seasonality |
+| `scale` | `scale` | numeric | float | Scale of the error, σ² (see [[Model-Information]]) |
+| `B` | `coef` | vector | NDArray | All estimated parameters (names in `coef_names`) |
+| `nParam` | `n_param` | matrix | NParam | Number of estimated parameters |
+| `ICs` (auto.ces) | `ICs` (model returned by `AutoCES.fit()`) | numeric vector | Dict[str, float] | Information criteria for each candidate seasonality |
 
-For `AutoCES`, the best fitted CES instance is exposed as `.best_model_` (and `.predict()` / `.summary()` delegate to it), mirroring R's `auto.ces` returning the chosen `ces` object.
+`AutoCES.fit()` returns the selected, fitted `CES` instance (not the `AutoCES` object), mirroring R's `auto.ces` returning the chosen `ces` object. Call `predict()`, `summary()` and the other methods on the returned model.
 
 ## Relationship to ADAM
 

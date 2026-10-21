@@ -17,29 +17,25 @@ MSARIMA (Multiple Seasonal ARIMA) is an optimized implementation of ARIMA for ha
 ### R
 
 ```r
-msarima(y, orders = list(ar = c(0), i = c(1), ma = c(1)), lags = c(1),
-        constant = FALSE, arma = NULL, model = NULL,
-        initial = c("backcasting", "optimal", "two-stage", "complete"),
-        ic = c("AICc", "AIC", "BIC", "BICc"),
-        loss = c("likelihood", "MSE", "MAE", "HAM",
-                 "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-        h = 0, holdout = FALSE,
-        bounds = c("usual", "admissible", "none"),
-        silent = TRUE,
-        xreg = NULL, regressors = c("use", "select", "adapt"),
-        initialX = NULL, ...)
+msarima <- function(y, orders=list(ar=c(0),i=c(1),ma=c(1)), lags=c(1),
+                    constant=FALSE, arma=NULL, model=NULL,
+                    initial=c("backcasting","optimal","two-stage","complete","gradient"),
+                    ic=c("AICc","AIC","BIC","BICc"),
+                    loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                    h=0, holdout=FALSE,
+                    bounds=c("usual","admissible","none"),
+                    silent=TRUE,
+                    xreg=NULL, regressors=c("use","select","adapt"), initialX=NULL,
+                    ...)
 
-auto.msarima(y, orders = list(ar = c(3, 3), i = c(2, 1), ma = c(3, 3)),
-             lags = c(1, frequency(y)),
-             initial = c("backcasting", "optimal", "two-stage", "complete"),
-             ic = c("AICc", "AIC", "BIC", "BICc"),
-             loss = c("likelihood", "MSE", "MAE", "HAM",
-                      "MSEh", "TMSE", "GTMSE", "MSCE", "GPL"),
-             h = 0, holdout = FALSE,
-             bounds = c("usual", "admissible", "none"),
-             silent = TRUE, xreg = NULL,
-             regressors = c("use", "select", "adapt"),
-             initialX = NULL, ...)
+auto.msarima <- function(y, orders=list(ar=c(3,3),i=c(2,1),ma=c(3,3)), lags=c(1,frequency(y)),
+                         initial=c("backcasting","optimal","two-stage","complete","gradient"),
+                         ic=c("AICc","AIC","BIC","BICc"),
+                         loss=c("likelihood","MSE","MAE","HAM","MSEh","TMSE","GTMSE","MSCE","GPL"),
+                         h=0, holdout=FALSE,
+                         bounds=c("usual","admissible","none"),
+                         silent=TRUE,
+                         xreg=NULL, regressors=c("use","select","adapt"), initialX=NULL, ...)
 ```
 
 ### Python
@@ -48,40 +44,40 @@ auto.msarima(y, orders = list(ar = c(3, 3), i = c(2, 1), ma = c(3, 3)),
 class MSARIMA(ADAM):
     def __init__(
         self,
-        orders: dict | None = None,
-        lags: list[int] | None = None,
-        ar_order: int | list[int] = 0,
-        i_order: int | list[int] = 1,
-        ma_order: int | list[int] = 1,
+        orders: Optional[Dict[str, Any]] = None,
+        lags: Optional[List[int]] = None,
+        ar_order: Union[int, List[int]] = 0,
+        i_order: Union[int, List[int]] = 1,
+        ma_order: Union[int, List[int]] = 1,
         arima_select: bool = False,
-        constant: bool | float = False,
-        arma: dict | None = None,
-        initial: str | dict | None = "backcasting",
-        initial_X: NDArray | None = None,
+        constant: Union[bool, float] = False,
+        arma: Optional[Dict[str, Any]] = None,
+        initial: Union[str, Dict[str, Any], None] = "backcasting",
+        initial_X: Optional[NDArray] = None,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
-        loss: str = "likelihood",
-        h: int | None = None,
+        loss: LOSS_OPTIONS = "likelihood",
+        h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["usual", "admissible", "none"] = "usual",
         verbose: int = 0,
         regressors: Literal["use", "select", "adapt"] = "use",
         **kwargs,
-    ) -> None: ...
+    ) -> None:
 
 class AutoMSARIMA(AutoADAM):
     def __init__(
         self,
-        lags: list[int] | None = None,
-        ar_order: int | list[int] | None = [3, 3],
-        i_order: int | list[int] | None = [2, 1],
-        ma_order: int | list[int] | None = [3, 3],
-        orders: dict | None = None,
-        constant: bool | float = False,
-        initial: str | dict | None = "backcasting",
-        initial_X: NDArray | None = None,
+        lags: Optional[List[int]] = None,
+        ar_order: Union[int, List[int], None] = [3, 3],  # noqa: B006
+        i_order: Union[int, List[int], None] = [2, 1],  # noqa: B006
+        ma_order: Union[int, List[int], None] = [3, 3],  # noqa: B006
+        orders: Optional[Dict[str, Any]] = None,
+        constant: Union[bool, float] = False,
+        initial: Union[str, Dict[str, Any], None] = "backcasting",
+        initial_X: Optional[NDArray] = None,
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
-        loss: str = "likelihood",
-        h: int | None = None,
+        loss: LOSS_OPTIONS = "likelihood",
+        h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["usual", "admissible", "none"] = "usual",
         regressors: Literal["use", "select", "adapt"] = "use",
@@ -89,7 +85,7 @@ class AutoMSARIMA(AutoADAM):
         level: float = 0.99,
         verbose: int = 0,
         **kwargs,
-    ) -> None: ...
+    ) -> None:
 ```
 
 `MSARIMA` rejects ADAM-only kwargs (`model`, `persistence`, `phi`, `distribution`) with `ValueError`. `AutoMSARIMA` likewise rejects `model`, `distribution`, `arima_select` — order selection is always on.
@@ -150,13 +146,16 @@ from smooth import AutoMSARIMA
 model = AutoMSARIMA(lags=[1, 12])
 model.fit(y)
 
-# Alternative: MSARIMA with arima_select=True (same result)
+# MSARIMA with arima_select=True (or "select": True in orders)
 model = MSARIMA(
-    orders={"ar": [2, 1], "i": [1, 1], "ma": [2, 1], "select": True},
-    lags=[1, 24],
+    orders={"ar": [2, 1], "i": [1, 1], "ma": [2, 1]},
+    arima_select=True,
+    lags=[1, 12],
 )
 model.fit(y)
 ```
+
+> **Python constraint**: `arima_select=True` (and `"select": True` in `orders`) in `MSARIMA` and `ADAM` currently fits the maximum orders instead of selecting them: on AirPassengers the call above returns `SARIMA(2,1,2)[1](1,1,1)[12]`, while R's `msarima(..., orders=list(..., select=TRUE))` and both languages' `auto.msarima()` / `AutoMSARIMA` return `SARIMA(0,1,1)[1](0,1,1)[12]`. Use `AutoMSARIMA` for order selection in Python.
 
 ## R Usage
 
@@ -212,7 +211,7 @@ from smooth import AutoMSARIMA
 # Automatic non-seasonal ARIMA
 model = AutoMSARIMA(lags=[1])
 model.fit(y)
-print(model)  # AutoMSARIMA: ARIMA([p],[d],[q])
+print(model.model_name)  # e.g. "ARIMA(0,1,1)"
 
 # Automatic seasonal ARIMA (monthly data)
 model = AutoMSARIMA(lags=[1, 12])
@@ -251,12 +250,12 @@ auto.msarima(y, lags=c(1,12), xreg=X)
 
 | Parameter | Type (R) | Type (Python) | Default | Description |
 |-----------|----------|---------------|---------|-------------|
-| `lags` | numeric vector | List[int]/None | `frequency(y)` / None | Seasonal period(s) |
+| `lags` | numeric vector | List[int]/None | `c(1, frequency(y))` / None | Seasonal period(s) |
 | `orders` | list | Dict/None | see description / None | Max ARIMA orders. R default: `list(ar=c(3,3),i=c(2,1),ma=c(3,3))`. Python: dict with `"ar"`, `"i"`, `"ma"` keys (overrides scalar params). |
 | `ar_order` | - | int/List[int] | - / [3, 3] | Max AR order(s) per lag level |
 | `i_order` | - | int/List[int] | - / [2, 1] | Max integration order(s) per lag level |
 | `ma_order` | - | int/List[int] | - / [3, 3] | Max MA order(s) per lag level |
-| `constant` | logical/numeric | bool/float | FALSE / False | Include constant/drift term |
+| `constant` | logical/NULL (in `...`) | bool/float | FALSE / False | Include constant/drift term; in R, `constant=NULL` lets `auto.msarima()` decide |
 | `initial` | character | str/Dict | "backcasting" | Initialisation method |
 | `initialX` | numeric vector | NDArray/None (`initial_X`) | NULL / None | Initial regressor coefficients |
 | `ic` | character | str | "AICc" | Information criterion for selection |
@@ -285,7 +284,8 @@ The Python parameters `model`, `distribution`, and `arima_select` are fixed
 | `arima_select` | orders$select | bool | False | Automatic order selection |
 | `constant` | logical/numeric | bool/float | False | Include constant/drift |
 | `arma` | list | Dict/None | None | Fixed AR/MA parameter values |
-| `initial` | character | str/Dict | "backcasting" | Initialization method |
+| `model` | msarima object | — | NULL | R only: a previously estimated model to reuse |
+| `initial` | character | str/Dict | "backcasting" | Initialisation method: "backcasting", "optimal", "two-stage", "complete", "gradient" |
 | `initial_X` | initialX | NDArray/None | None | Initial regressor coefficients |
 | `bounds` | character | str | "usual" | Parameter bounds |
 | `ic` | character | str | "AICc" | Information criterion |
@@ -340,14 +340,15 @@ model = MSARIMA(
 )
 ```
 
-Fixed parameters do not appear in `model.coef` (nothing to estimate). They are accessible via `model._arima["arma_parameters"]`.
+Fixed parameters do not appear in `model.coef` (nothing to estimate). They are returned by `model.arma_parameters_`, e.g. `{"ar": {"phi1[1]": 0.5}, "ma": {"theta1[12]": 0.3}}`.
 
-### Initialization Methods
+### Initialisation Methods
 
 - `"backcasting"`: Recommended for high-frequency data
 - `"optimal"`: Optimize initial states
 - `"two-stage"`: Backcast then optimize
 - `"complete"`: Full backcasting including regressors
+- `"gradient"`: Solves for the initial states by profiling the loss; it supports ETS only, so for ARIMA it falls back to backcasting (see [[Initialisation]])
 
 More detailed explanation is provided in [Section 11.4](https://openforecast.org/adam/ADAMInitialisation.html) of Svetunkov (2023).
 
@@ -370,14 +371,14 @@ model.fit(y, X=X)
 | Element (R) | Element (Python) | Type (R) | Type (Python) | Description |
 |-------------|------------------|----------|---------------|-------------|
 | `modelName()` | `model_name` | character | str | Full model name (e.g., `"ARIMA(0,1,1)"`) |
-| `orders()` | `_arima["ar_orders"]` etc. | list | Dict | ARIMA orders used |
+| `orders()` | `orders` | list | Dict | ARIMA orders used, `{"ar": [...], "i": [...], "ma": [...]}` |
 | `lags()` | `lags_used` | vector | List | Lags vector used |
-| `arma` | `_arima["arma_parameters"]` | list | list/None | AR/MA parameter values (fixed or initialized) |
+| `arma` | `arma_parameters_` | list | Dict/None | AR/MA parameter values (fixed or estimated) |
 | `constant` | `constant_value` | numeric | float/None | Constant/drift value |
 | `B` | `coef` | vector | NDArray | Estimated parameters (empty when all ARMA fixed) |
 | `fitted()` | `fitted` | vector | Series | In-sample fitted values |
 | `residuals()` | `residuals` | vector | Series | Model residuals |
-| `states` | `states` | matrix | DataFrame | State matrix over time |
+| `states` | `states` | matrix | NDArray | State matrix over time |
 | `transition` | `transition` | matrix | NDArray | Transition matrix F |
 | `persistence` | `persistence_vector` | vector | Dict | Persistence vector g |
 | `measurement` | `measurement` | matrix | NDArray | Measurement matrix W |
@@ -386,7 +387,8 @@ model.fit(y, X=X)
 | `AICc` | `aicc` | numeric | float | Corrected AIC |
 | `BIC` | `bic` | numeric | float | Bayesian Information Criterion |
 | `distribution` | `distribution_` | character | str | Error distribution used |
-| `scale` | `scale` / `sigma` | numeric | float | Scale parameter |
+| `scale` | `scale` | numeric | float | Scale of the distribution |
+| `sigma()` | `sigma` | numeric | float | De-biased standard deviation of the residuals |
 
 ## MSARIMA vs SSARIMA
 
@@ -419,5 +421,5 @@ Use MSARIMA (or ADAM) for:
 - [[Orders-and-Lags]] - ARIMA orders and lags specification
 - [[Loss-Functions]] - Loss function options
 - [[Explanatory-Variables]] - Using external regressors
-- [[Initialisation]] - State initialization methods
+- [[Initialisation]] - State initialisation methods
 - [[Bounds]] - Parameter restrictions
