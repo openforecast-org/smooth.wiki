@@ -12,7 +12,7 @@ related: [ADAM, AutoADAM, Model-Estimation]
 
 This page documents methods for evaluating model fit, comparing models, and assessing forecast accuracy in smooth models.
 
-> **Note**: In Python, `loglik`, `aic`, `aicc`, `bic`, and `bicc` are available as properties, and `pointLik()` as the `point_lik()` method. `pAIC()`, `pBIC()` and `accuracy()` are not yet implemented — see [[Roadmap]].
+> **Note**: In Python, `loglik`, `aic`, `aicc`, `bic`, and `bicc` are available as properties, and `pointLik()` as the `point_lik()` method. The accuracy measures of a model fitted with `holdout=True` are in the `accuracy` property. `pAIC()`, `pAICc()`, `pBIC()`, `pBICc()` and a standalone `accuracy()` function are not yet implemented — see [[Roadmap]].
 
 ## Likelihood Functions
 
@@ -61,9 +61,7 @@ ll = model.loglik
 
 Returns a vector of point log-likelihoods for each in-sample observation. Useful for identifying observations that contribute most to the likelihood.
 
-Read the paper about this: [DOI 10.1080/01605682.2026.2620516](https://doi.org/10.1080/01605682.2026.2620516) or [on github](https://github.com/trnnick/working_papers/blob/fd1973624e97fc755a9c2401f05c78b056780e34/Kourentzes_2026_Incorporating%20risk%20preferences%20in%20forecast%20selectionk.pdf).
-
-Available in both languages: R's `pointLik()` and Python's `point_lik()` method, on `ADAM`, `ES`, `MSARIMA`, `SMA`, `OM` and `OMG`. `CES` does not have it.
+Available in both languages: R's `pointLik()` and Python's `point_lik()` method, on `ADAM`, `ES`, `MSARIMA`, `SMA`, `CES`, `OM` and `OMG`.
 
 #### R Usage
 
@@ -99,8 +97,8 @@ model = ADAM(model="MMM", lags=[1, 12]).fit(y)
 pll = model.point_lik()
 
 # Sum equals total log-likelihood
-np.sum(pll)      # -525.894876722066
-model.loglik     # -525.894876722066
+np.sum(pll)      # -525.92355...
+model.loglik     # -525.92355...
 
 # Identify problematic observations
 int(np.argmin(pll))   # worst-fitting observation
@@ -213,7 +211,7 @@ These return vectors (one value per observation) rather than single values.
 
 Computes various accuracy measures for the model's forecasts.
 
-> **Python**: Not yet implemented.
+> **Python**: No `accuracy()` function; a model fitted with `holdout=True` stores the same measures in the `model.accuracy` dict (see [[Fitted-Values-and-Forecasts]]).
 
 #### R Usage
 
@@ -224,15 +222,22 @@ model <- adam(AirPassengers, "MMM", lags=12, h=12, holdout=TRUE)
 accuracy(model)
 ```
 
+```python
+model = ADAM(model="MMM", lags=[12], h=12, holdout=True).fit(y)
+model.accuracy
+```
+
 #### Measures Returned
 
-See `greybox::measured` for the full list.
+See `greybox::measures()` for the full list.
 
 ## References
 
 - Svetunkov, I. et al. (2026). *Statistical and Business Analytics with R*. Online: https://openforecast.org/sba/.
     - Information criteria: [Section 16.4](https://openforecast.org/sba/informationCriteria.html).
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Online: https://openforecast.org/adam/.
+- *Incorporating risk preferences in forecast selection* (2026). *Journal of the Operational Research Society*. [DOI: 10.1080/01605682.2026.2620516](https://doi.org/10.1080/01605682.2026.2620516). Working paper: [GitHub](https://github.com/trnnick/working_papers/blob/fd1973624e97fc755a9c2401f05c78b056780e34/Kourentzes_2026_Incorporating%20risk%20preferences%20in%20forecast%20selectionk.pdf).
+    - Point log-likelihoods in forecast selection.
 
 ## See Also
 
