@@ -63,7 +63,7 @@ This extracts the specific value aligning with the model.
 
 **R**: Returns a time series object with residuals for each in-sample observation.
 
-**Python**: Returns an NDArray with residuals for each in-sample observation.
+**Python**: Returns a `pd.Series` with residuals for each in-sample observation (an NDArray for multiplicative-error models).
 
 ### rstandard()
 
@@ -158,8 +158,8 @@ Extracts 1 to h steps ahead forecast errors from the model. Useful for analysing
 ```r
 model <- adam(AirPassengers, "MMM", lags=12, h=12, holdout=TRUE)
 
-# Get multi-step errors (requires holdout)
-mserrors <- rmultistep(model)
+# Get multi-step errors (1 to h steps ahead, in-sample)
+mserrors <- rmultistep(model, h=12)
 
 # Matrix: rows = time, columns = horizons 1 to h
 dim(mserrors)
@@ -176,8 +176,8 @@ from smooth import ADAM
 model = ADAM(model="AAN", lags=[1, 12])
 model.fit(y)
 
-errors = model.rmultistep(h=12)   # pd.DataFrame, shape (T-12, 12)
-errors.shape                       # (132, 12) for AirPassengers (T=144)
+errors = model.rmultistep(h=12)   # pd.DataFrame, shape (T-h+1, h)
+errors.shape                       # (133, 12) for AirPassengers (T=144)
 
 # Variance grows with horizon (typical for AAN):
 errors.std()
@@ -191,9 +191,16 @@ Returns a matrix with:
 
 Each cell contains the h-step ahead forecast error made at that time point.
 
-**R**: Returns a time series or zoo object.
+**R**: Returns a multivariate time series (`mts`) or zoo object of dimension `(T-h+1) × h`.
 
-**Python**: Returns a `pd.DataFrame` of shape `(T-h, h)` with column names `"h=1"`, `"h=2"`, …, `"h=h"`.
+**Python**: Returns a `pd.DataFrame` of shape `(T-h+1, h)` with column names `"h=1"`, `"h=2"`, …, `"h=h"`.
+
+#### Parameters
+
+| Parameter | Type (R) | Type (Python) | Default | Description |
+|-----------|----------|---------------|---------|-------------|
+| `h` | integer | `int` | 10 | Maximum forecast horizon |
+| `error` | character | — | `"default"` | R only: `"default"` (the error type of the model), `"additive"` or `"multiplicative"` |
 
 ### multicov()
 

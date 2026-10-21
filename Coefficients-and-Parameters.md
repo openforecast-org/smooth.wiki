@@ -63,7 +63,7 @@ mirror R's naming (`alpha`, `beta`, `gamma`/`gamma1`, `phi`, `level`, `trend`,
 model <- adam(AirPassengers, "MAM", lags=12)
 coef(model)
 # Output:
-#       alpha        beta       gamma       level      trend   seasonal1 ...
+#       alpha        beta       gamma       level      trend  seasonal_1 ...
 #   0.3521234   0.0012345   0.0001234 126.3456789   0.9987654   0.8765432 ...
 ```
 
@@ -143,7 +143,7 @@ is selected by the `type` argument (R and Python):
 | `type` | Covariance | Notes |
 |---|---|---|
 | `"opg"` | OPG / BHHH: `J⁻¹` with `J = Σₜ sₜ sₜ'` (outer product of the per-observation scores) | **Default.** Positive semi-definite by construction, so it returns finite standard errors even at boundary estimates |
-| `"hessian"` | Observed Fisher Information: inverse negative Hessian of the log-likelihood at the optimum | The previous default; can be indefinite at active bounds |
+| `"hessian"` | Observed Fisher Information: inverse negative Hessian of the log-likelihood at the optimum | Can be indefinite at active bounds |
 | `"bootstrap"` | Empirical covariance of `coefbootstrap()` replicates | Slow; see [coefbootstrap()](#coefbootstrap) |
 
 > **Deprecated**: the old `bootstrap=TRUE` switch still works but warns — use
@@ -175,9 +175,6 @@ its scores are used; if it cannot (e.g. `regressors="select"` re-selects on
 refit), the OPG path falls back to `type="hessian"`. It covers every engine —
 `adam`, `ssarima`, `ces`, `gum`, `sparma`, and the occurrence models `om` /
 `omg` (Bernoulli / coupled-Bernoulli score).
-
-> Reference: Berndt, Hall, Hall & Hausman (1974), *Estimation and Inference in
-> Nonlinear Structural Models*.
 
 It is obtained by inverting the observed Fisher Information matrix (the negative
 Hessian of the log-likelihood at the optimum) when `type="hessian"`.
@@ -328,8 +325,8 @@ boot = model.coefbootstrap()
 boot = model.coefbootstrap(nsim=100, seed=42)
 
 # Bootstrap-based covariance and CIs go through the same dispatch
-V = model.vcov(bootstrap=True, nsim=100, seed=42)
-ci = model.confint(bootstrap=True, nsim=100, seed=42, level=0.95)
+V = model.vcov(type="bootstrap", nsim=100, seed=42)
+ci = model.confint(type="bootstrap", nsim=100, seed=42, level=0.95)
 
 # Replicate matrix and empirical covariance
 boot.coefficients   # pandas.DataFrame, nsim_effective × k
@@ -374,6 +371,7 @@ R returns an object of class `"bootstrap"`; Python returns a `BootstrapResult` d
 | `model` | `.model` | Model spec (e.g. `"AAN"`, `"omg"`) |
 | `timeElapsed` | `.time_elapsed` | Wall-clock seconds |
 | - | `.nsim_effective` | Python-only — replicates that converged (failures dropped) |
+| - | `.metadata` | Python-only — additional information about the run |
 
 ### Differences from R
 
@@ -386,6 +384,7 @@ R returns an object of class `"bootstrap"`; Python returns a `BootstrapResult` d
 ## References
 
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. Online: https://openforecast.org/adam/.
+- Berndt, E.K., Hall, B.H., Hall, R.E., and Hausman, J.A. (1974). Estimation and Inference in Nonlinear Structural Models. *Annals of Economic and Social Measurement*, 3(4), 653-665.
 
 ## See Also
 
