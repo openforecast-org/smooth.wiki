@@ -88,6 +88,15 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 
 ---
 
+### TBATS - Trigonometric Seasonality, Box-Cox, ARMA
+
+`tbats()` (R) and `TBATS` (Python) construct the TBATS model in ADAM's single source of error framework: the ETS level and trend, a trigonometric seasonality for each period (fractional periods allowed) and an ARMA, in the space of the Box-Cox transformed data. The wiki has no dedicated page yet.
+
+**Primary Reference:**
+- De Livera, A.M., Hyndman, R.J., & Snyder, R.D. (2011). Forecasting time series with complex seasonal patterns using exponential smoothing. *Journal of the American Statistical Association*, 106(496), 1513-1527. [DOI: 10.1198/jasa.2011.tm09771](https://doi.org/10.1198/jasa.2011.tm09771)
+
+---
+
 ## Additional Topics
 
 ### Multi-Step Estimation
@@ -135,6 +144,7 @@ The unifying framework encompassing ETS, ARIMA, and regression models.
 | TBATS | Trigonometric seasonality, long/multiple/fractional periods | [10.1198/jasa.2011.tm09771](https://doi.org/10.1198/jasa.2011.tm09771) |
 | SMA | Simple Moving Average | [10.1080/00207543.2017.1380326](https://doi.org/10.1080/00207543.2017.1380326) |
 | OES | Intermittent Demand | [10.1016/j.ijpe.2023.109013](https://doi.org/10.1016/j.ijpe.2023.109013) |
+| TBATS | Complex seasonal patterns | [10.1198/jasa.2011.tm09771](https://doi.org/10.1198/jasa.2011.tm09771) |
 | GUM | Generalised Univariate Model | [OR Society 60 Conference](https://openforecast.org/wp-content/uploads/2018/09/2018-OR60-Svetunkov-GUM.pdf) |
 | Multi-step Estimation | Parameter Optimization | [10.1007/s00180-023-01377-x](https://doi.org/10.1007/s00180-023-01377-x) |
 | Prediction Intervals | Uncertainty Quantification | [ADAM, Ch.16](https://openforecast.org/adam) |

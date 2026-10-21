@@ -29,14 +29,15 @@ remotes::install_github("openforecast-org/smooth")
 
 **Depends:**
 - R >= 3.0.2
-- greybox >= 2.0.2
+- greybox >= 2.0.9
 
 **Imports:**
-- Rcpp, nloptr, zoo, pracma, statmod, MASS, xtable, generics, stats, graphics, methods
+- Rcpp >= 0.12.3, generics >= 0.1.2, nloptr, zoo, statmod, MASS, xtable, stats, graphics, grDevices, methods, utils
 
 **LinkingTo:**
-- Rcpp >= 0.12.3
-- RcppArmadillo >= 0.8.100.0.0
+- Rcpp, RcppArmadillo >= 0.8.100.0.0
+
+**Suggests** (optional): doMC / doParallel (parallel `auto.adam()` and `coefbootstrap()`), legion, numDeriv, testthat, knitr, rmarkdown, among others listed in `DESCRIPTION`.
 
 ### System Requirements
 
@@ -110,20 +111,24 @@ pip install "git+https://github.com/openforecast-org/smooth.git@master#subdirect
 ### Dependencies
 
 **Python Version:**
-- Python >= 3.10
+- Python >= 3.11
 
 **Runtime Dependencies:**
-- numpy
-- pandas
-- scipy
+- numpy >= 1.14
+- pandas >= 2.0
+- scipy >= 1.11.0, < 1.19.0
 - nlopt
 - statsmodels
-- pybind11
+- greybox >= 1.0.8
+- matplotlib
+- pybind11 >= 2.6.0
+
+**Optional extras:** `pip install "smooth[parallel]"` adds `joblib` (parallel `coefbootstrap()`).
 
 **Build Dependencies:**
 - cmake >= 3.25
-- scikit-build-core
-- ninja
+- scikit-build-core >= 0.3.3
+- ninja >= 1.5.0
 
 **C++ Compiler:**
 - Linux: g++ (usually pre-installed, or `sudo apt install g++`)
