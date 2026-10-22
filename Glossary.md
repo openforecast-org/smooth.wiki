@@ -39,6 +39,16 @@ When the wiki uses a particular spelling, the spelling carries information. If y
 
 **Important**: `ar_order` (Python scalar argument) and `orders=dict(ar=...)` (R-style dict) are different surfaces for the same concept. If both are passed in Python, `orders` wins and the scalar form is ignored with a `UserWarning`. See `Orders-and-Lags.md`.
 
+## Stability, forecastability, admissibility
+
+| Term | What it is | Where it appears |
+|---|---|---|
+| Stable | Every eigenvalue of the discount matrix $D = F - g w'$ lies inside the unit circle: the effect of every state, initial ones included, decays. | Hyndman et al. (2008), the ADAM monograph. |
+| Forecastable | The weights of the past observations in the forecasts decay and the effect of the initial states converges (it may stay constant). Weaker than stable: ETS(A,N,N) with $\alpha = 0$ is forecastable, not stable. | [[Bounds]]. |
+| Admissible | The parameters allowed by `bounds="admissible"`: those that make the whole model forecastable (and, for ARIMA, the AR polynomial stationary). | The `bounds` argument. |
+| Invertible | An MA polynomial with its roots outside the unit circle. In smooth, the MA polynomial of the ARIMA form of the whole model, after removing the unit roots it shares with the AR polynomial. | ARIMA, [[Bounds]]. |
+| Stationary | An AR polynomial with its roots outside the unit circle. | ARIMA. |
+
 ## ETS notation letters
 
 The `model` parameter is a 3–4 character ETS code. The letters mean different things by position.

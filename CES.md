@@ -185,7 +185,7 @@ CES(seasonality="partial", lags=[1, 12], regressors="select").fit(y, X=X)
 | `loss` | character | str | `"likelihood"` | Loss function |
 | `h` | integer | int/None | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE | Use holdout validation |
-| `bounds` | character | str | `"admissible"` | `"admissible"` (eigenvalue stability) or `"none"` |
+| `bounds` | character | str | `"admissible"` | `"admissible"` (forecastability, see [[Bounds]]) or `"none"` |
 | `ic` | character | str | `"AICc"` | Information criterion (`AutoCES` only in Python) |
 | `xreg` (R) / `X` (Python) | matrix | NDArray/DataFrame | NULL/None | External regressors |
 | `regressors` | character | str | `"use"` | How to handle regressors: `"use"` / `"select"` / `"adapt"` in R, `"use"` / `"select"` in Python |

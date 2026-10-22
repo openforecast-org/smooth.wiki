@@ -2,7 +2,7 @@
 ---
 title: Bounds
 slug: Bounds
-summary: The `bounds` parameter: "usual", "admissible", "none", and stability conditions on smoothing parameters.
+summary: The `bounds` parameter: "usual", "admissible", "none"; the admissible bounds keep the whole model forecastable.
 status: stable
 applies_to: [adam, es]
 related: [Persistence, ADAM]
@@ -34,7 +34,7 @@ The `bounds` parameter specifies what restrictions to place on smoothing paramet
 # R: Usual bounds (default for ETS)
 model <- adam(y, model="AAA", lags=12, bounds="usual")
 
-# R: Admissible bounds (stability-focused)
+# R: Admissible bounds (the model is forecastable)
 model <- adam(y, model="AAA", lags=12, bounds="admissible")
 ```
 
@@ -48,7 +48,7 @@ model = ADAM(model="AAA", lags=12, bounds="usual")
 | Bounds | Description | Guarantees | Speed |
 |--------|-------------|------------|-------|
 | `"usual"` | Traditional ETS restrictions | Averaging behavior | Fast |
-| `"admissible"` | Stability-focused restrictions | Model stability | Medium |
+| `"admissible"` | The whole model is forecastable | Forecastability | Medium |
 | `"none"` | No restrictions | None (potentially unstable) | Fast |
 
 ### Usual Bounds (`"usual"`)
@@ -71,13 +71,27 @@ model <- adam(y, model="AAA", lags=12, bounds="usual")
 
 ### Admissible Bounds (`"admissible"`)
 
-Guarantees model stability by ensuring the eigenvalues of the discount matrix are within the unit circle. The exact bounds depend on the model structure.
+Guarantees that the model is **forecastable**: the weights of the past observations in its forecasts decay, and the effect of its initial states converges (it may stay constant, but it does not grow). The parameters may leave the (0, 1) region, as long as the whole model stays forecastable.
+
+**How it is checked.** A pure additive ADAM in the Single Source of Error form,
+
+$$y_t = w' v_{t-l} + \epsilon_t, \qquad v_t = F v_{t-l} + g \epsilon_t,$$
+
+has the ARIMA form $\phi(B) y_t = \theta(B) \epsilon_t$, with the AR polynomial $\phi(B) = \det(I - F L(B))$, the MA polynomial $\theta(B) = \det(I - D L(B))$, the discount matrix $D = F - g w'$ and $L(B) = \text{diag}(B^{l_1}, \dots, B^{l_k})$ (the lags of the components). The model is forecastable when the roots of $\theta(B)$ lie outside the unit circle, once the unit-root factors it shares with $\phi(B)$ are divided out. Those shared factors are modes of the model that the errors never reach: a smoothing parameter equal to zero, a constant, the redundant unit root of a level with a seasonal component. The check runs on the **whole model**: ETS, ARIMA and the regressors together, because the parts interact through $g w'$. For the multiplicative models the same check is applied to their matrices.
+
+**Forecastability and stability.** Stability (Hyndman et al., 2008) requires every eigenvalue of $D$ inside the unit circle, so that the effect of *every* state decays. Forecastability is weaker. For example, ETS(A,N,N) is stable for $\alpha \in (0, 2)$ and forecastable for $\alpha \in [0, 2)$: with $\alpha = 0$ the level never updates, its initial value stays in every forecast, and yet the forecasts do not depend on the distant past. `"admissible"` allows such models; they are useful in practice (a constant level, a fixed seasonal pattern).
+
+**ETS + ARIMA.** Each part can be fine while the model as a whole is not. ETS(A,N,N) with $\alpha = 1.9$ is forecastable on its own, and so is MA(1) with $\theta_1 = 0.1$, but together their MA polynomial is $1 + B - 0.1 B^2$, with a root inside the unit circle: the forecasts of that model depend more and more on the distant past. The admissible bounds reject it.
+
+**ARIMA.** The AR polynomial must also be stationary. The MA polynomial is checked with the rest of the model, and an MA root on the unit circle that cancels with a difference is allowed: ARIMA(0,1,1) with $\theta_1 = -1$ is an over-differenced constant level plus noise, which is forecastable.
 
 **Key features:**
-- Ensures that the impact of initial observations diminishes with the increase of the sample size
-- More flexible than usual bounds
-- Allows negative smoothing parameters in some cases
-- Default for SSARIMA, and used for any model without ETS components (pure ARIMA in ADAM / MSARIMA)
+- The forecasts do not depend on the distant past; the effect of the initial states converges
+- More flexible than usual bounds: smoothing parameters above one, or negative, in some cases
+- Smoothing parameters equal to zero and a constant are allowed
+- Default for SSARIMA and CES, and used for any model without ETS components (pure ARIMA in ADAM / MSARIMA)
+
+> Before smooth 4.6.0 (Python 1.2.0) the admissible bounds took the eigenvalues of $D$ lag by lag (the condition of Section 5.4 of the ADAM monograph) and checked the ARIMA part apart from the ETS one. Both ignore the terms of $g w'$ that link components of different lags or parts, and accepted seasonal ETS, GUM and ETS + ARIMA models that are not forecastable.
 
 #### R
 
@@ -98,7 +112,7 @@ model.fit(y)
 | Parameter | Restriction |
 |-----------|-------------|
 | AR coefficients | Stationarity region |
-| MA coefficients | Invertibility region |
+| MA coefficients | Invertibility of the MA polynomial of the whole model (an MA root on the unit circle that cancels with a difference is allowed) |
 
 ### No Bounds (`"none"`)
 
@@ -150,8 +164,8 @@ model.fit(y)
 
 | Model | Default Bounds | Notes |
 |-------|---------------|-------|
-| CES | `"admissible"` | Complex parameter stability |
-| GUM | `"usual"` | `"admissible"` checks the stability of the transition matrix |
+| CES | `"admissible"` | Forecastability of the whole model |
+| GUM | `"usual"` | `"admissible"` checks the forecastability of the whole model |
 | SMA | N/A | No smoothing parameters |
 
 ## Support by Function
@@ -203,7 +217,7 @@ The order of parameters in `B`, `lb` and `ub` follows that of the estimated para
 ## Practical Recommendations
 
 1. **ETS models**: Start with `bounds="usual"` (default)
-2. **ARIMA models**: Use `bounds="admissible"` for stability
+2. **ARIMA and ETS + ARIMA models**: Use `bounds="admissible"`, which checks the whole model
 3. **Multiplicative models**: `bounds="usual"` helps prevent extreme values
 4. **Poor fit**: If estimation produces boundary values, try `bounds="admissible"`
 5. **Research**: Use `bounds="none"` only when exploring parameter space
@@ -216,6 +230,7 @@ The order of parameters in `B`, `lb` and `ub` follows that of the estimated para
     - Stability — multiplicative error: [Section 6.4](https://openforecast.org/adam/stabilityConditionMultiplicativeError.html).
     - ADAM-ARIMA bounds: [Subsection 9.2.2](https://openforecast.org/adam/ADAMARIMARecursive.html#parameters-bounds).
 - Hyndman, R.J., et al. (2008). *Forecasting with Exponential Smoothing: The State Space Approach*. Springer. Chapter 10 (Stability and Invertibility).
+- The study behind the check of the whole model, with its derivations and tests: `claimset/adam-admissible-bounds/` in the repository (a Claimset with its lab record).
 
 ## See Also
 

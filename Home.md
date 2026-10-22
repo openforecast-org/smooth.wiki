@@ -104,7 +104,7 @@ model <- es(y, model="ZXZ", h=12)
 | [[Model-Specification]] | `model`, ETS taxonomy, automatic-selection codes |
 | [[Orders-and-Lags]] | `orders`, `lags`, `ar_order` / `i_order` / `ma_order` |
 | [[Loss-Functions]] | `loss` (likelihood, MSE, MAE, HAM, multi-step, LASSO, RIDGE, custom) |
-| [[Bounds]] | `bounds` and stability conditions on smoothing parameters |
+| [[Bounds]] | `bounds` and the forecastability of the models |
 | [[Initialisation]] | `initial` (backcasting / optimal / two-stage / complete / gradient / provided) |
 | [[Persistence]] | `persistence` (alpha, beta, gamma, delta), `phi` |
 | [[Explanatory-Variables]] | `formula`, `xreg`, `X`, `regressors` |
