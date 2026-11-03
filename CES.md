@@ -89,6 +89,10 @@ Unlike traditional ETS models that require explicit trend specification, CES use
 | Partial | `"partial"` | Real seasonal component (additive-like) |
 | Full | `"full"` | Complex seasonal component (adaptive) |
 
+A seasonal CES needs a lag above 1 that fits in the sample: without one (`lags=1`, data without a
+frequency in R, no `lags` in Python), it is CES(none), with a warning, in both languages. A lag
+above the in-sample size is dropped first, as in `adam()`.
+
 ## Python Usage
 
 ```python
