@@ -352,17 +352,72 @@ Run it from `python/` with the `r_parity` prerequisites installed. Without
 regressors, and on six other simulated series with three regressors (120
 observations), the two languages reach the same coefficients as well.
 
+### 2.5 The build: BLAS, Armadillo, the compiler and the platform
+
+The bits are the same only when the two languages compute with the same
+libraries and the same floating-point operations. Three things decide that,
+outside the code of either package:
+
+- **BLAS and LAPACK.** A matrix product sums in the order its BLAS chooses.
+  R uses its reference BLAS/LAPACK by default; OpenBLAS sums in other orders,
+  which depend on its version and on the CPU, and reference BLAS 3.10 rewrote
+  `dnrm2` and others. The Linux and Windows wheels therefore link netlib's
+  BLAS/LAPACK 3.12.1, the version R bundles, rather than OpenBLAS or the 3.8
+  of the manylinux image. With OpenBLAS (or BLAS 3.9) in either language, CES
+  on AirPassengers stops at another point (log-likelihood -566.816 instead of
+  -566.750), and R gives exactly what Python gives when R itself is linked to
+  the same library.
+- **Armadillo.** R compiles the shared C++ against the Armadillo of
+  RcppArmadillo, Python against the copy its build fetches; the Python build
+  is pinned to the same version (15.6.2).
+- **Fused multiply-adds.** A compiler that targets FMA (gcc on x86-64-v3, as
+  the default of Ubuntu 26.04; clang on Apple Silicon) turns `a*b+c` into one
+  rounding wherever its optimiser sees it, so R's `-O2` build and Python's
+  `-O3` build of the same C++ round differently. Both packages turn this off
+  with the pragmas of `src/headers/fpContract.h`, included first in every
+  translation unit. Built for x86-64-v3, 22 of the 37 parity tests of CES and
+  TBATS differed without them and none with them.
+
+With the three aligned, Linux is where parity is checked: the CI runs the
+parity suite (section 3) against R on the same machine, on Ubuntu 24.04 (gcc 13,
+glibc 2.39). On Ubuntu 26.04 (gcc 15), with the same BLAS, Armadillo and
+packages, 38 CES cases still differ in their last bits (e.g. a log-likelihood
+-167.1941 against -167.1910 where the fit stops on its budget); the cause is in
+that toolchain and is not chased. The other platforms are not chased bit for
+bit either, and these differences remain there:
+
+- **Windows.** R's `sum()` and `mean()` accumulate in an 80-bit `long double`;
+  NumPy on Windows has none, so Python's R-style accumulators (`_sum_r`,
+  `_mean_r`) round to double at each step. Simulating that on Linux fails 117
+  of the 941 parity tests, on master as on the current branch, nearly all of
+  them CES (a BIC moves by 0.006 where a fit stops on its budget). R is also
+  built with gcc and mingw, the Python extensions with MSVC.
+- **macOS.** The wheels link OpenBLAS, as a reference BLAS built for the
+  runner's macOS cannot ship in a wheel for older versions, while R uses its
+  own `libRblas`. Neither language has a long double on Apple Silicon.
+- **Any platform.** An R linked to OpenBLAS, MKL or Accelerate, or built with
+  other flags, gives other last bits than CRAN's R, as it does against itself.
+
+The differences are in the last bits; they become visible only where a fit
+stops on its evaluation budget rather than at a converged optimum (CES with
+the default settings is the usual case), and there a last bit can move the
+stopping point.
+
 ## 3. The parity test suite
 
 The cross-language tests live beside the ordinary ones and carry the `r_parity`
 / `r_comparison` markers, which `pyproject.toml` deselects by default. They call
-R through `devtools::load_all()` on the checkout, so they always compare against
+R through `pkgload::load_all()` on the checkout, so they always compare against
 the working tree rather than an installed copy.
 
 ```bash
 cd python
 pytest tests/ -m "r_parity or r_comparison"
 ```
+
+The Python CI runs them on Linux in its `r-parity` job, against R on the same
+runner, with both languages on the reference BLAS/LAPACK (section 2.5). The
+wheel builds have no R and skip them.
 
 On the working trees of R `smooth` 4.6.0.41001 (greybox 2.0.10, R 4.6.1) and
 Python `smooth` 1.0.9 (greybox 1.0.9, CPython 3.14.4): **782 passed, no
