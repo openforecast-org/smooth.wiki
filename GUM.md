@@ -107,7 +107,7 @@ auto.gum(y, type="select")
 | `transition` | matrix | `NULL` | Fixed transition `F`. |
 | `measurement` | numeric vector | `rep(1, sum(orders))` | Measurement vector `w`. |
 | `initial` | character | `"backcasting"` | Initialisation method: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"`. |
-| `loss` | character | `"likelihood"` | Loss function. |
+| `loss` | character / function | `"likelihood"` | Loss function: a name, or a custom function of `actual`, `fitted` and `B` (see [[Loss-Functions]]). |
 | `h` | integer | `0` | Forecast horizon. |
 | `holdout` | logical | `FALSE` | Use holdout validation. |
 | `bounds` | character | `"usual"` | Parameter bounds: `"usual"`, `"admissible"`, `"none"`. |

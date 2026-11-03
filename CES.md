@@ -45,7 +45,7 @@ class CES:
         initial: str = "backcasting",
         a: Optional[complex] = None,
         b: Optional[Union[complex, float]] = None,
-        loss: LOSS_OPTIONS = "likelihood",
+        loss: Union[LOSS_OPTIONS, Callable[..., float]] = "likelihood",
         h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["admissible", "none"] = "admissible",
@@ -65,7 +65,7 @@ class AutoCES:
         lags: Optional[List[int]] = None,
         initial: str = "backcasting",
         ic: Literal["AIC", "AICc", "BIC", "BICc"] = "AICc",
-        loss: LOSS_OPTIONS = "likelihood",
+        loss: Union[LOSS_OPTIONS, Callable[..., float]] = "likelihood",
         h: Optional[int] = None,
         holdout: bool = False,
         bounds: Literal["admissible", "none"] = "admissible",
@@ -182,7 +182,7 @@ CES(seasonality="partial", lags=[1, 12], regressors="select").fit(y, X=X)
 | `a` | complex | complex/None | NULL | First smoothing parameter (estimated if NULL/None) |
 | `b` | complex | complex/float/None | NULL | Second smoothing parameter (estimated if NULL/None; real for partial, complex for full) |
 | `initial` | character | str | `"backcasting"` | Initialisation method: `"backcasting"` / `"optimal"` / `"two-stage"` / `"complete"` / `"gradient"` |
-| `loss` | character | str | `"likelihood"` | Loss function |
+| `loss` | character / function | str / callable | `"likelihood"` | Loss function: a name, or a custom function of `actual`, `fitted` and `B` (see [[Loss-Functions]]) |
 | `h` | integer | int/None | 0 | Forecast horizon |
 | `holdout` | logical | bool | FALSE | Use holdout validation |
 | `bounds` | character | str | `"admissible"` | `"admissible"` (forecastability, see [[Bounds]]) or `"none"` |

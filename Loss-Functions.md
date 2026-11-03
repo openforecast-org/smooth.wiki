@@ -34,10 +34,10 @@ languages part company.
 | `MSEh`, `TMSE`, `GTMSE`, `MSCE`, `GPL` | R ✓ · Python ✓ | R ✓ · Python ✓ | ✗ |
 | `MAEh`, `TMAE`, `GTMAE`, `MACE` | R ✓ · Python ✓ | ✗ | ✗ |
 | `HAMh`, `THAM`, `GTHAM`, `CHAM` | R ✓ · Python ✓ | ✗ | ✗ |
-| custom callable | R ✓ · Python ✓ | ✗ | R ✓ · Python ✓ |
+| custom callable | R ✓ · Python ✓ | R ✓ · Python ✓ | R ✓ · Python ✓ |
 
 `sma()` / `SMA` have no `loss` argument. `ssarima()` and `gum()` take the same
-nine as `ces()` and are R-only — see [[Roadmap]].
+losses as `ces()`, a custom one included, and are R-only — see [[Roadmap]].
 
 R's *formals* advertise fewer values than R accepts. `adam()` lists eleven and
 `es()` / `msarima()` list nine, but all of them resolve `loss` through the same
@@ -175,9 +175,10 @@ def custom_loss(actual, fitted, B):
 ADAM(model="AAN", lags=[1], loss=custom_loss).fit(y)
 ```
 
-The same signature is accepted by `om()` / `omg()` and `OM` / `OMG`, where
-`actual` is the binary 0/1 indicator and `fitted` the predicted probability
-`p_t ∈ (0, 1)`.
+The same signature is accepted by `ces()` / `CES`, `ssarima()` and `gum()`, whose
+`logLik` stays the Normal likelihood at the estimates, as for their other losses,
+and by `om()` / `omg()` and `OM` / `OMG`, where `actual` is the binary 0/1
+indicator and `fitted` the predicted probability `p_t ∈ (0, 1)`.
 
 ## Losses for OM and OMG
 

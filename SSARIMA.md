@@ -98,7 +98,7 @@ auto.ssarima(y, h=12, holdout=TRUE, fast=FALSE)
 | `arma` | list/vector | `NULL` | Fixed AR/MA parameters. |
 | `model` | ssarima object | `NULL` | A previously estimated model to reuse on new data. |
 | `initial` | character | `"backcasting"` | Initialisation method: `"backcasting"`, `"optimal"`, `"two-stage"`, `"complete"`, `"gradient"`. |
-| `loss` | character | `"likelihood"` | Loss function. |
+| `loss` | character / function | `"likelihood"` | Loss function: a name, or a custom function of `actual`, `fitted` and `B` (see [[Loss-Functions]]). |
 | `h` | integer | `0` | Forecast horizon. |
 | `holdout` | logical | `FALSE` | Use holdout validation. |
 | `bounds` | character | `"admissible"` | Parameter bounds. |
