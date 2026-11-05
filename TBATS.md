@@ -69,7 +69,9 @@ The model works in the space of the Box-Cox transformed data, with `lambda` esti
 
 - the **level** and the **trend** of ETS, the trend being none, additive or damped;
 - for each seasonal period *m*, *k* **harmonics**: pairs of states that rotate at the frequencies 2πj/m, j = 1, ..., k, with the smoothing parameters γ1 and γ2 shared by the harmonics of the same period;
-- **ARMA errors** in ADAM's state-space form.
+- **ARMA** as a separate component in ADAM's state-space form.
+
+The ARMA differs from the ARMA errors of De Livera et al. (2011). In the original TBATS, the ARMA process sits in the error term, and that error updates all the other states, including the level. For ETS(A,N,N) with AR(1), this gives `y_t = l_{t-1} + d_t`, `l_t = l_{t-1} + α d_t`, `d_t = φ d_{t-1} + ε_t`, with the impulse response `φ^j + α(1 − φ^j)/(1 − φ)`: the AR leaks into the level, and the long-run response to a shock, `α/(1 − φ)`, blows up as φ → 1, so the level and the AR compete for the same dynamics. In smooth, the ARMA is a separate component, as in `adam()`: `y_t = l_{t-1} + a_{t-1} + ε_t`, `l_t = l_{t-1} + α ε_t`, `a_t = φ a_{t-1} + φ ε_t`, with the impulse response `α + φ^j`, so each state responds to the innovation only and the effect of the AR decays instead of accumulating in the level. Both formulations have two parameters and neither nests the other; the ADAM one keeps the components separate.
 
 The model's name follows De Livera et al. (2011): `TBATS(λ, {p,q}, φ, <m1,k1>, <m2,k2>, ...)`, where p and q are the AR and MA orders, φ the damping parameter (`-` without damping) and k the number of harmonics of the period m. Harmonics that coincide across periods are dropped: with periods 48 and 336, the weekly harmonics 7 and 14 have the frequencies of the daily harmonics 1 and 2.
 
