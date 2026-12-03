@@ -65,7 +65,7 @@ The Box-Cox parameter is `lambda` in R and `lambda_bc` in Python (`lambda` is a 
 
 ## Overview
 
-The model works in the space of the Box-Cox transformed data, with `lambda` estimated in [0, 1] (with `loss="likelihood"`) unless it is provided. Its components are:
+The model works in the space of the Box-Cox transformed data, with `lambda` estimated in [0, 1] (with `loss="likelihood"`) unless it is provided (see [The shifted Box-Cox transform](#the-shifted-box-cox-transform) below). Its components are:
 
 - the **level** and the **trend** of ETS, the trend being none, additive or damped;
 - for each seasonal period *m*, *k* **harmonics**: pairs of states that rotate at the frequencies 2πj/m, j = 1, ..., k, with the smoothing parameters γ1 and γ2 shared by the harmonics of the same period;
@@ -76,6 +76,25 @@ The ARMA differs from the ARMA errors of De Livera et al. (2011). In the origina
 The model's name follows De Livera et al. (2011): `TBATS(λ, {p,q}, φ, <m1,k1>, <m2,k2>, ...)`, where p and q are the AR and MA orders, φ the damping parameter (`-` without damping) and k the number of harmonics of the period m. Harmonics that coincide across periods are dropped: with periods 48 and 336, the weekly harmonics 7 and 14 have the frequencies of the daily harmonics 1 and 2.
 
 The forecasts are produced in the transformed space and transformed back. The point forecasts are by default the medians (the inverse transform of the point forecasts of the transformed data); `point="mean"` gives the means.
+
+### The shifted Box-Cox transform
+
+smooth uses the Box-Cox transform shifted by λ (R from 4.6.0, Python from 1.3.0; Python 1.2.0 uses the original transform):
+
+- `y^(λ) = (y^λ − 1)/λ + λ` for 0 < λ ≤ 1;
+- `y^(λ) = log y` for λ = 0.
+
+The shift by λ keeps the transform continuous in λ: at λ = 0 the shift is zero, so the limit is still `log y`. At λ = 1 the transform is `y` itself, so `lambda=1` fits TBATS to the data as they are. The data can then have zeros and negative values, and the forecasts and intervals can go below zero. The Jacobian of the transform, `(λ − 1) log y`, is set to zero at λ = 1, so the likelihood is finite with non-positive data. For λ < 1 the data must be positive, as with the standard transform.
+
+The original Box-Cox transform, `(y^λ − 1)/λ`, used by De Livera et al. (2011), subtracts 1 from the data at λ = 1. Its inverse then floors the values at zero, so a series with negative values could not be fitted as it is.
+
+The shift does not change the fit. For each λ it adds a constant to the transformed data, and the level of the model absorbs that constant: the initial level moves by λ, and the errors, the loss and its minimiser stay the same. So the selected harmonics, the ARMA orders, the outliers and λ itself are the same as with the original transform, and so are the forecasts in the space of the data, except at λ = 1, where the original transform floored them at zero. This holds for the initialisations `"backcasting"`, `"complete"`, `"optimal"` and `"two-stage"` and the built-in losses. It is proven, and checked on simulated series, in Svetunkov (2026), [entrylib:2026.000020@v1](https://entrylib.org/p/2026.000020@v1):
+
+- the theorem for linear state space models with a state that absorbs a constant: [C1](https://entrylib.org/p/2026.000020/C1);
+- its corollary for TBATS: [C7](https://entrylib.org/p/2026.000020/C7);
+- identical fits on simulated series, with λ fixed and estimated: [C8](https://entrylib.org/p/2026.000020/C8) and [C9](https://entrylib.org/p/2026.000020/C9).
+
+Fits returned by the optimiser can still differ in the last digits, as the optimiser is sensitive to rounding (more so with `initial="two-stage"`). Under `initial="gradient"` with the losses solved by iteratively reweighted least squares (`"MAE"`, `"HAM"`, the Laplace and S likelihoods), the loss agrees between the two transforms only up to the rounding sensitivity of that solve ([openforecast-org/smooth#449](https://github.com/openforecast-org/smooth/issues/449)).
 
 ## Automatic selection
 
@@ -165,7 +184,7 @@ TBATS(lags=[1, 12], regressors="select", h=12, holdout=True).fit(y, X)
 | `lags` | numeric vector | list[float] | `c(1, frequency(y))` (R) / `[1]` (Python) | 1 and the seasonal periods, possibly fractional |
 | `harmonics` | integer vector | list[int]/None | NULL | Harmonics per period above 1; selected if NULL/None |
 | `trend` | character | str | `"auto"` | `"none"` / `"additive"` / `"damped"` / `"auto"` |
-| `lambda` (R) / `lambda_bc` (Python) | numeric | float/None | NULL | Box-Cox parameter; estimated in [0, 1] if NULL/None |
+| `lambda` (R) / `lambda_bc` (Python) | numeric | float/None | NULL | Box-Cox parameter of the [shifted transform](#the-shifted-box-cox-transform); estimated in [0, 1] if NULL/None; 1 leaves the data as they are |
 | `orders` | list | dict/None | `list(ar=3, ma=3, select=TRUE)` | Maximum ARMA orders and whether to select them |
 | `xreg` (R) / `X` in `fit` (Python) | matrix/data.frame | NDArray/DataFrame | NULL/None | Explanatory variables |
 | `regressors` | character | str | `"use"` | `"use"` / `"select"` / `"adapt"` |
@@ -240,6 +259,7 @@ TBATS uses ADAM's C++ core for the fit, the forecasts and the simulations: the h
 
 - De Livera, A.M., Hyndman, R.J., & Snyder, R.D. (2011). Forecasting time series with complex seasonal patterns using exponential smoothing. *Journal of the American Statistical Association*, 106(496), 1513-1527. [DOI: 10.1198/jasa.2011.tm09771](https://doi.org/10.1198/jasa.2011.tm09771)
 - Svetunkov, I. (2023). *Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)*. Chapman and Hall/CRC. [DOI: 10.1201/9781003452652](https://doi.org/10.1201/9781003452652)
+- Svetunkov, I. (2026). Does a shifted Box-Cox transform give the same state space model fits as the original? A proof and a simulation study (Version 1). EntryLib. [entrylib:2026.000020@v1](https://entrylib.org/p/2026.000020@v1)
 
 ## See Also
 
