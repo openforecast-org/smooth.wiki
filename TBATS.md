@@ -84,7 +84,7 @@ smooth uses the Box-Cox transform shifted by λ (R from 4.6.0, Python from 1.3.0
 - `y^(λ) = (y^λ − 1)/λ + λ` for 0 < λ ≤ 1;
 - `y^(λ) = log y` for λ = 0.
 
-The shift by λ keeps the transform continuous in λ: at λ = 0 the shift is zero, so the limit is still `log y`. At λ = 1 the transform is `y` itself, so `lambda=1` fits TBATS to the data as they are. The data can then have zeros and negative values, and the forecasts and intervals can go below zero. The Jacobian of the transform, `(λ − 1) log y`, is set to zero at λ = 1, so the likelihood is finite with non-positive data. For λ < 1 the data must be positive, as with the standard transform.
+The shift by λ keeps the transform continuous in λ: at λ = 0 the shift is zero, so the limit is still `log y`. At λ = 1 the transform is `y` itself, so `lambda=1` fits TBATS to the data as they are. The data can then have zeros and negative values, and the forecasts and intervals can go below zero. The Jacobian of the transform, `(λ − 1) log y`, is set to zero at λ = 1, so the likelihood is finite with non-positive data. For λ < 1 the data must be non-negative, and λ is set to 1 with a warning otherwise. With zeroes, λ < 1 needs a loss other than the likelihood and λ > 0: the Jacobian is infinite at zero, so the likelihood is not computed (`logLik()` / `loglik`, the information criteria and `pointLik()` / `point_lik()` at the zeros are NA). With the likelihood, model the zeros with `occurrence`.
 
 The original Box-Cox transform, `(y^λ − 1)/λ`, used by De Livera et al. (2011), subtracts 1 from the data at λ = 1. Its inverse then floors the values at zero, so a series with negative values could not be fitted as it is.
 
